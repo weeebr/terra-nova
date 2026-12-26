@@ -21,7 +21,7 @@
   button:hover { border-color: var(--gold) }
   button[aria-pressed=true] { background: #5a4520; border-color: var(--gold) }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; scrollbar-width: none }
   .chips button { padding: 4px 10px; font-size: 14px }
   .chips i { font-style: normal; color: var(--soft); margin-left: 5px }
   main { padding: 0 20px 60px }
@@ -33,16 +33,19 @@
   .card span { padding: 7px 10px; font-size: 14px }
   .card em { display: block; font-style: normal; font-size: 13px; color: var(--soft) }
   dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0d0a08; color: var(--ink) }
-  dialog[open] { display: grid; grid-template-rows: auto 1fr }
+  dialog[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) }
   dialog .bar { padding: 10px 16px; border-bottom: 1px solid var(--line) }
-  dialog .bar b { flex: 1; min-width: 150px }
-  #stage { overflow: auto; display: grid; place-items: center; min-height: 0 }
-  #stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; min-height: 0 }
+  dialog .bar { justify-content: flex-end }
+  #title { position: fixed; inset: auto 0 0; margin: 0; padding: 48px 20px 18px; display: grid; gap: 2px; text-align: center; background: linear-gradient(#0000, #0d0a08d9 60%); text-shadow: 0 1px 3px #000; pointer-events: none }
+  #title b { font: 600 24px/1.2 Georgia, serif; color: var(--gold) }
+  #stage { overflow: auto; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center }
+  #stage.near { grid-template: auto / auto }
+  #stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in }
   #stage.near img { width: auto; height: auto; max-width: none; cursor: zoom-out }
-  #stage.pair { grid-template-columns: 1fr 1fr; gap: 4px }
+  #stage.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px }
   #stage img.small { image-rendering: auto; width: min(60vmin, 512px); height: auto }
   #none { padding: 60px 0; text-align: center; color: var(--soft) }
-  @media (max-width: 700px) { header { position: static; padding: 12px } main { padding: 0 12px 40px } .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px } input[type=search] { max-width: none; flex-basis: 100% } #stage.pair { grid-template-columns: 1fr } }
+  @media (max-width: 700px) { header { position: static; padding: 12px } main { padding: 0 12px 40px } .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px } input[type=search] { max-width: none; flex-basis: 100% } #stage.pair { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr) } }
 </style>
 </head>
 <body>
@@ -51,7 +54,7 @@
   <div class="chips" id="groups"></div>
 </header>
 <main id="list"></main>
-<dialog id="view"><div class="bar"><b id="title"></b><button id="pair">Compare with before</button><button id="back">Previous</button><button id="next">Next</button><button id="shut">Close</button></div><div id="stage"></div></dialog>
+<dialog id="view"><div class="bar"><button id="pair">Compare with before</button><button id="back">Previous</button><button id="next">Next</button><button id="shut">Close</button></div><div id="stage"></div><p id="title"><b></b><span></span></p></dialog>
 <script type="module">
 const at = (id) => document.getElementById(id), make = (tag, set = {}, ...inside) => { const one = Object.assign(document.createElement(tag), set); one.append(...inside); return one }
 const { items } = await (await fetch('items.json', { cache: 'no-cache' })).json()
@@ -75,7 +78,8 @@ const draw = () => {
 const show = (place) => {
   open = (place + shown.length) % shown.length
   const item = shown[open], stage = at('stage'), picture = (src) => make('img', { src: address(src, item), alt: item.name, className: item.kind === 'icon' ? 'small' : '' })
-  at('title').textContent = [item.name, item.note, item.group, item.at ? when(item.at) : ''].filter(Boolean).join(', ')
+  at('title').firstChild.textContent = item.name
+  at('title').lastChild.textContent = [item.note, item.group, item.at ? when(item.at) : ''].filter(Boolean).join(', ')
   at('pair').style.display = item.before ? '' : 'none'
   at('pair').setAttribute('aria-pressed', pair)
   stage.className = pair && item.before ? 'pair' : ''
