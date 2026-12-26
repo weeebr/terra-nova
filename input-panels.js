@@ -1,5 +1,5 @@
 import { showIntro } from './intro.js'
-import { drawPedia, warmPedia } from './pedia.js'
+import { closePedia, drawPedia, stepPedia, warmPedia } from './pedia.js'
 import { actions } from './actions.js'
 import { advance, drawSide } from './hud.js'
 import { adopt, catchUp, request } from './link.js'
@@ -14,6 +14,23 @@ $('pedia-find').addEventListener('input', () => {
 delete $('pedia').dataset.entry
 drawPedia()
 })
+$('pedia').addEventListener('cancel', (e) => {
+if (!$('pedia').dataset.entry) return
+e.preventDefault()
+closePedia()
+})
+$('pedia').addEventListener('keydown', (e) => {
+const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
+if (!by || e.target.matches('input') || !$('pedia').dataset.entry) return
+e.preventDefault()
+stepPedia(by)
+})
+$('pedia').addEventListener('error', ({ target }) => {
+if (target.dataset.else) {
+target.src = target.dataset.else
+target.dataset.else = ''
+} else target.remove()
+}, true)
 $("tree").addEventListener("scroll", () => markEra(), { passive: true });
 $("tree-find").addEventListener("input", () =>
 findTech()[0]?.scrollIntoView({ block: "center" }),

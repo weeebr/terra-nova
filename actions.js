@@ -480,7 +480,7 @@ openPedia()
 pedialink: ({ b }) => followPedia(b),
 pediaback: () => backPedia(),
 pediakind: ({ b }) => pickKind(b),
-pediaentry: ({ b }) => b ? pickPedia(b) : pickKind($('pedia').dataset.kind ?? 'Units'),
+pediaentry: ({ b }) => pickPedia(b),
 }
 
 const shutLenses = () => {

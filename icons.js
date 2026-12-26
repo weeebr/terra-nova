@@ -472,6 +472,14 @@ d="M3.500 21c0-4.5 2.800-7.500 6.500-7.500 1.800 0 3.400.7 4.500 2"
 />
 <path d="M15.500 15.500l5.5 5.5M21 15.500L15.500 21" />
 </symbol>
+<symbol id="i-district" viewBox="0 0 24 24">
+<path fill="currentColor" fill-opacity=".3" d="M12 2.5l8.5 4.75v9.5L12 21.500l-8.500-4.750v-9.500z" />
+<path d="M8 16v-5l4-3 4 3v5z" />
+</symbol>
+<symbol id="i-building" viewBox="0 0 24 24">
+<path fill="currentColor" fill-opacity=".3" d="M3 9l9-6 9 6z" />
+<path d="M6 11.500v6M10 11.500v6M14 11.500v6M18 11.500v6M3.500 20.500h17" />
+</symbol>
 <symbol id="i-nations" viewBox="0 0 24 24">
 <path
 fill="currentColor"
