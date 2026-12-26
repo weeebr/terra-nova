@@ -2,6 +2,7 @@ import { rgb, add, mul, noise, lerp } from './kit.js'
 import { figure, palette, cloak, spear, bowlHelmet, crest } from './people.js'
 import { board, bow, quiver, rider } from './gear.js'
 import { mount } from './figures-mount.js'
+import { pachyderm } from './figures-elephant.js'
 import { scale, relaxed, man, sash } from './figures-base.js'
 import { ox } from './figures-cattle.js'
 import { hatted } from './figures-dress.js'
@@ -222,24 +223,10 @@ riderCloak(m, shoulders, 14)
 })
 
 export const warElephant = (m, load) => {
-const hide = 0x7d766e, dim = 0x6b655e
 m.pivot = 1.3 * scale
-const limbs = [[.34, .55, 'left'], [-.34, .55, 'right'], [.36, -.62, 'right'], [-.36, -.62, 'left']]
-for (const [x, z, side] of limbs) m.wrist(side, [[side, [[x, 1.3, z], [x, .7, z + .03], [x, .06, z]].map((p) => m.point(p))]], () => {
-m.paint(dim, 'leather').tube([[x, 1.36, z, .24], [x, .72, z + .03, .17], [x, .12, z, .16], [x, 0, z, .19]], { sides: 12 })
-for (const t of [-.09, 0, .09]) m.paint(0xded3bc, 'wood').ball([x + t, .05, z + .17], .035, .045, .03, { sides: 6, rings: 4 })
-})
-m.paint(hide, 'leather').tube([[0, 1.5, -1.02, .12, .14], [0, 1.6, -.82, .45, .48], [0, 1.54, -.15, .52, .52], [0, 1.66, .5, .54, .56], [0, 1.66, .82, .34, .36]], { sides: 18 })
-m.paint(dim, 'leather').tube([[0, 1.55, -1.02, .05], [0, 1.05, -1.18, .03], [0, .72, -1.16, .055]], { sides: 8 })
-m.paint(hide, 'leather').tube([[0, 1.78, .7, .3, .3], [0, 1.96, 1.0, .34, .36], [0, 1.82, 1.24, .24, .26]], { sides: 16 })
-m.paint(hide, 'leather').tube([[0, 1.78, 1.22, .18], [0, 1.3, 1.46, .13], [0, .8, 1.46, .09], [0, .46, 1.58, .07], [0, .5, 1.76, .05]], { sides: 12 })
-for (const s of [1, -1]) {
-m.paint(dim, 'leather').sheet((u, v) => [s * (.26 + .46 * Math.sin(u * Math.PI * .5)), 2.22 - v * .82 - .1 * u * u, .92 - .34 * u + .06 * v], 8, 10)
-m.paint(0xf1e8d0, 'wood').tube([[s * .17, 1.6, 1.2, .07], [s * .24, 1.12, 1.5, .052], [s * .26, 1.02, 1.86, .032], [s * .22, 1.18, 2.08, .004]], { sides: 10 })
-m.paint(0x14100c, 'leather').ball([s * .25, 1.98, 1.22], .035, .035, .035, { sides: 6, rings: 4 })
-m.paint(0xffffff, 'owner').sheet((u, v) => [s * lerp(.12, .585, Math.sin(v * Math.PI * .5)), lerp(2.2, 1.18, v * v), lerp(-.62, .42, u)], 8, 8)
-}
-m.paint(palette.gold, 'metal').tube([[-.24, 2.14, 1.16, .03], [0, 2.26, 1.2, .045], [.24, 2.14, 1.16, .03]], { sides: 8 })
+pachyderm(m)
+for (const s of [1, -1]) m.paint(0xffffff, 'owner').sheet((u, v) => [s * lerp(.12, .6, Math.sin(v * Math.PI * .5)), lerp(2.21, 1.18, v * v), lerp(-.62, .42, u)], 8, 8)
+m.paint(palette.gold, 'metal').tube([[-.27, 2.2, 1.36, .03], [0, 2.34, 1.39, .045], [.27, 2.2, 1.36, .03]], { sides: 8 })
 m.paint(palette.wood, 'wood').box([0, 2.08, -.16], .74, .34, .84, .02)
 m.paint(0xffffff, 'owner').box([0, 2.34, -.16], .78, .09, .88, .02)
 for (const x of [-.34, .34]) for (const z of [-.54, .22]) m.paint(palette.gold, 'metal').tube([[x, 2.4, z, .03], [x, 2.6, z, .04]], { sides: 6 })

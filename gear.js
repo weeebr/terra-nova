@@ -1,7 +1,6 @@
 import { rgb, add, sub, mul, mix, unit, cross, random, noise, clamp, smooth, lerp } from './kit.js'
 import { palette, figure, joint } from './people.js'
 
-
 export const rider = (m, spec, { y = .62, ride = {} } = {}) => m.at([0, y, 0], {}, () => figure(m, {
 feet: [[.37, .2, -.22], [-.37, .2, -.22]], hips: [0, .97, 0], chest: [0, 1.34, .05], neck: [0, 1.53, .07], kneeOut: 1.1, hands: [[.08, 1.12, .33], [-.34, 1.2, .2]], hem: .72, sandals: false, boots: palette.leather, trousers: palette.wool, ...spec, ...ride,
 }))

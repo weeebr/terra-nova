@@ -124,7 +124,7 @@ out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out i
 void main() {
 v_pos = animate(v_norm);
 int code = int(a_colour.a * 255. + .5);
-v_kind = code < 16 ? 1 : code >= 20 && code < 23 ? code + 10 : code >= 40 && code < 64 ? (code < 44 ? 18 : code < 48 ? 20 : code < 52 ? 21 : code < 56 ? 22 : code < 60 ? 23 : 24) : code < 64 ? 2 : code < 96 ? 19 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code >= 176 && code < 204 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
+v_kind = code < 16 ? 1 : code == 32 ? 25 : code >= 20 && code < 23 ? code + 10 : code >= 40 && code < 64 ? (code < 44 ? 18 : code < 48 ? 20 : code < 52 ? 21 : code < 56 ? 22 : code < 60 ? 23 : 24) : code < 64 ? 2 : code < 96 ? 19 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code >= 176 && code < 204 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
 v_uv = v_kind == 18 || v_kind >= 20 ? a_pos.xyz : leafUv(code);
 vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
 c = mix(mix(c, vec3(dot(c, vec3(.3, .59, .11))), .7 * dull) * (1. - .22 * dull), vec3(1., .95, .85), flash);
@@ -182,7 +182,11 @@ float shoulder = exp(-dot(fore, fore) / .0011), haunch = exp(-dot(hind, hind) / 
 float flow = mix(mix(slant, length(fore * vec2(1., .72)) + abs(v_uv.z) * .5, shoulder), length(hind * vec2(.8, 1.)) + abs(v_uv.z) * .5, haunch);
 vec2 along = vec2((spot.x + spot.y * .4) * 190., flow * 520.);
 float thin = 1. - smoothstep(.8, 2., fwidth(spot.y) * 520.), blot = speck(spot * 34. + v_uv.z * 17.);
-if (v_kind != 23) colour *= (1. + (speck(along) - .5) * .26 * thin + (speck(spot * 150. + 3.7) - .5) * .08 * thin) * (.93 + .14 * blot);
+if (v_kind == 25) {
+float fine = 1. - smoothstep(.3, .9, fwidth(spot.y) * 150.), crease = abs(fract(spot.y * 150. + speck(spot * 70. + v_uv.z * 23.) * 1.3) - .5), broken = smoothstep(.34, .62, speck(spot * vec2(55., 130.) + v_uv.z * 41.)), net = abs(speck(spot * 210. + v_uv.z * 61.) - .5);
+colour *= mix(1., mix(1., .76, smoothstep(.2, .04, crease) * broken) * mix(.87, 1.02, smoothstep(.0, .1, net)), fine) * (.93 + .14 * speck(spot * 26. + v_uv.z * 9.));
+}
+if (v_kind != 23 && v_kind != 25) colour *= (1. + (speck(along) - .5) * .26 * thin + (speck(spot * 150. + 3.7) - .5) * .08 * thin) * (.93 + .14 * blot);
 colour *= mix(.68, 1.07, smoothstep(-.75, .65, v_norm.y));
 if (cattle) colour *= (.85 + .3 * speck(spot * 75. + v_uv.z * 47.)) * (1. + (speck(vec2((spot.x + spot.y * .4) * 110., slant * 210.)) - .5) * .42 * (1. - smoothstep(.8, 2., fwidth(spot.y) * 180.)));
 if (v_kind == 22) {
@@ -219,7 +223,7 @@ float fray = 0.;
 if (v_kind == 16 || v_kind == 17) { fray = texture(u_noise, v_pos.xz * 5.3 + v_pos.y * vec2(3.7, 2.9) + u_time * .02).g; if (abs(dot(n, normalize(u_eye - v_pos))) < (v_kind == 17 ? .05 + .45 : .15 + .75) * smoothstep(.3, .7, fray)) discard; n = normalize(mix(n, vec3(0., 1., 0.), .45)); }
 float sun = sunlit(v_pos + v_norm * .02, .0012) * cloudShade(v_pos.xz);
 vec3 c = shade(colour, n, sun);
-if (furred) c += (colour * 1.6 + .012) * pow(max(dot(reflect(normalize(v_pos - u_eye), n), u_light), 0.), 5.) * sun * .55;
+if (furred && v_kind != 25) c += (colour * 1.6 + .012) * pow(max(dot(reflect(normalize(v_pos - u_eye), n), u_light), 0.), 5.) * sun * .55;
 if (furred) c += (colour * .7 + .02) * pow(max(n.y, 0.), 3.) * (.35 + .65 * sun) * .5;
 if (stony) {
 float glint = max(dot(reflect(normalize(v_pos - u_eye), n), u_light), 0.);

@@ -42,3 +42,16 @@ live.wake?.()
 return programs
 }
 }
+
+export const standing = async (gl, canvas, signal, allocate, first) => {
+let back
+const restored = () => new Promise((r) => canvas.addEventListener('webglcontextrestored', r, { once: true, signal }))
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); back = restored() }, { signal })
+for (let linking = first; ; linking = undefined) {
+try { return await allocate(linking) } catch (error) {
+if (!back && !gl.isContextLost()) throw error
+await (back ?? restored())
+back = undefined
+}
+}
+}

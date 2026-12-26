@@ -1,4 +1,4 @@
-import { cow, cowPied, cowFawn, calf, bay, chestnut, dapple, black, stag, hind, hindGrazing, fawn, ewe, eweGrazing, lamb, camel, camelDark } from './figures.js'
+import { cow, cowPied, cowFawn, calf, bay, chestnut, dapple, black, stag, hind, hindGrazing, fawn, ewe, eweGrazing, lamb, camel, camelDark, elephant } from './figures.js'
 import { shape } from './models-base.js'
 import { beast, herded, sculpted } from './models-shapes.js'
 
@@ -19,18 +19,7 @@ fawn: herded(fawn),
 doeGraze: herded(hindGrazing),
 horse: herded(bay),
 deer: herded(stag),
-elephant: shape((p) => {
-p.paint(0x7b746b); p.tube([[-.13, .15, 0, .035, .04], [-.1, .162, 0, .076, .068], [-.01, .155, 0, .074, .066], [.07, .172, 0, .08, .064], [.11, .17, 0, .046, .042]], 5, false, true)
-p.paint(0x6c665e)
-for (const [x, z, side] of [[.072, .04, 'left'], [.072, -.04, 'right'], [-.085, .042, 'right'], [-.085, -.042, 'left']]) { p.move(side, .13); p.tube([[x, .14, z, .033], [x + .004, .06, z, .022], [x, 0, z, .025]], 3) }
-p.move(); p.tube([[-.128, .165, 0, .007], [-.152, .115, 0, .004], [-.154, .075, 0, .007]], 3)
-p.move('graze', .1); p.paint(0x7b746b); p.ball(.135, .19, 0, .054, .06, .048, 5, 3)
-p.tube([[.17, .185, 0, .027], [.198, .13, 0, .019], [.198, .075, 0, .013], [.208, .038, 0, .01], [.228, .036, 0, .006]], 4)
-p.paint(0x857d73)
-for (const k of [1, -1]) { const top = [.122, .236, k * .036], back = [.075, .222, k * .098], low = [.092, .138, k * .08], chin = [.13, .13, k * .04]; p.vane(top, back, low); p.vane(top, low, chin) }
-p.paint(0xded5bd); for (const z of [.024, -.024]) p.tube([[.168, .158, z, .0062], [.205, .118, z * 1.3, .0045], [.238, .122, z * 1.4, .0006]], 3)
-p.move()
-}),
+elephant: herded(elephant),
 camel: herded(camel),
 camelDark: herded(camelDark),
 fox: beast({ coat: 0xb4602e, length: .1, girth: .023, legs: .036, neck: .02, head: .018, shade: 0x3c2c22, extra: (p, b) => { p.move(); p.paint(0xc8b8a0); p.tube([[-.048, b + .004, 0, .007], [-.085, b - .002, 0, .013], [-.115, b - .012, 0, .001]], 5) } }),

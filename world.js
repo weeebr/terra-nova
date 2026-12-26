@@ -1,5 +1,5 @@
 import { tradeWalks } from './world-trade.js'
-import { link } from './world-programs.js'
+import { link, standing } from './world-programs.js'
 import { models, stride } from './models.js'
 import { offsetOnHex } from './placing.js'
 import { paintLeaves } from './leaves.js'
@@ -388,7 +388,8 @@ mistArray = gl.createVertexArray()
 buffer(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])); gl.bindVertexArray(mistArray); attribute(0, 2, gl.FLOAT, false, 8, 0); gl.bindVertexArray(null)
 timer = gl.getExtension('EXT_disjoint_timer_query_webgl2'); query = null
 }
-await allocate(first)
+const listening = new AbortController()
+await standing(gl, canvas, listening.signal, allocate, first)
 
 live.look = live.gfx.look
 live.levelOf = (reach) => Math.max(0, live.look + 1 - (live.camera.away > farAway * reach ? 2 : live.camera.away > midAway * reach ? 1 : 0))
@@ -438,10 +439,8 @@ if (changed || live.play?.walkers.size) { seenView.set(live.view); live.seenWidt
 }
 let used = performance.now()
 live.wake = () => { live.awake = true; used = performance.now() }
-const listening = new AbortController()
 for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'focus', 'visibilitychange']) addEventListener(type, live.wake, { capture: true, passive: true, signal: listening.signal })
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { tour = null; live.finish() }, { capture: true, passive: true, signal: listening.signal })
-canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), { signal: listening.signal })
 canvas.addEventListener('webglcontextrestored', async () => {
 await allocate()
 for (let h = 0; h < hexes; h++) if (tiles[h]) unlaid.add(h)

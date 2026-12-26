@@ -1,7 +1,7 @@
 import { askAt, closeChoice, eaten, inTown } from './choice.js'
 import { draw, drawMarks, drawPick, drawSide, float } from './hud.js'
 import { queue, say } from './link.js'
-import { endMoment, goldLeft, pump } from './moments.js'
+import { endMoment, goldLeft } from './moments.js'
 import { agree, $, atWar, fill, fine, game, idle, inTurns, itemName, minorOf, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water, choosable, picking } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
 import { swapMate, swapSign, trace } from './way.js'
@@ -19,12 +19,10 @@ if (game.sim || game.busy) return
 const quick = performance.now() - game.since <= 300
 if (force === true && !game.state.ending) return quick ? undefined : say([verbs.end, 0, 0])
 if (game.moment?.picks && $('moment').checkVisibility()) return keyed && $('moment').querySelector('.picks button')?.focus()
-pump()
 const up = game.moment
-if (up && performance.now() - up.since < 250) return
 if (up) endMoment()
 const step = pairWait() ?? nextStep()
-if (up && (keyed || step.label === 'End turn')) return
+if (up && keyed) return
 if (!step.sel && game.sel && game.sel.kind !== 'unit') choose(null)
 if (quick && ['End turn', 'Sleep until moved', 'Fire'].includes(step.label)) return
 if (step.sel?.kind === 'cards' && game.sel?.kind === 'cards') return quick ? undefined : closeCards()
@@ -121,16 +119,17 @@ const count = !game.state.ending && !wait && label !== 'End turn' && waitingCoun
 $('main').style.setProperty('--waiting', count || 0)
 const turned = game.dial?.turn !== game.state.turn
 if (turned || count > game.dial.most) game.dial = { turn: game.state.turn, most: count || 0 }
-const share = game.dial.most ? (count || 0) / game.dial.most : 0
-$('main').style.setProperty('--share', share)
+const { most } = game.dial, done = most - (count || 0)
+$('main').style.setProperty('--share', count ? done / most : 1)
 const dry = label === 'End turn' && !game.state.ending ? goldLeft(game.state) : Infinity
 const note = wait?.next ?? (hasEnded(1) && !hasEnded(0) ? `${otherName()} has ended the turn` : dry <= 5 ? dry ? `Gold runs out in ${inTurns(dry)}` : 'No gold to pay your units' : rush ? `${rush.name} can buy ${itemName(rush.item)}: ${rush.price} gold` : next ? `${next[2]} in ${inTurns(next[1])}` : '')
 const signs = { 'Found city': 'settler', 'Unit needs orders': 'moves', 'Choose production': 'production', 'Choose research': 'science', 'Choose civic': 'culture', 'Choose cards': 'culture', 'Choose government': 'government', 'Appoint governor': 'government', 'Choose pantheon': 'faith', 'Found religion': 'faith', 'Send envoy': 'envoy', 'Send trade route': 'route', 'Recruit great person': 'great', 'Choose a tile': 'city' }
-const stations = count && game.dial.most <= 12 ? Array.from({ length: game.dial.most + 1 }, (_, at) => fill('main-station', { gone: at / game.dial.most > share ? 'gone' : '', deg: at * 156 / game.dial.most - 78 })).join('') : ''
+const stations = count && most <= 12 ? Array.from({ length: most }, (_, at) => fill('main-station', { gone: at < done ? 'gone' : '', deg: 149 + (at + 1) * 316 / most })).join('') : ''
 const html = fill('main-face', { sign: signs[label] ?? 'play', label }) + stations + (count ? fill('main-count', { count }) : '') + (note ? fill('main-next', { next: note }) : '')
-if (turned || $('main').shown !== html) game.since = performance.now()
+if (turned || $('main').label !== label) game.since = performance.now()
+$('main').label = label
 $('main').classList.toggle('long', label.length > 10)
-$('main').classList.toggle('turn-end', label === 'End turn')
+$('main').classList.toggle('whole', !count)
 paint($('main'), html)
 const still = label === 'End turn' && !game.state.ending && !hasEnded(0) ? ownUnits().filter((u) => idle(u) && !useless(u)).length : 0
 $('still').hidden = !still

@@ -17,6 +17,7 @@ export { musketman, janissary, gardeImperiale, pitati, llanero, eagleWarrior, im
 export { batteringRam, siegeTower, warCart, cossack, impi, redcoat, hwacha, rifleman, cannon, tank, mainTank, timberCart, barrow, marksman } from './figures-engines.js'
 export { manAtArms, skirmisher, infantry, commando, launcher, courser, cuirassier, trebuchet, bombard } from './figures-beasts.js'
 export { bay, chestnut, dapple, black } from './figures-horse.js'
+export { elephant } from './figures-elephant.js'
 export { cow, cowPied, cowFawn, calf } from './figures-cattle.js'
 export { ewe, eweGrazing, lamb } from './figures-sheep.js'
 export { stag, hind, hindGrazing, fawn } from './figures-deer.js'

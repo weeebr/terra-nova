@@ -4,7 +4,7 @@ import { actions } from './actions.js'
 import { advance, drawSide } from './hud.js'
 import { adopt, catchUp, request } from './link.js'
 import { keepNewForm, keepSetup } from './new-setup.js'
-import { $, beside, fill, game, paint, selectedCity, selectedUnit, sound, tips } from './page.js'
+import { $, beside, fill, game, narrow, paint, selectedCity, selectedUnit, sound, tips } from './page.js'
 import { leave, note, order, press } from './play.js'
 import { confirmThen, drawPair, load, openHome, pairAsk, partner, standings, wayDetail } from './screens.js'
 import { fits, layCard } from "./cards.js";
@@ -123,7 +123,7 @@ if (e.detail) button.blur();
 sound.play("button");
 if (button.id === "main")
 return (
-performance.now() - game.glided < 300 ||
+(narrow.matches && performance.now() - game.glided < 300) ||
 button.getAnimations().some((a) => a.transitionProperty === "bottom") ||
 press()
 );
