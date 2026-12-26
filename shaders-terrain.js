@@ -1,4 +1,5 @@
 import { head, light } from './shaders-common.js'
+import { fog, fogGround } from './shaders-fog.js'
 
 const water = `
 vec3 seaColour(vec3 p, float depth, float foam, float sun, vec2 flow) {
@@ -243,16 +244,15 @@ c = mix(c, w, smoothstep(.014, -.004, bank) * smoothstep(-.001, .01, p.y));
 const whole = (ground) => [head + `
 layout(location=0) in vec3 a_pos; layout(location=1) in vec4 a_norm; layout(location=2) in vec4 a_ground; layout(location=3) in vec4 a_other;
 out vec3 v_pos; out vec3 v_norm; out vec4 v_ground, v_other;
-void main() { v_pos = a_pos; v_norm = a_norm.xyz; v_ground = a_ground; v_other = a_other; float y = max(a_pos.y, 0.) * smoothstep(.5, .92, known(a_pos.xz).r); gl_Position = u_view * vec4(a_pos.x, y, a_pos.z, 1.); }`,
-head + light + water + `
-uniform usampler2D u_hexes; uniform sampler2D u_river, u_lens; uniform vec3 u_colours[40]; uniform float u_radius, u_grid; uniform vec3 u_mark, u_karst; uniform vec4 u_reef, u_brine, u_tanstone, u_palestone, u_chalk, u_horn; uniform vec2 u_ocean; uniform float u_shimmer;
+void main() { v_pos = a_pos; v_norm = a_norm.xyz; v_ground = a_ground; v_other = a_other; float y = max(a_pos.y, 0.) * smoothstep(.45, .85, known(a_pos.xz).r); gl_Position = u_view * vec4(a_pos.x, y, a_pos.z, 1.); }`,
+head + light + fog + fogGround + water + `
+uniform usampler2D u_hexes; uniform sampler2D u_river, u_lens; uniform vec3 u_colours[40]; uniform float u_grid; uniform vec3 u_mark, u_karst; uniform vec4 u_reef, u_brine, u_tanstone, u_palestone, u_chalk, u_horn; uniform vec2 u_ocean; uniform float u_shimmer;
 in vec3 v_pos; in vec3 v_norm; in vec4 v_ground, v_other; out vec4 o;
 float around(vec4 s, vec2 at) { return smoothstep(1.2, .95, min(distance(at, s.xy), distance(at, s.zw))); }
 uvec4 hexData(vec2 h) { return texelFetch(u_hexes, ivec2(h + u_radius + 1.), 0); }
 float hexGap(vec2 q) { return max(abs(q.x), max(abs(q.x * .5 + q.y * .866), abs(q.y * .866 - q.x * .5))) - .866; }
 void main() {
 vec3 p = v_pos; vec2 mask = known(p.xz); float accent = 0.;
-if (mask.r < .02) discard;
 vec3 at = vec3(p.x, max(p.y, 0.), p.z);
 vec3 soft = texture(u_noise, p.xz * .17).rgb, mid = texture(u_noise, p.xz * .83).rgb, fine = texture(u_noise, p.xz * 3.7).rgb;
 float shadow = sunlit(at, .0016) * cloudShade(p.xz), away = distance(u_eye, at), close = smoothstep(17., 6., away);
@@ -260,7 +260,10 @@ vec2 f = vec2(p.x * .57735 - p.z / 3., p.z * .66667), cell = round(f); vec3 cube
 if (d.x > d.y && d.x > d.z) k.x = -k.y - k.z; else if (d.y > d.z) k.y = -k.x - k.z;
 vec2 l = p.xz - vec2(1.73205 * (k.x + k.y * .5), 1.5 * k.y);
 uvec4 here = hexData(k.xy);
-if ((here.g & 128u) > 0u) mask = vec2(1., max(mask.g, .75));
+float px = max(fwidth(p.x), fwidth(p.z)); bool marked = (here.g & 128u) > 0u;
+vec4 edge = fogEdge(k.xy, l);
+if (marked) mask = vec2(1., max(mask.g, .75));
+else if (edge.x > .9 && edge.w < .001) discard;
 vec4 stream = texture(u_river, p.xz / u_extent * .5 + .5);
 float bank = (stream.r - .5) * .6 + (mid.g - .5) * .022;
 vec3 c;
@@ -321,7 +324,11 @@ if ((here.g & 8u) > 0u) c = c * 1.14 + .02;
 if ((here.g & 16u) > 0u) c = mix(c, vec3(1., .85, .4), .5 * (1. - smoothstep(.1, .1 + thin, length(l))));
 if ((here.g & 128u) > 0u) { c = mix(c, vec3(.14, .08, .01), .7 * (1. - smoothstep(.13, .13 + thin, gap))); c = mix(c, vec3(1.3, .84, .16), 1. - smoothstep(.095, .095 + thin, gap)); }
 if ((here.g & 32u) > 0u) { float d = length(l), spot = min(d - .085, abs(d - .19) - .028); c = mix(mix(c, vec3(.16, .09, .0), .55 * (1. - smoothstep(.022, .022 + thin, spot))), vec3(1.3, .74, .015), 1. - smoothstep(0., thin, spot)); }
-o = vec4(mix(veil, finish(c, mask.g, away, .5 + .22 * accent), smoothstep(.56, .94, mask.r + (soft.g - .5) * .24 + (mid.r - .5) * .1)), 1.);
+vec3 done = finish(c, mask.g, away, .5 + .22 * accent);
+if (!marked) {
+done = fogLand(done, p.xz, edge);
+}
+o = vec4(done, 1.);
 }`]
 
 export const terrain = whole(`  if (p.y < 0.) {

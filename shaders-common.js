@@ -11,10 +11,10 @@ vec3 shade(vec3 colour, vec3 n, float sun) {
 vec3 sky = mix(vec3(.24, .235, .25), vec3(.33, .45, .70), n.y * .5 + .5);
 return colour * (sky + vec3(1.95, 1.44, .93) * max(dot(n, u_light), 0.) * sun);
 }
-const vec3 veil = vec3(.80, .85, .89);
+const vec3 chartInk = vec3(.305, .265, .228), chartMist = vec3(.915, .888, .835), chartAged = vec3(.95, .90, .83);
 vec3 finish(vec3 c, float seen, float away, float most) {
 float grey = dot(c, vec3(.3, .59, .11));
-c = mix(mix(vec3(grey) * vec3(.78, .84, .95), c, .42) * .52, c, seen);
+c = mix(mix(vec3(grey) * chartAged, c, .46) * .55, c, smoothstep(.22, .78, seen));
 c = mix(c, vec3(.27, .37, .52), smoothstep(18., 80., away) * .27);
 c = c * (1.02 * c + .05) / (c * (.9 * c + .42) + .11);
 c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));

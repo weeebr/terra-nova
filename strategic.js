@@ -4,7 +4,7 @@ import { badges, drawBadge, pinBadge, siteSigns } from './pins.js'
 import { $, css, game, selectedUnit } from './page.js'
 
 const lands = { Ocean: '#7995a3', Coast: '#97b3b8', Lake: '#97b3b8', Grassland: '#a6ae79', Plains: '#c8b77e', Desert: '#dcc894', Tundra: '#b2ad96', Snow: '#e8e4d8', Mountains: '#ab9a83' }
-const parchment = '#d9c9a2', ink = '#4d3b25', patterns = {}
+const parchment = '#a9a193', ink = '#4d3b25', patterns = {}
 const stamps = new Map()
 
 export const drawFlat = () => {

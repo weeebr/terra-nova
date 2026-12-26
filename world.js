@@ -3,6 +3,7 @@ import { link } from './world-programs.js'
 import { models, stride } from './models.js'
 import { offsetOnHex } from './placing.js'
 import { paintLeaves } from './leaves.js'
+import { paintChart, drawFog, pickPlate } from './world-fog.js'
 import { meshes } from './forms.js'
 import { shaped, wonderLand } from './wonders.js'
 import { root3, patch, fastGap, frameGap, calmGap, lateMs, stirFor, idleGap, restAfter, burst, budgetMs, slotFloats, blocks, farAway, midAway, many, sides, ocean, coast, lake, grassland, desert, snow, mountains, clamp } from './world-tables.js'
@@ -250,8 +251,8 @@ const use = ({ p, places }) => {
 gl.useProgram(p)
 const set = (name, how, a, b, c) => { if (places[name]) gl[how](places[name], a, b, c) }
 set('u_view', 'uniformMatrix4fv', false, live.view); set('u_sun', 'uniformMatrix4fv', false, sunView); set('u_eye', 'uniform3f', viewer[0], viewer[1], viewer[2]); set('u_light', 'uniform3f', sun[0], sun[1], sun[2])
-set('u_look', 'uniform1f', live.gfx.look); set('u_time', 'uniform1f', live.clock); set('u_mark', 'uniform3f', X[live.markedHex], Z[live.markedHex], live.markedAt); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((live.clock - live.revealAt) / .8, 0, 1))); set('u_extent', 'uniform1f', extent)
-set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_lens', 'uniform1i', 7); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5); set('u_leaves', 'uniform1i', 6)
+set('u_look', 'uniform1f', live.gfx.look); set('u_time', 'uniform1f', live.clock); set('u_mark', 'uniform3f', X[live.markedHex], Z[live.markedHex], live.markedAt); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((live.clock - live.revealAt) / .3, 0, 1))); set('u_extent', 'uniform1f', extent)
+set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_lens', 'uniform1i', 7); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5); set('u_leaves', 'uniform1i', 6); set('u_fogInk', 'uniform1i', 8); set('u_fogPlan', 'uniform1i', 9); set('u_fogBig', 'uniform1i', 10); set('u_seed', 'uniform1f', seed % 997); set('u_fogFar', 'uniform1i', 11)
 set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_karst', 'uniform3fv', land.karst()); set('u_reef', 'uniform4fv', land.span('Great Barrier Reef')); set('u_tanstone', 'uniform4fv', land.span('Torres del Paine')); set('u_palestone', 'uniform4fv', land.span('Yosemite')); set('u_chalk', 'uniform4fv', land.span('Cliffs of Dover')); set('u_horn', 'uniform4fv', land.span('Matterhorn')); set('u_ocean', 'uniform2fv', land.ocean()); set('u_brine', 'uniform4fv', land.span('Dead Sea')); set('u_shimmer', 'uniform1f', still ? 0 : 1); set('u_grid', 'uniform1f', localStorage.grid === 'on' ? 1 : clamp(1.5 - live.camera.away / 16, .08, .16))
 }
 const tiny = { tuft: 10.5, meadow: 10.5, flower: 10.5, stones: 10.5, bush: 10.5, grain: 22, lamp: 20, barrels: 22, bird: 26, walker: 22, trader: 30, worker: 22, splash: 24, deer: 28, doe: 28, horse: 28, horseChestnut: 28, horseGrey: 28, horseBlack: 28, reeds: 28, hedge: 32, logStack: 30, stumps: 30, woodpile: 30, planks: 30, railing: 30 }
@@ -348,7 +349,7 @@ for (const cover of programs.terrain ? [programs.terrain] : [programs.terrainLan
 gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false)
 const k = live.kinds.shade, s = { moving: k.still + k.moving, acting: k.acting }, soft = (s.moving || s.acting) && formOf('shade'); if (soft) { use(programs.shade); gl.bindVertexArray(soft.array); seen(k, soft); act(k, soft) }; const w = live.kinds.leafShade, under = live.look > 1 && w.still && formOf('leafShade'); if (under) { use(programs.shade); gl.bindVertexArray(under.array); seen(w, under) }
 const p = live.kinds.plume, puff = p.still && formOf('plume'); if (puff) { use(programs.plume); gl.bindVertexArray(puff.array); draw(p, puff, 0, p.still) }
-use(programs.mist); gl.bindVertexArray(mistArray); gl.drawArrays(gl.TRIANGLES, 0, 6)
+drawFog(gl, use, programs, mistArray, live)
 gl.depthMask(true); gl.bindVertexArray(null)
 if (timed) gl.endQuery(timer.TIME_ELAPSED_EXT)
 stats.frames++; if (!live.unlaid.size && !live.bare.size && !live.dirty.size) lift(); stats.cpuMs = stats.cpuMs * .9 + (performance.now() - begun) * .1
@@ -377,7 +378,7 @@ attribute(0, 3, gl.FLOAT, false, 24, 0); attribute(1, 4, gl.BYTE, true, 24, 12);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, triangles, gl.STATIC_DRAW); gl.bindVertexArray(null)
 texture(5, gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, riverSize, riverSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, riverData)
 digRivers()
-paintLeaves(gl)
+paintLeaves(gl); paintChart(gl); live.farMap = live.farData = live.farAt = undefined
 for (const name in models) {
 const k = live.kinds[name] ??= { still: 0, moving: 0, acting: 0, lacks: new Set(), starts: [new Uint32Array(blocks * blocks + 1), new Uint32Array(blocks * blocks + 1)] }
 k.steps = []; k.instances = gl.createBuffer(); k.actor = gl.createBuffer(); k.acting = 0
@@ -448,13 +449,12 @@ live.seenFrom = null; live.sceneChanged = true
 live.wake()
 }, { signal: listening.signal })
 requestAnimationFrame(tick)
-
 const slide = (dx, dy) => { const scale = live.goal.away * .62 / canvas.clientHeight, c = Math.cos(live.goal.turn), s = Math.sin(live.goal.turn), a = -dx * scale, b = -dy * scale / Math.sin(live.goal.tilt), limit = extent * .8; live.goal.x = clamp(live.goal.x + a * c + b * s, -limit, limit); live.goal.z = clamp(live.goal.z - a * s + b * c, -limit, limit); live.wake() }
 live.glide = (h, away, dx = 0, dy = 0) => { live.goal.x = X[h]; live.goal.z = Z[h]; live.goal.away = away; slide(dx, dy) }
 
 return {
 update, recolour, mark, lens, wake: live.wake, stats, hexes, X, Z, near, adjacent, play: show, finish: live.finish, fighting: (h) => h === undefined ? !!live.play?.fights.size : !!live.play?.fights.has(h),
-pick: (px, py, rough) => hexAt(...groundUnder(px, py, rough)),
+pick: (px, py, rough) => rough ? hexAt(...groundUnder(px, py, rough)) : pickPlate(groundUnder(px, py, true), viewer, live) ?? hexAt(...groundUnder(px, py)),
 place: (h, up = 0) => {
 const walker = !live.cityAt.has(h) && live.crowd.get(h)?.length === 1 && live.play?.walkers.get(h)
 if (walker) {

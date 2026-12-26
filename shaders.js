@@ -116,7 +116,7 @@ else if (part == 8 || part == 9) { float c = fract(u_time * .13 + lever + ph); p
 float cs = cos(turn), sn = sin(turn);
 n = vec3(n.x * cs + n.z * sn, n.y, n.z * cs - n.x * sn);
 float stands = mode == 2 || mode >= 11 && mode <= 15 ? 1. + .15 * smoothstep(7., 11., distance(u_eye, i_place.xyz)) : 1.;
-return place + i_act.x * stands * smoothstep(.55, .95, known(i_place.xz).r) * vec3(p.x * cs + p.z * sn, p.y, p.z * cs - p.x * sn);
+return place + i_act.x * stands * smoothstep(.2, .5, known(i_place.xz).r) * vec3(p.x * cs + p.z * sn, p.y, p.z * cs - p.x * sn);
 }`
 
 export const model = [head + motion + `
@@ -211,7 +211,7 @@ void main() {
 v_steam = i_act.w;
 float c = fract(u_time * .11 + a_pos.w + i_act.y), size = i_act.x;
 vec3 at = i_place.xyz + vec3(c * c * .2 + sin(c * 6. + i_act.y * 9.) * .014, c * .3, c * c * .08) * size;
-float wide = mix(.016, .075, sqrt(c)) * size * smoothstep(.55, .95, known(i_place.xz).r);
+float wide = mix(.016, .075, sqrt(c)) * size * smoothstep(.2, .5, known(i_place.xz).r);
 vec3 right = vec3(u_view[0][0], u_view[1][0], u_view[2][0]), up = vec3(u_view[0][1], u_view[1][1], u_view[2][1]);
 v_pos = at + (normalize(right) * a_pos.x + normalize(up) * a_pos.y) * wide; v_corner = a_pos.xy; v_age = c;
 gl_Position = u_view * vec4(v_pos, 1.);
@@ -229,16 +229,4 @@ o = vec4(finish(c, known(v_pos.xz).g, distance(u_eye, v_pos), .5), alpha);
 export const terrainDepth = [head + `layout(location=0) in vec3 a_pos; void main() { gl_Position = u_sun * vec4(a_pos.x, max(a_pos.y, 0.), a_pos.z, 1.); }`, `${head}out vec4 o; void main() { o = vec4(1.); }`]
 export const modelDepth = [head + motion + `out vec3 v_uv; void main() { vec3 n; v_uv = leafUv(int(a_colour.a * 255. + .5)); gl_Position = u_sun * vec4(animate(n), 1.); }`, `${head}in vec3 v_uv; uniform sampler2D u_leaves; out vec4 o; void main() { if (v_uv.z > .5 && texture(u_leaves, v_uv.xy).a < .42) discard; o = vec4(1.); }`]
 
-export const mist = [head + `
-layout(location=0) in vec2 a_pos; out vec3 v_pos; uniform vec3 u_target;
-void main() { v_pos = vec3(a_pos.x * 90. + u_target.x, .42, a_pos.y * 90. + u_target.z); gl_Position = u_view * vec4(v_pos, 1.); }`, head + light + `
-in vec3 v_pos; out vec4 o;
-void main() {
-vec2 p = v_pos.xz, inside = abs(p) / u_extent; float open = max(inside.x, inside.y) < 1. ? known(p).r : 0.;
-float a = texture(u_noise, p * .045 + u_time * vec2(.0016, .0009)).r, b = texture(u_noise, p * .13 - u_time * vec2(.0021, -.0013)).g, puff = a * .65 + b * .35;
-float cover = 1. - smoothstep(.34, .86, open + (puff - .5) * .35);
-if (cover < .01) discard;
-vec3 c = mix(vec3(.56, .61, .66), vec3(.84, .85, .84), smoothstep(.24, .76, puff)) * (.96 + .08 * b);
-c = mix(c, vec3(.70, .75, .79), smoothstep(26., 80., distance(u_eye, v_pos)));
-o = vec4(mix(vec3(.33, .39, .46), c, smoothstep(.1, .9, cover)), smoothstep(0., .86, cover));
-}`]
+export { mist, veil, plates } from './shaders-fog.js'

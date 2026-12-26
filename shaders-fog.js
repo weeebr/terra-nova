@@ -1,0 +1,193 @@
+import { head, light } from './shaders-common.js'
+
+export const fog = `
+uniform float u_radius;
+vec2 fogBoth(vec2 h) {
+vec2 at = vec2(1.73205 * (h.x + h.y * .5), 1.5 * h.y) / u_extent * .5 + .5;
+if (max(abs(at.x - .5), abs(at.y - .5)) >= .5) return vec2(0.);
+return step(.5, vec2(textureLod(u_maskOld, at, 0.).r, textureLod(u_maskNew, at, 0.).r));
+}
+float fogSeen(vec2 h) { vec2 both = fogBoth(h); return mix(both.x, both.y, u_reveal); }
+void fogCell(vec2 p, out vec2 k, out vec2 l) {
+vec2 f = vec2(p.x * .57735 - p.y / 3., p.y * .66667); vec3 cube = vec3(f, -f.x - f.y), n = round(cube), d = abs(n - cube);
+if (d.x > d.y && d.x > d.z) n.x = -n.y - n.z; else if (d.y > d.z) n.y = -n.x - n.z;
+k = n.xy; l = p - vec2(1.73205 * (n.x + n.y * .5), 1.5 * n.y);
+}
+float fogHex(vec2 p) {
+const vec3 h = vec3(-.866025, .5, .57735);
+p = abs(p.yx); p -= 2. * min(dot(h.xy, p), 0.) * h.xy; p -= vec2(clamp(p.x, -h.z * .866, h.z * .866), .866);
+return length(p) * sign(p.y);
+}
+vec2 fogStep(int i) { return i == 0 ? vec2(1, 0) : i == 1 ? vec2(0, 1) : i == 2 ? vec2(-1, 1) : i == 3 ? vec2(-1, 0) : i == 4 ? vec2(0, -1) : vec2(1, -1); }
+vec4 fogEdge(vec2 k, vec2 l) {
+float own = fogSeen(k), best = 2., closed = 1. - step(.999, own); vec2 toward = vec2(0.);
+for (int i = 0; i < 6; i++) {
+vec2 s = fogStep(i);
+if (step(.999, fogSeen(k + s)) != closed) continue;
+vec2 off = vec2(1.73205 * (s.x + s.y * .5), 1.5 * s.y);
+float d = fogHex(l - off);
+if (d < best) { best = d; toward = normalize(off - l); }
+}
+return vec4(closed > .5 ? best : -best, closed > .5 ? -toward : toward, own);
+}
+`
+
+export const fogGround = `
+vec3 fogLand(vec3 land, vec2 p, vec4 edge) {
+float cast_ = smoothstep(.8, .2, textureLod(u_maskNew, (p + u_light.xz / max(u_light.y, .35) * 1.15) / u_extent * .5 + .5, 0.).r);
+land = mix(land, land * vec3(.68, .61, .54), cast_ * .58);
+if (edge.x <= 0.) return mix(land, land * vec3(.77, .72, .65), 1. - smoothstep(0., .12, -edge.x));
+return mix(mix(land * vec3(.77, .70, .61), mix(chartInk, chartMist, .26), smoothstep(.1, .85, edge.x)), land, edge.w);
+}
+`
+
+export const mist = [head + `
+layout(location=0) in vec2 a_pos; out vec3 v_pos; uniform vec3 u_target;
+void main() { v_pos = vec3(a_pos.x * 160. + u_target.x, -2., a_pos.y * 160. + u_target.z); gl_Position = u_view * vec4(v_pos, 1.); }`, head + light + `
+in vec3 v_pos; out vec4 o;
+void main() {
+vec2 p = u_eye.xz + (v_pos.xz - u_eye.xz) * u_eye.y / (u_eye.y - v_pos.y);
+o = vec4(mix(chartInk, chartMist, .26) * (.9 + .2 * texture(u_noise, p * .21).r), 1.);
+}`]
+
+export const veil = [head + `
+layout(location=0) in vec2 a_pos; out vec3 v_pos; uniform vec3 u_target;
+void main() { v_pos = vec3(a_pos.x * 90. + u_target.x, .42, a_pos.y * 90. + u_target.z); gl_Position = u_view * vec4(v_pos, 1.); }`, head + light + `
+in vec3 v_pos; out vec4 o;
+void main() {
+vec2 p = v_pos.xz; float open = 0.;
+for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; open += textureLod(u_maskNew, (p + vec2(cos(a), sin(a)) * .9) / u_extent * .5 + .5, 0.).r / 6.; }
+float n = texture(u_noise, p * .16 + u_time * vec2(.006, .0035)).r * .65 + texture(u_noise, p * .47 - u_time * vec2(.009, -.005)).g * .35;
+float alpha = smoothstep(.34, .72, n) * (1. - smoothstep(.12, .72, open)) * .85;
+if (alpha < .01) discard;
+vec3 cloud = mix(vec3(.73, .69, .63), chartMist, smoothstep(.36, .7, n));
+o = vec4(cloud * (.92 + .16 * n), alpha);
+}`]
+
+export const plates = [head + fog + `
+uniform vec3 u_target; uniform usampler2D u_hexes; uniform sampler2D u_fogFar; uniform float u_span, u_seed;
+const vec3 slate = vec3(.468, .508, .552), bluePale = vec3(.615, .648, .678), greige = vec3(.575, .537, .482), sand = vec3(.682, .620, .512), ivory = vec3(.700, .678, .628), deep = vec3(.425, .478, .552);
+float fogDice(vec2 k, float salt) { vec3 q = fract(vec3(k.xyx) * .1031 + salt + u_seed * .0137); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec3 fogRamp(vec3 a, vec3 b, vec3 c, vec3 d, vec3 e, float t) { return t < 1. ? mix(a, b, max(t, 0.)) : t < 2. ? mix(b, c, t - 1.) : t < 3. ? mix(c, d, t - 2.) : mix(d, e, min(t - 3., 1.)); }
+vec3 fogPaper(vec2 k) {
+float one = fogDice(k, .13), two = fogDice(k, .57);
+ivec2 cell = ivec2(k + u_radius + 1.);
+vec2 ages = any(lessThan(cell, ivec2(0))) || any(greaterThanEqual(cell, textureSize(u_fogFar, 0))) ? vec2(1.) : texelFetch(u_fogFar, cell, 0).rg;
+float far = mix(ages.x, ages.y, u_reveal) * 255.;
+return fogRamp(mix(sand, ivory, step(.5, two)), greige * 1.06, bluePale * .94, slate, deep, (far - 1.) * .72 + (one - .5) * .7) * (.96 + .08 * two);
+}
+out vec3 v_pos, v_n, v_paper; out vec2 v_l; flat out vec2 v_k; flat out float v_face, v_gone, v_rim, v_wide;
+void main() {
+vec2 k0, unused; fogCell(u_target.xz, k0, unused);
+int span = int(u_span); float col = float(gl_InstanceID % span) - floor(u_span * .5), row = float(gl_InstanceID / span) - floor(u_span * .5);
+vec2 k = k0 + vec2(col - floor((k0.y + row) * .5) + floor(k0.y * .5), row);
+float own = fogSeen(k);
+bool marked = max(abs(k.x), abs(k.y)) <= u_radius && (texelFetch(u_hexes, ivec2(k + u_radius + 1.), 0).g & 128u) > 0u;
+if (own >= .999 || marked) { gl_Position = vec4(2., 2., 2., 1.); return; }
+vec2 centre = vec2(1.73205 * (k.x + k.y * .5), 1.5 * k.y), toEye = normalize(u_eye.xz - u_target.xz);
+vec2 near1 = vec2(0.), near2 = vec2(0.), beside = vec2(0.);
+for (int i = 0; i < 6; i++) {
+vec2 s = fogStep(i), t = fogStep((i + 1) % 6);
+float farther = dot(vec2(1.73205 * (s.x + s.y * .5), 1.5 * s.y), toEye);
+vec2 seen = fogBoth(k + s); beside = max(beside, seen);
+if (farther > -.5) continue;
+near1 += seen;
+near2 = max(near2, max(fogBoth(k + s * 2.), fogBoth(k + s + t)));
+}
+vec2 highs = vec2(near1.x > 1.5 ? .24 : near1.x > 0. ? .36 : near2.x > 0. ? .56 : beside.x > 0. ? .75 : 1.15, near1.y > 1.5 ? .24 : near1.y > 0. ? .36 : near2.y > 0. ? .56 : beside.y > 0. ? .75 : 1.15);
+vec2 wides = mix(vec2(.978), vec2(.93), beside);
+float turned = own > 0. ? 0. : u_reveal, high = mix(highs.x, highs.y, turned), wide = mix(wides.x, wides.y, turned), bevel = .04, thick = .2;
+int v = gl_VertexID, corner; float y = high, inset = bevel; vec3 n = vec3(0., 1., 0.);
+if (v < 12) { int t = v / 3, c = v % 3; corner = c == 0 ? 0 : t + c; v_face = 0.; }
+else {
+int w = v - 12, e = (w / 6) % 6, c = w % 6;
+bool next = c == 1 || c == 2 || c == 4, low = c == 2 || c == 4 || c == 5;
+corner = (e + (next ? 1 : 0)) % 6;
+float a = float(e) * 1.0472 + 1.0472;
+vec3 out_ = vec3(cos(a), 0., sin(a));
+if (w < 36) { inset = low ? 0. : bevel; y = low ? high - bevel * .7 : high; n = normalize(out_ + vec3(0., 1., 0.)); v_face = 1.; }
+else { inset = 0.; y = low ? high - thick : high - bevel * .7; n = out_; v_face = 2.; }
+}
+float a = float(corner) * 1.0472 + .5236;
+vec2 l = vec2(cos(a), sin(a)) * (wide - inset * 1.155);
+vec3 p = vec3(centre.x + l.x, y, centre.y + l.y);
+v_gone = own;
+if (own > 0.) {
+float c = cos(own * .7), s = sin(own * .7), dz = p.z - centre.y, dy = p.y - high;
+p.z = centre.y + dz * c - dy * s; p.y = high + dy * c + dz * s + own * .9;
+}
+v_rim = mix(beside.x, beside.y, turned); v_wide = wide - bevel * 1.155;
+v_paper = fogPaper(k); v_pos = p; v_n = n; v_l = l; v_k = k; gl_Position = u_view * vec4(p, 1.);
+}`, head + light + fog + `
+uniform sampler2D u_fogInk, u_fogBig, u_fogPlan;
+in vec3 v_pos, v_n, v_paper; in vec2 v_l; flat in vec2 v_k; flat in float v_face, v_gone, v_rim, v_wide; out vec4 o;
+float fogLine(float d, float wide, float px) { return 1. - smoothstep(wide, wide + px, abs(d)); }
+float fogRose(vec2 p, float cell, float px) {
+vec2 id = floor(p / cell), c = (id + .3 + .4 * textureLod(u_noise, id * .137 + .31, 0.).rg) * cell, v = p - c;
+float a = atan(v.y, v.x) / .392699, off = abs(a - round(a)) * .392699 * length(v);
+return fogLine(off, .004, px) * smoothstep(cell * .95, cell * .25, length(v)) * smoothstep(.3, 1.2, length(v));
+}
+vec3 engrave(vec3 c, sampler2D atlas, vec2 uv, vec2 cell, vec2 cells, float scale, mat2 turn) {
+vec2 corner = turn * vec2(-.0055, -.0055), dx = turn * dFdx(v_pos.xz), dy = turn * dFdy(v_pos.xz);
+if (any(lessThan(uv, vec2(.004))) || any(greaterThan(uv, vec2(.996)))) return c;
+vec2 gx = dx * scale / cells * .75, gy = dy * scale / cells * .75;
+float ink = textureGrad(atlas, (cell + uv) / cells, gx, gy).r, upper = textureGrad(atlas, (cell + uv + corner) / cells, gx, gy).r, lower = textureGrad(atlas, (cell + uv - corner) / cells, gx, gy).r;
+ink = min(ink * 1.3, 1.); upper = min(upper * 1.3, 1.); lower = min(lower * 1.3, 1.);
+float light = smoothstep(.585, .66, dot(v_paper, vec3(.3, .59, .11)));
+c = mix(c, mix(mix(v_paper, vec3(.93, .895, .81), .55), v_paper * .66, light), ink * .82);
+c *= 1. - ink * (1. - upper) * .5;
+c += vec3(.11, .10, .08) * ink * (1. - lower) * (1. - light * .6) + vec3(.085, .078, .065) * clamp(upper - ink, 0., 1.);
+return c;
+}
+void main() {
+if (v_gone > 0. && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) < v_gone) discard;
+vec2 p = v_pos.xz, l = v_l;
+float px = max(fwidth(p.x), fwidth(p.y)), random = textureLod(u_noise, v_k * .0917 + .53, 0.).b, other = textureLod(u_noise, v_k * .071 + .11, 0.).g;
+int stone = int(clamp((other - .2) * 6.6, 0., 3.));
+vec3 broad = texture(u_noise, p * .11).rgb, grain = texture(u_noise, p * 2.3).rgb, speck = texture(u_noise, p * 12.7).rgb;
+float crisp = smoothstep(.02, .007, px), sand = fract(sin(dot(floor(p / .011), vec2(12.9898, 78.233))) * 43758.5453) - .5;
+float tint = stone == 0 ? 1. : stone == 1 ? .95 : stone == 2 ? 1.035 : .98;
+vec3 c = v_paper * tint * (1. + (random - .5) * .08 + (broad.r - .5) * .13 + (grain.g - .5) * .06 + (speck.r - .5) * (stone == 3 ? .055 : .03) + sand * (stone == 3 ? .045 : .028) * crisp);
+vec3 n = normalize(v_n); float sun = max(dot(n, u_light), 0.);
+if (v_face > .5) c *= 1. - v_rim * .2;
+if (v_face > 1.5) {
+float strata = texture(u_noise, vec2((p.x + p.y) * .6, v_pos.y * 5.)).g;
+o = vec4(mix(c * (.46 + .52 * sun) * (.86 + .28 * strata) * (.72 + .5 * clamp(v_pos.y * 1.6, 0., 1.)), chartMist, .06), 1.); return;
+}
+if (v_face > .5) { float facing = dot(normalize(n.xz), normalize(u_light.xz)); o = vec4(c * (facing > 0. ? 1. + facing * .55 : 1. + facing * .4), 1.); return; }
+c *= 1. - v_rim * .17 * smoothstep(.13, .02, v_wide * .866 - .866 - fogHex(l));
+float away = texture(u_noise, p * .033).r;
+c *= .97 + .08 * away + dot(l, normalize(u_light.xz)) * .035;
+float angle = random * 40.; vec2 along = vec2(cos(angle), sin(angle)), across = vec2(-along.y, along.x);
+float layer = dot(l, across) * (stone == 1 ? 13. : 7.) + (texture(u_noise, p * .5).b - .5) * .7 + (grain.r - .5) * .1, nth = floor(layer);
+float broken = smoothstep(.5, .68, texture(u_noise, vec2(dot(l, along) * 1.5 + nth * .31, nth * .17) + other).g);
+float cleft = (fract(layer) - .5) / (stone == 1 ? 13. : 7.), shown = broken * smoothstep(.035, .012, px) * (stone == 1 ? 1. : .25);
+c *= 1. - fogLine(cleft, .0012, px) * shown * .11;
+c += fogLine(cleft - .009, .0015, px) * shown * .022;
+c *= 1. + (fract(sin(nth * 91.7) * 4375.85) - .5) * (stone == 1 ? .04 : .014);
+float vein = abs(texture(u_noise, p * .34 + other).g - .5 + (texture(u_noise, p * 1.3).r - .5) * .22);
+if (stone == 2) { c = mix(c, chartMist, fogLine(vein, .001, px * .15) * .14 * smoothstep(.45, .65, broad.b)); }
+if (random > .72) {
+float cut = dot(l, across) + (texture(u_noise, p * .9).b - .5) * .22, reach = smoothstep(.3, .45, dot(l, along));
+c *= 1. - fogLine(cut, .003 * reach, px) * reach * .22; c += fogLine(cut - .016, .002, px) * reach * .045;
+}
+if (random < .2) { float chip = dot(l, vec2(cos(floor(random * 30.) * 1.0472 + .5236), sin(floor(random * 30.) * 1.0472 + .5236))) - .76 + (texture(u_noise, p * 2.).r - .5) * .09; c *= 1. - smoothstep(0., px, chip) * .3; c += fogLine(chip, .006, px) * .12; }
+float fine = smoothstep(.09, .03, px);
+vec2 g = abs(fract(p / 2.6 + .5) - .5) * 2.6;
+float degree = fogLine(min(g.x, g.y), .003, px) * .5 * fine;
+vec2 marks = abs(fract(p / .26 + .5) - .5) * .26;
+degree = max(degree, max(fogLine(g.x, .04, px) * fogLine(marks.y, .003, px), fogLine(g.y, .04, px) * fogLine(marks.x, .003, px)) * .7 * fine);
+float lines = max(degree, max(fogRose(p, 17., px), fogRose(p + vec2(8.5, 6.), 23., px)) * .8);
+c = mix(c, chartMist, lines * .28);
+vec4 plan = texelFetch(u_fogPlan, ivec2(mod(v_k, 64.)), 0) * 255. + .5;
+int kind = int(plan.r), turned = int(plan.g);
+if (plan.b >= 1.) {
+int big = int(plan.b) - 1; vec2 off = vec2(float(int(plan.a) % 3 - 1), float(int(plan.a) / 3 - 1));
+vec2 from = p - vec2(1.73205 * (v_k.x - off.x + (v_k.y - off.y) * .5), 1.5 * (v_k.y - off.y));
+c = engrave(c, u_fogBig, from / 4.6 + .5, vec2(float(big % 2), float(big / 2)), vec2(2.), 1. / 4.6, mat2(1.));
+} else if (kind > 0) {
+float turn = (float(turned / 2) - 1.) * .16; mat2 spin = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * mat2(turned % 2 == 1 ? -1. : 1., 0., 0., 1.);
+c = engrave(c, u_fogInk, spin * l / 1.5 + .5, vec2(float((kind - 1) % 5), float((kind - 1) / 5)), vec2(5., 4.), 1. / 1.5, spin);
+}
+o = vec4(c, 1.);
+}`]
