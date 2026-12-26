@@ -1,7 +1,7 @@
 const wide = 256
 
 export const paintLeaves = (gl) => {
-const sheet = new OffscreenCanvas(wide * 2, wide * 2), pen = sheet.getContext('2d', { willReadFrequently: true })
+const sheet = new OffscreenCanvas(wide * 2, wide * 4), pen = sheet.getContext('2d', { willReadFrequently: true })
 let seed = 7
 const roll = () => (seed = seed * 16807 % 2147483647) / 2147483647
 const leaf = (x, y, long, thin, turn, light) => {
@@ -22,10 +22,25 @@ for (let i = 0; i < 230; i++) {
 const down = roll(), side = (roll() - .5) * (.22 + .72 * down), x = wide * (1.5 + side), y = wide * (1.08 + .76 * down + .1 * Math.abs(side))
 leaf(x, y, wide * (.05 + .025 * roll()), wide * .013, Math.PI / 2 - side * 2.2 + (roll() - .5) * .7, Math.round(115 + 70 * roll() + 60 * (1 - down)))
 }
-const image = pen.getImageData(0, 0, wide * 2, wide * 2), data = image.data
+for (const [variant, locks, strands, sway, solid] of [[0, 18, 90, .2, .4], [1, 16, 60, .12, .62], [2, 10, 60, .14, .24], [3, 9, 40, .1, .26]]) {
+const left = variant % 2 * wide, top = (2 + Math.floor(variant / 2)) * wide
+const flow = (from, long, drift) => [[left + wide * from, top], [left + wide * (from + drift * .7), top + wide * long * .34], [left + wide * (.5 + (from - .5) * .85 - drift * .5), top + wide * long * .68], [left + wide * (.5 + (from - .5) * .75 + drift), top + wide * long]]
+pen.fillStyle = 'rgb(132,132,132)'; pen.beginPath(); pen.moveTo(left + wide * .16, top); pen.lineTo(left + wide * .84, top); for (let k = 8; k >= 0; k--) pen.lineTo(left + wide * (.18 + .08 * k), top + wide * solid * (k % 2 ? 1.25 : .5 + .4 * roll())); pen.fill()
+for (let i = 0; i < locks; i++) {
+const from = .12 + .76 * (i + roll()) / locks, long = .55 + .43 * roll(), [a, b, c, d] = flow(from, long, (roll() - .3) * sway), half = wide * (.034 + .024 * roll()), light = Math.round(92 + 100 * roll())
+pen.fillStyle = `rgb(${light},${light},${light})`
+pen.beginPath(); pen.moveTo(a[0] - half, a[1]); pen.bezierCurveTo(b[0] - half, b[1], c[0] - half * .7, c[1], d[0], d[1]); pen.bezierCurveTo(c[0] + half * .7, c[1], b[0] + half, b[1], a[0] + half, a[1]); pen.fill()
+}
+for (let i = 0; i < strands; i++) {
+const [a, b, c, d] = flow(.14 + .72 * roll(), .4 + .58 * roll(), (roll() - .3) * sway * 1.4), light = Math.round(70 + 180 * roll() * roll() + (i % 7 ? 0 : 35))
+pen.strokeStyle = `rgb(${light},${light},${light})`; pen.lineWidth = 1.8 + 2.4 * roll()
+pen.beginPath(); pen.moveTo(...a); pen.bezierCurveTo(...b, ...c, ...d); pen.stroke()
+}
+}
+const image = pen.getImageData(0, 0, wide * 2, wide * 4), data = image.data
 for (let i = 0; i < data.length; i += 4) if (data[i + 3] < 8) data[i] = data[i + 1] = data[i + 2] = 150
 gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, wide * 2, wide * 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer))
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, wide * 2, wide * 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer))
 gl.generateMipmap(gl.TEXTURE_2D)
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
 }

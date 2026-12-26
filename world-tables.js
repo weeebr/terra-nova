@@ -30,7 +30,7 @@ export const rainforest = 2
 export const marsh = 3
 export const oasis = 4
 export const animals = { Cattle: 'cow', Sheep: 'sheep', Deer: 'deer', Horses: 'horse', Furs: 'fox', Ivory: 'elephant' }
-export const twins = { cow: 'cowPied', horse: 'horseGrey', deer: 'doe' }
+export const twins = { cow: ['cowPied'], horse: ['horseChestnut', 'horseGrey', 'horseBlack'], deer: ['doe'] }
 export const fruit = { Grapes: 'vine', Spices: 'spiceBush', Cotton: 'cotton', Bananas: 'bananaPlant', Citrus: 'citrus', Cocoa: 'cocoaTree', Coffee: 'coffeeBush', Dyes: 'flower', Honey: 'flower', Incense: 'incenseTree', Olives: 'olive', Silk: 'mulberry', Sugar: 'cane', Tea: 'teaRows', Tobacco: 'tobaccoPlant', Truffles: 'bush', Maize: 'maize', Rice: 'rice' }
 export const ores = { Iron: 'ironRock', 'Gold ore': 'goldRock', Silver: 'silverRock', Copper: 'copperRock', Amber: 'amberLumps', Diamonds: 'diamonds', Jade: 'jade', Marble: 'marbleBlocks', Gypsum: 'gypsum', Mercury: 'mercuryPool', Salt: 'saltPiles', Niter: 'niter', Coal: 'coalHeap', Oil: 'oilSeep', Aluminium: 'bauxite', Uranium: 'uraniumRock' }
 export const clamp = (x, low, high) => Math.min(high, Math.max(low, x))

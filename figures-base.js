@@ -2,7 +2,7 @@ import { Mesh, add, sub, mul, dot, unit, clamp, noise } from './kit.js'
 import { figure, joint } from './people.js'
 
 export const scale = .107, girth = 1.14, parts = { still: 0, left: 2, right: 3, graze: 4, strike: 10 }, shoulder = .1605, hip = .098
-const codes = [255, 236, 248, 239, 242, 233, 96, 128, 255, 255, 0, 255, 208, 255]
+const codes = [255, 236, 248, 239, 242, 233, 96, 128, 255, 255, 0, 255, 208, 255, 40]
 const levels = {
 near: { seg: .095, cut: .009, keep: 4, grow: 2, sides: 13, ao: true },
 mid: { seg: .15, cut: .019, keep: 6, grow: 2.2, sides: 9, ao: true },
@@ -29,7 +29,12 @@ return far < .085 ? part : this.part
 tri(a, b, c, na, nb, nc, cols, occ) {
 const flat = !na && unit([(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])])
 const corners = [[a, na, 0], [b, nb, 1], [c, nc, 2]]
-for (const [p, n, i] of corners) this.out.push({ p: this.point(p), n: this.dir(n || flat), c: cols ? cols[i] : this.c, k: this.k, piece: this.piece, part: this.now, shade: occ ? occ[i] : 1 })
+for (const [p, n, i] of corners) this.out.push({ p: this.point(p), n: this.dir(n || flat), c: cols ? cols[i] : this.c, k: this.k, piece: this.piece, part: this.now, shade: occ ? occ[i] : 1, code: this.k === 14 ? this.code : undefined })
+}
+ribbon(rows, normal, variant) {
+this.begin(rows.map((row) => row[0]))
+const n = this.dir(normal)
+for (let i = 0; i < rows.length - 1; i++) for (const [r, u] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) this.out.push({ p: this.point(rows[i + r][u]), n, c: this.c, k: this.k, piece: this.piece, part: this.now, shade: 1, code: 64 + variant * 8 + (i + r) * 2 + u })
 }
 begin(points) { this.piece++; this.now = this.limbAt(points) }
 thinned(radius) {
@@ -112,7 +117,7 @@ const m = new Light(levels[level])
 m.at([0, 0, 0], {}, () => draw(m))
 const { out } = m, solids = Float64Array.from(m.solids.flatMap(([a, b, r, own]) => [...a, b[0] - a[0], b[1] - a[1], b[2] - a[2], r, own])), cache = new Map(), count = out.length, bytes = new ArrayBuffer(count * 24), floats = new Float32Array(bytes), signed = new Int8Array(bytes), plain = new Uint8Array(bytes)
 for (let i = 0; i < count; i++) {
-const { p, n, c, k, piece, part, shade } = out[i], at = i * 24
+const { p, n, c, k, piece, part, shade, code } = out[i], at = i * 24
 let open = 1
 if (m.level.ao) {
 const key = (((Math.round(p[0] * 300) + 1000) * 2000 + Math.round(p[1] * 300) + 500) * 2000 + Math.round(p[2] * 300) + 1000) * 1024 + (Math.round(n[0] * 3) + 3) * 128 + (Math.round(n[2] * 3) + 3) * 16 + (piece & 15)
@@ -125,7 +130,7 @@ signed.set([n[2] * 127, n[1] * 127, -n[0] * 127, parts[part]].map(Math.round), a
 const worn = 1 + (noise(p[0] * 23 + p[2] * 11, p[1] * 23 - p[2] * 7) - .5) * .16, foot = k === 5 ? 1 : .9 + .1 * clamp(p[1] / .55)
 const tone = level.startsWith('herd') ? c : blocks(c, k)
 for (let j = 0; j < 3; j++) plain[at + 20 + j] = k === 10 ? Math.round(255 * open) : Math.min(255, Math.round(255 * Math.pow(Math.max(0, tone[j] * open * open * shade * worn * foot), 1 / 2.2)))
-plain[at + 23] = codes[k]
+plain[at + 23] = code ?? codes[k]
 }
 return { bytes, count }
 }

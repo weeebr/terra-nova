@@ -24,7 +24,7 @@ return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1
 }
 export const fbm = (x, y, octaves = 4) => { let sum = 0, a = .5; for (let k = 0; k < octaves; k++) { sum += a * noise(x, y); x = x * 2.03 + 17.3; y = y * 2.03 + 9.1; a *= .5 } return sum / (1 - 2 * a) }
 
-export const MAT = { matte: 0, cloth: 1, metal: 2, leather: 3, wood: 4, skin: 5, stone: 6, leaf: 7, ground: 8, water: 9, owner: 10, hair: 11, glow: 12, smoke: 13 }
+export const MAT = { matte: 0, cloth: 1, metal: 2, leather: 3, wood: 4, skin: 5, stone: 6, leaf: 7, ground: 8, water: 9, owner: 10, hair: 11, glow: 12, smoke: 13, coat: 14 }
 
 const linear = (c) => Math.pow(c / 255, 2.2)
 export const rgb = (hex) => [linear(hex >> 16), linear(hex >> 8 & 255), linear(hex & 255)]

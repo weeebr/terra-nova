@@ -43,23 +43,6 @@ else beastHead(m, .62, head)
 export const cow = (m) => ox(m, { coat: 0x8a4a2a, patch: 0xe9e0cf, face: 0xe9e0cf, seed: 1.3 })
 export const cowPied = (m) => ox(m, { coat: 0x26211f, patch: 0xf1ece0, face: 0x26211f, seed: 4.7 })
 
-const steed = (m, { coat, mane, sock, blaze }) => {
-const c = rgb(coat)
-m.paint(coat, 'leather').tube([[0, 1.28, -.8, .14, .17], [0, 1.3, -.6, .29, .31], [0, 1.18, -.2, .26, .29], [0, 1.18, .2, .27, .31], [0, 1.24, .5, .25, .35], [0, 1.22, .72, .12, .18]], { sides: 11, colour: (p) => mul(c, .84 + .3 * noise(p[0] * 7 + p[2] * 4, p[1] * 7)) })
-beastLegs(m, { x: .18, front: .5, back: -.56, top: .96, high: .135, low: .075, coat, sock })
-m.paint(mane, 'hair').tube([[0, 1.45, -.82, .07], [0, 1.2, -1.04, .13, .1], [0, .74, -1.08, .08, .06], [0, .5, -1.04, .012]], { sides: 7 })
-beastHead(m, .5, () => {
-m.paint(coat, 'leather').tube([[0, 1.28, .46, .23, .33], [0, 1.56, .76, .18, .27], [0, 1.76, .93, .14, .2]], { sides: 9 })
-m.paint(mane, 'hair').tube([[0, 1.87, .98, .08], [0, 1.74, .74, .12, .14], [0, 1.54, .52, .11, .14], [0, 1.44, .34, .03]], { sides: 6 })
-m.paint(coat, 'leather').tube([[0, 1.82, .9, .15, .17], [0, 1.68, 1.14, .16, .165], [0, 1.48, 1.34, .11, .12], [0, 1.4, 1.42, .115, .115]], { sides: 9, colour: (p, u) => mix(c, mul(c, .4), smooth(.55, .9, u)) })
-if (blaze) m.paint(0xeee8da, 'leather').tube([[0, 1.96, 1.04, .04, .025], [0, 1.78, 1.28, .075, .025], [0, 1.56, 1.45, .035, .02]], { sides: 5 })
-eyes(m, .15, 1.73, 1.1, .03)
-for (const s of [1, -1]) m.paint(coat, 'leather').tube([[s * .08, 1.92, .9, .065, .04], [s * .115, 2.05, .89, .048, .028], [s * .13, 2.17, .91, .006]], { sides: 5 })
-})
-}
-export const mare = (m) => steed(m, { coat: 0x9a5a2c, mane: 0x1c130d, sock: 0x241a14, blaze: true })
-export const grey = (m) => steed(m, { coat: 0xd6d0c4, mane: 0x6e675e, sock: 0x8b847a })
-
 const cervid = (m, antlers) => {
 const coat = antlers ? 0x9c5f2e : 0xb5743c, c = rgb(coat), cream = rgb(0xf0e4c8)
 m.paint(coat, 'leather').tube([[0, 1.12, -.66, .1, .13], [0, 1.12, -.5, .22, .25], [0, 1.03, -.14, .21, .23], [0, 1.06, .18, .22, .25], [0, 1.12, .44, .2, .27], [0, 1.12, .6, .1, .14]], { sides: 11, colour: (p) => p[1] < .9 ? mix(c, cream, .7) : mul(c, .86 + .28 * noise(p[0] * 9, p[2] * 9)) })

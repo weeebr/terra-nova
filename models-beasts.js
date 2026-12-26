@@ -1,4 +1,4 @@
-import { cow, cowPied, mare, grey, stag, hind, ewe } from './figures.js'
+import { cow, cowPied, bay, chestnut, dapple, black, stag, hind, ewe } from './figures.js'
 import { shape } from './models-base.js'
 import { beast, herded } from './models-shapes.js'
 
@@ -6,10 +6,12 @@ export const modelsBeasts = {
 splash: shape((p) => { p.paint(0xc4dfe0); for (let i = 0; i < 16; i++) { if (i % 8 > 4) continue; const a = i * .3927; p.at(Math.cos(a) * .085, 0, Math.sin(a) * .085, -a - Math.PI / 2, 1, () => p.box(0, 0, 0, .034, .002, .004)) } p.paint(0x1f4f5c); for (const [x, z] of [[-.02, .014], [.025, -.022]]) { p.ball(x, 0, z, .032, .003, .011, 7, 3); p.vane([x - .026, .002, z], [x - .048, .002, z + .012], [x - .048, .002, z - .012]) } }),
 cow: herded(cow),
 cowPied: herded(cowPied),
-horseGrey: herded(grey),
+horseGrey: herded(dapple),
+horseChestnut: herded(chestnut),
+horseBlack: herded(black),
 doe: herded(hind),
 sheep: herded(ewe),
-horse: herded(mare),
+horse: herded(bay),
 deer: herded(stag),
 elephant: shape((p) => {
 p.paint(0x7b746b); p.tube([[-.13, .15, 0, .035, .04], [-.1, .162, 0, .076, .068], [-.01, .155, 0, .074, .066], [.07, .172, 0, .08, .064], [.11, .17, 0, .046, .042]], 5, false, true)

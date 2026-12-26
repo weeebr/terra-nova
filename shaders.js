@@ -3,7 +3,7 @@ const motion = `
 layout(location=0) in vec4 a_pos; layout(location=1) in vec4 a_norm; layout(location=2) in vec4 a_colour;
 layout(location=3) in vec4 i_place; layout(location=4) in vec4 i_act; layout(location=5) in vec4 i_tint; layout(location=6) in vec4 i_from;
 float dull, flash, swing;
-vec3 leafUv(int code) { int c = code - 116; return code < 116 || code > 131 ? vec3(0.) : vec3(float(c / 4 % 2 + c % 2) * .5, float(c / 8 + c / 2 % 2) * .5, 1.); }
+vec3 leafUv(int code) { int c = code - 116, h = code - 64; if (code >= 64 && code < 96) return vec3(float(h / 8 % 2 + h % 2) * .5, .5 + (float(h / 16) + float(h / 2 % 4) / 3.) * .25, 1.); return code < 116 || code > 131 ? vec3(0.) : vec3(float(c / 4 % 2 + c % 2) * .5, float(c / 8 + c / 2 % 2) * .25, 1.); }
 vec3 animate(out vec3 n) {
 vec3 p = a_pos.xyz, place = i_place.xyz; n = a_norm.xyz;
 int part = int(a_norm.w * 127. + .5), mode = int(i_act.z + .001);
@@ -124,8 +124,8 @@ out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out i
 void main() {
 v_pos = animate(v_norm);
 int code = int(a_colour.a * 255. + .5);
-v_uv = leafUv(code);
-v_kind = code < 16 ? 1 : code < 64 ? 2 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
+v_kind = code < 16 ? 1 : code >= 40 && code < 48 ? (code < 44 ? 18 : 20) : code < 64 ? 2 : code < 96 ? 19 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
+v_uv = v_kind == 18 || v_kind == 20 ? a_pos.xyz : leafUv(code);
 vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
 c = mix(mix(c, vec3(dot(c, vec3(.3, .59, .11))), .7 * dull) * (1. - .22 * dull), vec3(1., .95, .85), flash);
 int mode = int(i_act.z + .001); bool mote = mode == 17;
@@ -137,21 +137,45 @@ if (mote && v_kind == 6) v_kind = 17;
 v_colour = pow(c, vec3(2.2)) * (mote || v_kind == 1 && a_pos.y < .05 && (mode == 2 || mode >= 11 && mode <= 15) ? 1. : mix(.46, 1., smoothstep(-.01, .09, a_pos.y))); v_seen = known(v_pos.xz).g; gl_Position = u_view * vec4(v_pos, 1.);
 }`, head + light + `
 in vec3 v_pos; in vec3 v_norm; in vec3 v_colour; in float v_seen; flat in int v_kind; in vec3 v_uv; flat in float v_unit; uniform sampler2D u_leaves; out vec4 o;
+float speck(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 h = fract(sin(vec4(0., 1., 57., 58.) + dot(i, vec2(1., 57.))) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 void main() {
 vec2 card = texture(u_leaves, v_uv.xy).ra;
-float cover = v_uv.z > .5 ? clamp((card.y - .4) / max(fwidth(card.y), .02) + .5, 0., 1.) * smoothstep(.08, .34, abs(dot(normalize(cross(dFdx(v_pos), dFdy(v_pos))), normalize(u_eye - v_pos)))) : 1.;
+bool furred = v_kind == 18 || v_kind == 20;
+float cover = v_uv.z > .5 && !furred ? clamp((card.y - .4) / max(fwidth(card.y), .02) + .5, 0., 1.) * smoothstep(.08, .34, abs(dot(normalize(cross(dFdx(v_pos), dFdy(v_pos))), normalize(u_eye - v_pos)))) : 1.;
 vec3 g = texture(u_noise, v_pos.xz * 1.9 + v_pos.y * vec2(1.3, 2.1)).rgb, n = normalize(v_norm), colour = v_colour;
 float away = distance(u_eye, v_pos), close = smoothstep(13., 6., away), leaf = v_kind == 4 ? 1. : 0.;
 colour *= 1. + (g.r - .5) * (.3 + leaf * .9 * (1. - v_uv.z));
-if (v_uv.z > .5) colour *= pow(card.x * 1.5, 2.2);
+if (v_uv.z > .5 && !furred) colour *= pow(card.x * 1.5, 2.2);
+if (furred) {
+vec2 spot = v_uv.xy;
+float slant = spot.y - spot.x * .3 + abs(v_uv.z) * .9 + (speck(spot * 45.) - .5) * .006;
+vec2 fore = spot - vec2(.064, .106), hind = spot - vec2(-.062, .116);
+float shoulder = exp(-dot(fore, fore) / .0011), haunch = exp(-dot(hind, hind) / .0015);
+float flow = mix(mix(slant, length(fore * vec2(1., .72)) + abs(v_uv.z) * .5, shoulder), length(hind * vec2(.8, 1.)) + abs(v_uv.z) * .5, haunch);
+vec2 along = vec2((spot.x + spot.y * .4) * 190., flow * 520.);
+float thin = 1. - smoothstep(.8, 2., fwidth(spot.y) * 520.), blot = speck(spot * 34. + v_uv.z * 17.);
+colour *= (1. + (speck(along) - .5) * .26 * thin + (speck(spot * 150. + 3.7) - .5) * .08 * thin) * (.93 + .14 * blot);
+colour *= mix(.68, 1.07, smoothstep(-.75, .65, v_norm.y));
+if (v_kind == 20) {
+vec2 at = (spot + abs(v_uv.z) * vec2(.31, .17)) * 135. + (vec2(speck(spot * 90.), speck(spot * 90. + 31.)) - .5) * .9, home = floor(at);
+float blob = 0., where = max(smoothstep(.07, .11, spot.y) * smoothstep(.06, -.04, spot.x), smoothstep(.08, .12, spot.y) * .4);
+for (int i = 0; i < 9; i++) {
+vec2 cell = home + vec2(i % 3 - 1, i / 3 - 1), seed = fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453);
+blob = max(blob, smoothstep(.25 + .45 * seed.y, .05, length(at - cell - seed)));
+}
+colour *= mix(1., mix(.9, 1.3, blob), where * (1. - smoothstep(.25, .6, fwidth(spot.x) * 135.)));
+}
+}
 if (u_look > 1.5 && leaf > .5) colour *= mix(.6, 1.16, smoothstep(-.5, .9, v_norm.y));
 if (v_kind == 2 || v_kind == 5) colour *= 1. + (smoothstep(.1, .75, fract(v_pos.y * 58.)) - .6) * .5 * close;
 if (v_kind == 3) { float row = v_pos.y * 34.; colour *= 1. - .34 * close * max(step(fract(row), .14), step(fract((v_pos.x + v_pos.z) * 15. + floor(row) * .5), .09)); }
 n = normalize(n + (g.gbr - .5) * (leaf * 1.5 * (1. - v_uv.z)));
 float fray = 0.;
-if (v_kind >= 16) { fray = texture(u_noise, v_pos.xz * 5.3 + v_pos.y * vec2(3.7, 2.9) + u_time * .02).g; if (abs(dot(n, normalize(u_eye - v_pos))) < (v_kind == 17 ? .05 + .45 : .15 + .75) * smoothstep(.3, .7, fray)) discard; n = normalize(mix(n, vec3(0., 1., 0.), .45)); }
+if (v_kind == 16 || v_kind == 17) { fray = texture(u_noise, v_pos.xz * 5.3 + v_pos.y * vec2(3.7, 2.9) + u_time * .02).g; if (abs(dot(n, normalize(u_eye - v_pos))) < (v_kind == 17 ? .05 + .45 : .15 + .75) * smoothstep(.3, .7, fray)) discard; n = normalize(mix(n, vec3(0., 1., 0.), .45)); }
 float sun = sunlit(v_pos + v_norm * .02, .0012) * cloudShade(v_pos.xz);
 vec3 c = shade(colour, n, sun);
+if (furred) c += (colour * 1.6 + .012) * pow(max(dot(reflect(normalize(v_pos - u_eye), n), u_light), 0.), 5.) * sun * .55;
+if (furred) c += (colour * .7 + .02) * pow(max(n.y, 0.), 3.) * (.35 + .65 * sun) * .5;
 if (v_kind == 15) {
 float run = v_pos.x * .8 + v_pos.z * .6, streak = texture(u_noise, vec2(run * 5.5, v_pos.y * .9)).g, pit = texture(u_noise, vec2(run * 9. + .3, v_pos.y * 2.6)).b;
 float crack = 1. - smoothstep(.012, .06, abs(texture(u_noise, vec2(run * 3.3 + .7, v_pos.y * .5 + v_pos.z * .4)).g - .5));
