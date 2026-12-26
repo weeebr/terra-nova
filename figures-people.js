@@ -2,7 +2,7 @@ import { rgb, add, mul, noise, lerp } from './kit.js'
 import { figure, palette, cloak, spear, bowlHelmet, crest } from './people.js'
 import { board, bow, quiver, horse, rider } from './gear.js'
 import { scale, relaxed, man, sash } from './figures-base.js'
-import { hind, ox } from './figures-beasts.js'
+import { ox } from './figures-cattle.js'
 import { hatted } from './figures-dress.js'
 
 export const warrior = (m) => {
@@ -276,10 +276,10 @@ m.paint(palette.bronze, 'metal').tube([[x - .08, y, z, .075], [x + .08, y, z, .0
 export const beam = (m, from, to, r, colour = 0x7a5636) => m.paint(colour, 'wood').tube([[...from, r], [...to, r]], { sides: 6 })
 
 export const wagon = (m) => {
-m.at([0, 0, 1.15], { s: 1.04 }, () => ox(m, { coat: 0xb8743c, patch: 0xcf9860, face: 0xc08048, seed: 2.1, hitched: true }))
-for (const x of [-.4, .4]) beam(m, [x, .78, -.2], [x * 1.05, 1.34, 1.72], .04)
-beam(m, [-.5, 1.46, 1.75], [.5, 1.46, 1.75], .07, 0x5a3a20)
-for (const x of [-.36, .36]) beam(m, [x, 1.46, 1.75], [x * .8, 1.02, 1.75], .03, 0x5a3a20)
+m.at([0, 0, 1.15], { s: 1.04 }, () => ox(m))
+for (const x of [-.4, .4]) beam(m, [x, .78, -.2], [x * 1.05, 1.24, 1.72], .04)
+beam(m, [-.5, 1.34, 1.75], [.5, 1.34, 1.75], .07, 0x5a3a20)
+for (const x of [-.36, .36]) beam(m, [x, 1.34, 1.75], [x * .8, .92, 1.75], .03, 0x5a3a20)
 for (const z of [-.3, -1.3]) { beam(m, [-.6, .45, z], [.6, .45, z], .04, 0x4a331f); for (const x of [-.62, .62]) wheel(m, x, .45, z, .4) }
 m.paint(0x7a5636, 'wood').box([0, .66, -.75], .96, .12, 1.75)
 for (const x of [-.49, .49]) for (const y of [.8, .93]) beam(m, [x, y, -1.62], [x, y, .12], .055, y > .9 ? 0x8a6540 : 0x6a4a2e)

@@ -63,7 +63,7 @@ set('woodpile', -.3, .38, .9, .4)
 set('oak', -.47, .06, .46)
 if (era >= 4) { set('grainSilo', .46, -.2, .95); set('tractor', .14, .54, 1.2, 1) }
 else set('cart', .16, .54, 1.1, .3)
-if (herd) for (const [i, [kind, x, z, size]] of [['cow', -.22, -.08, .84], ['cowPied', .06, -.24, .76], ['cow', .2, .06, .8], ['cow', .28, .16, .5], ['sheep', -.3, .14, .86], ['sheep', -.17, .22, .74], ['sheep', -.25, .26, .52], ['sheep', .02, .2, .8], ['sheep', -.1, -.14, .72]].entries()) roam(kind, x + (roll(i, 53) - .5) * .08, z + (roll(i, 54) - .5) * .08, size, .07)
+if (herd) for (const [i, [kind, x, z, size]] of [['cow', -.22, -.08, .84], ['cowPied', .06, -.24, .76], ['cow', .2, .06, .8], ['calf', .28, .16, .84], ['sheep', -.3, .14, .86], ['sheep', -.17, .22, .74], ['sheep', -.25, .26, .52], ['sheep', .02, .2, .8], ['sheep', -.1, -.14, .72]].entries()) roam(kind, x + (roll(i, 53) - .5) * .08, z + (roll(i, 54) - .5) * .08, size, .07)
 },
 Quarry: ({ set, house, era, roam, tint }) => {
 set('quarrySteps', -.04, -.08, 1.4)
