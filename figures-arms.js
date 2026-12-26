@@ -42,7 +42,7 @@ sash(m, body.hips)
 }
 
 export const llanero = (m) => mounted(m, {
-coat: 0xb59a74, mane: 0x3a2a18, hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0xe8ddc4, trim: 0x8a6a42, sleeves: 1, boots: 0x6e4a2c, trousers: 0x6e5a40, grips: [[0, 1, 0], [0, .78, .62]] },
+coat: 'dun', hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0xe8ddc4, trim: 0x8a6a42, sleeves: 1, boots: 0x6e4a2c, trousers: 0x6e5a40, grips: [[0, 1, 0], [0, .78, .62]] },
 seat: (m, [x, y, z], shoulders) => {
 m.wrist('strike', [], () => spear(m, [-.34, .7, -.4], [-.32, 2.3, 1.02], { head: .26, wood: 0x8a6a42, metal: palette.steel }))
 m.paint(0xd9b96a, 'cloth').loft([[x, y + .055, z, .22, .22], [x, y + .075, z, .2, .2], [x, y + .085, z, .11, .115], [x, y + .17, z, .085, .09], [x, y + .185, z, .02, .02]], { sides: 22 })

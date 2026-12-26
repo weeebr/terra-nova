@@ -42,8 +42,8 @@ m.paint(0xffffff, 'owner').sheet((u, v) => [.07 + u * .34, 3.18 - v * .2, .02 * 
 }
 
 export const warCart = (m) => {
-draught(m, .3, .72, { coat: 0xc69a66, mane: 0x3a2414, seed: 9 })
-draught(m, -.3, .72, { coat: 0x8a5c3a, mane: 0x241408, seed: 12 })
+draught(m, .3, .72, { coat: 'dun' })
+draught(m, -.3, .72, { coat: 'bay' })
 beam(m, [0, .6, -.7], [0, 1.1, 1.1], .045)
 beam(m, [-.42, 1.24, 1.0], [.42, 1.24, 1.0], .045, 0x4a331f)
 for (const z of [-.72, -1.42]) { beam(m, [-.68, .38, z], [.68, .38, z], .045, 0x4a331f); for (const x of [-.66, .66]) solidWheel(m, x, .38, z, .34) }
@@ -61,7 +61,7 @@ spear(m, [-.5, 1.5, -1.9], [-.5, 2.6, -.6], { head: .24 })
 }
 
 export const cossack = (m) => mounted(m, {
-coat: 0x5a3a22, mane: 0x17100a, hands: [[.16, 1.12, .34], [-.3, 1.46, .28]], spec: { tunic: 0x28376a, trim: 0xc8362c, sleeves: 1, boots: 0x17100c, trousers: 0xb0322a, grips: [[0, 1, 0], [-.1, .9, .4]], face: { beard: .8, long: .3, hair: 0x2a1c10, skin: 0xb27a56 } },
+coat: 'brown', hands: [[.16, 1.12, .34], [-.3, 1.46, .28]], spec: { tunic: 0x28376a, trim: 0xc8362c, sleeves: 1, boots: 0x17100c, trousers: 0xb0322a, grips: [[0, 1, 0], [-.1, .9, .4]], face: { beard: .8, long: .3, hair: 0x2a1c10, skin: 0xb27a56 } },
 seat: (m, [x, y, z], shoulders) => {
 m.paint(palette.steel, 'metal').tube([[-.3, 1.5, .3, .02], [-.33, 1.92, .45, .028, .01], [-.35, 2.24, .4, .004]], { sides: 8 })
 m.paint(0x17130f, 'fur').loft([[x, y + .05, z, .128, .14], [x, y + .2, z, .14, .152], [x, y + .235, z, .07, .08]], { sides: 22 })
@@ -183,7 +183,7 @@ m.paint(0xffffff, 'owner').box([0, .99, -.42], .34, .02, .3, .005)
 }
 
 export const timberCart = (m) => {
-draught(m, 0, 1.2, { coat: 0x6e5a48, mane: 0x2a1c10, seed: 3 })
+draught(m, 0, 1.2, { coat: 'brown' })
 for (const x of [-.34, .34]) beam(m, [x, .62, -.3], [x * .95, 1.14, 1.55], .035)
 beam(m, [-.34, 1.2, 1.6], [.34, 1.2, 1.6], .045, 0x4a331f)
 for (const x of [-.52, .52]) wheel(m, x, .48, -.7, .43)

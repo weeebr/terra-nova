@@ -21,7 +21,6 @@ nugget(p, -.014, .104, -.004, .012, .6, light, 'glow')
 export const modelsGoods = {
 stones: shape((p) => { p.paint(0xb4a68a, 'stone'); p.ball(0, .006, 0, .04, .026, .032, 6, 3); p.paint(0x8f8066, 'stone'); p.ball(.05, .002, .032, .022, .016, .02, 5, 3); p.paint(0xc6b99c, 'stone'); p.ball(-.042, .002, .024, .018, .013, .017, 5, 3); p.ball(.008, .03, -.006, .022, .012, .018, 5, 3) }),
 rock: shape((p) => { p.paint(0x807a72, 'stone'); p.ball(-.01, .024, 0, .068, .058, .056, 6, 4); p.paint(0xa9a296, 'stone'); p.ball(-.02, .06, -.006, .044, .026, .038, 6, 3); p.paint(0x928b80, 'stone'); p.ball(.062, .014, .03, .04, .034, .034, 5, 3); p.paint(0xb6afa2, 'stone'); p.ball(.028, .006, .066, .022, .016, .02, 5, 3); p.ball(-.072, .006, .034, .02, .016, .019, 5, 3) }),
-ironRock: shape((p) => lode(p, [0x74747e, 0x8c8d96, 0x62626a], 0xbc4a26, 0xb4532c, 0xe2e8f2)),
 silverRock: shape((p) => lode(p, [0x6b6d76, 0x84868f, 0x585a63], 0xd6dde8, 0xd6dde8, 0xffffff)),
 goldRock: shape((p) => lode(p, [0x8c877c, 0xa29c8e, 0x74706a], 0xe9b52c, 0xffc422, 0xfff0b0)),
 block: shape((p) => { p.paint(0x9e9686); p.box(0, 0, 0, .1, .06, .07); p.paint(0x8c8475); p.box(.06, 0, .06, .07, .045, .06); p.box(-.01, .06, 0, .06, .04, .05) }),

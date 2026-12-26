@@ -63,7 +63,7 @@ owned(m, body, 23, .2)
 }
 
 export const courser = (m) => mounted(m, {
-coat: 0xa4673a, mane: 0x3a2414, hands: [[.14, 1.1, .34], [-.3, 1.3, .22]], spec: { tunic: 0xe6b44c, trim: 0x6a4a18, sleeves: .8, trousers: 0x5a4a34, grips: [[0, 1, 0], [-.1, .9, .45]] },
+coat: 'chestnut', hands: [[.14, 1.1, .34], [-.3, 1.3, .22]], spec: { tunic: 0xe6b44c, trim: 0x6a4a18, sleeves: .8, trousers: 0x5a4a34, grips: [[0, 1, 0], [-.1, .9, .45]] },
 seat: (m, [x, y, z], shoulders) => {
 spear(m, [-.31, .9, -.05], [-.31, 2.9, .5], { head: .22, metal: palette.steel })
 m.paint(0xffffff, 'owner').sheet((u, v) => [-.31 + .03 * Math.sin(u * 7), 2.66 - u * .16 - v * .46 * (1 - u * .9), .43 - u * .72 - v * .1], 10, 6)
@@ -73,7 +73,7 @@ m.paint(0xffffff, 'owner').tube([[x, y + .15, z - .02, .016], [x, y + .28, z - .
 })
 
 export const cuirassier = (m) => mounted(m, {
-coat: 0x2e241e, mane: 0x0e0a08, hands: [[.14, 1.12, .34], [-.3, 1.5, .26]], spec: { tunic: 0x2e3f66, trim: 0xd0a648, sleeves: 1, boots: 0x1a140e, trousers: 0xd8d0bc, grips: [[0, 1, 0], [-.05, .95, .3]] },
+coat: 'black', hands: [[.14, 1.12, .34], [-.3, 1.5, .26]], spec: { tunic: 0x2e3f66, trim: 0xd0a648, sleeves: 1, boots: 0x1a140e, trousers: 0xd8d0bc, grips: [[0, 1, 0], [-.05, .95, .3]] },
 seat: (m, [x, y, z], shoulders) => {
 sword(m, [-.3, 1.5, .26], [-.05, .95, .3], { long: .95 })
 m.paint(palette.steel, 'metal').loft([[0, 1.02, .085, .17, .13], [0, 1.24, .1, .185, .15], [0, 1.44, .08, .15, .11]], { sides: 22 })

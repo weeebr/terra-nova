@@ -1,6 +1,7 @@
 import { rgb, add, mul, noise, lerp } from './kit.js'
 import { figure, palette, cloak, spear, bowlHelmet, crest } from './people.js'
-import { board, bow, quiver, horse, rider } from './gear.js'
+import { board, bow, quiver, rider } from './gear.js'
+import { mount } from './figures-mount.js'
 import { scale, relaxed, man, sash } from './figures-base.js'
 import { ox } from './figures-cattle.js'
 import { hatted } from './figures-dress.js'
@@ -133,10 +134,8 @@ cloak(m, { left: add(body.shoulders[1], [-.01, 0, -.08]), right: add(body.should
 sash(m, body.hips)
 }
 
-const trot = [[[.05, .55], [.05, 0]], [[.1, .6], [.06, .12]], [[-.1, .56], [-.12, .04]], [[.04, .56], [.08, 0]]]
-export const mounted = (m, { coat, mane, hands, spec, seat, crown }) => {
-m.pivot = 1.12 * scale
-m.wrist('still', horseLegs(m), () => horse(m, m.stance ? { coat: 0x4a3020, mane: 0x17100c, legs: trot, head: .12, neck: -.06 } : { coat, mane, legs: trot }))
+export const mounted = (m, { coat, hands, spec, seat, crown }) => {
+mount(m, { coat })
 const dress = m.dress
 m.at([0, -.35, 0], { s: 1.22 }, () => {
 rider(m, { hands, stout: 1.2, bold: !!crown, weave: crown ? 'matte' : 'cloth', skin: 0xa86c4a, face: { hair: 0x5a3a20, skin: 0xa86c4a, beard: .3 }, ...spec, ...dress && { skin: dress.skin, face: { hair: dress.hair, skin: dress.skin, beard: .3 } }, ...dress?.tunic && { tunic: dress.tunic, trim: dress.trim } })
@@ -147,7 +146,7 @@ m.at([0, .62, 0], {}, () => seat(m, [0, 1.67, .082], [[.175, 1.46, .05], [-.175,
 export const riderCloak = (m, shoulders, seed) => cloak(m, { left: add(shoulders[1], [-.01, -.02, -.09]), right: add(shoulders[0], [.01, -.02, -.09]), fall: .5, wide: .28, back: .34, wind: -.1, seed })
 
 export const horseman = (m) => mounted(m, {
-coat: 0x7a421e, mane: 0x1c120a, hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0x8a3420, trim: 0xd8b878, trousers: 0x3a2e22, sleeves: .4, grips: [[0, 1, 0], [0, .78, .62]] },
+coat: 'bay', hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0x8a3420, trim: 0xd8b878, trousers: 0x3a2e22, sleeves: .4, grips: [[0, 1, 0], [0, .78, .62]] },
 crown: (head) => {
 const [x, y, z] = head
 if (hatted(m, head)) return
@@ -162,7 +161,7 @@ riderCloak(m, shoulders, 4)
 })
 
 export const general = (m) => mounted(m, {
-coat: 0xe8e2d4, mane: 0xb9ae98, hands: [[.16, 1.12, .34], [-.34, 1.55, .16]], spec: { tunic: 0x6d2f2a, trim: 0xf2c14e, sleeves: 1, boots: 0x17130f, grips: [[0, 1, 0], [0, 1, .15]] },
+coat: 'white', hands: [[.16, 1.12, .34], [-.34, 1.55, .16]], spec: { tunic: 0x6d2f2a, trim: 0xf2c14e, sleeves: 1, boots: 0x17130f, grips: [[0, 1, 0], [0, 1, .15]] },
 seat: (m, head, shoulders) => {
 beam(m, [-.34, .9, .12], [-.34, 2.9, .2], .032, 0x4a331f)
 m.paint(0xf2c14e, 'metal').ball([-.34, 2.96, .2], .09, .1, .09)
@@ -175,13 +174,13 @@ riderCloak(m, shoulders, 9)
 })
 
 export const knight = (m) => mounted(m, {
-coat: 0x3c302a, mane: 0x14100c, hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0xe4dac0, trim: 0x8a2f26, sleeves: 1, boots: 0x4a4e56, trousers: 0x5a5e66, grips: [[0, 1, 0], [0, .78, .62]] },
+coat: 'brown', hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0xe4dac0, trim: 0x8a2f26, sleeves: 1, boots: 0x4a4e56, trousers: 0x5a5e66, grips: [[0, 1, 0], [0, .78, .62]] },
 seat: (m, head, shoulders) => {
 m.wrist('strike', [], () => spear(m, [-.34, .7, -.36], [-.32, 2.34, 1.0], { head: .36, wood: 0xcfc4a8, metal: palette.steel }))
 bowlHelmet(m, head, { colour: palette.steel, peak: .07 })
 m.paint(0xffffff, 'owner').tube([[head[0], head[1] + .2, head[2], .03], [head[0], head[1] + .3, head[2] - .05, .06], [head[0], head[1] + .24, head[2] - .24, .012]], { sides: 8 })
 board(m, [.38, 1.16, .2], { wide: .52, high: .78, round: .6, field: 0xffffff, rim: palette.steel, boss: palette.steel, ry: 1.2, curve: .1 })
-const drape = (u, v) => { const a = lerp(-2.05, 2.05, u), r = .34 + .012 * Math.sin(v * 19) * Math.abs(a); return [Math.sin(a) * r, .55 + Math.cos(a) * r * 1.08 - Math.max(0, Math.abs(a) - 1.3) * .12, lerp(-.66, .42, v)] }
+const drape = (u, v) => { const a = lerp(-2.05, 2.05, u), r = .368 + .012 * Math.sin(v * 19) * Math.abs(a); return [Math.sin(a) * r, .575 + Math.cos(a) * r * 1.08 - Math.max(0, Math.abs(a) - 1.3) * .12, lerp(-.66, .42, v)] }
 m.paint(0xd6c496, 'cloth').sheet(drape, 30, 14)
 for (const u of [.01, .99]) m.paint(0x8a2f26, 'cloth').tube(Array.from({ length: 9 }, (_, i) => [...drape(u, i / 8), .045]), { sides: 5, caps: false })
 for (const v of [.02, .98]) m.paint(0x8a2f26, 'cloth').tube(Array.from({ length: 13 }, (_, i) => [...drape(i / 12, v), .035]), { sides: 5, caps: false })
@@ -189,7 +188,7 @@ for (const v of [.02, .98]) m.paint(0x8a2f26, 'cloth').tube(Array.from({ length:
 })
 
 export const horseArcher = (m) => mounted(m, {
-coat: 0xb08250, mane: 0x3a2814, hands: [[.14, 1.36, .48], [-.18, 1.36, .1]], spec: { tunic: 0x2e5a52, trim: 0x5a4a28, sleeves: .6 },
+coat: 'dun', hands: [[.14, 1.36, .48], [-.18, 1.36, .1]], spec: { tunic: 0x2e5a52, trim: 0x5a4a28, sleeves: .6 },
 seat: (m, [x, y, z]) => {
 bow(m, [.14, 1.36, .48], { dir: [-.15, 0, 1], size: .62 })
 quiver(m, [.12, 1.02, -.18], [-.16, 1.56, -.2])
@@ -198,7 +197,7 @@ if (!hatted(m, [x, y, z])) m.paint(0x8a3f2a, 'cloth').loft([[x, y + .04, z - .01
 })
 
 export const sakaArcher = (m) => mounted(m, {
-coat: 0xc9bfae, mane: 0x4a4038, hands: [[.14, 1.36, .48], [-.18, 1.36, .1]], spec: { tunic: 0x7a3328, trim: 0xd0a648, sleeves: 1, boots: 0x5a3a22, trousers: 0x3f5a6e },
+coat: 'dapple', hands: [[.14, 1.36, .48], [-.18, 1.36, .1]], spec: { tunic: 0x7a3328, trim: 0xd0a648, sleeves: 1, boots: 0x5a3a22, trousers: 0x3f5a6e },
 seat: (m, [x, y, z], shoulders) => {
 bow(m, [.14, 1.36, .48], { dir: [-.15, 0, 1], size: .62 })
 quiver(m, [.24, .86, -.14], [.26, 1.3, -.36])
@@ -209,7 +208,7 @@ riderCloak(m, shoulders, 3)
 })
 
 export const mamluk = (m) => mounted(m, {
-coat: 0x2a2320, mane: 0x0e0b09, hands: [[.14, 1.12, .34], [-.34, 1.5, .26]], spec: { tunic: 0x2f6a5a, trim: 0xd0a648, sleeves: 1, boots: 0x7a2e22, trousers: 0xc9bda4, grips: [[0, 1, 0], [-.1, .9, .4]], face: { beard: .9, hair: 0x17100c } },
+coat: 'black', hands: [[.14, 1.12, .34], [-.34, 1.5, .26]], spec: { tunic: 0x2f6a5a, trim: 0xd0a648, sleeves: 1, boots: 0x7a2e22, trousers: 0xc9bda4, grips: [[0, 1, 0], [-.1, .9, .4]], face: { beard: .9, hair: 0x17100c } },
 seat: (m, [x, y, z], shoulders) => {
 m.wrist('strike', [], () => {
 m.paint(palette.steel, 'metal').tube([[-.34, 1.54, .28, .02, .012], [-.36, 1.84, .34, .034, .012], [-.37, 2.1, .5, .04, .01], [-.38, 2.24, .72, .004]], { sides: 8 })
@@ -253,10 +252,10 @@ m.paint(0xffffff, 'owner').loft([[0, 1.72, .08, .12, .13], [0, 1.82, .08, .13, .
 }
 
 export const cavalry = (m) => mounted(m, {
-coat: 0x4a2f20, mane: 0x14100c, hands: [[.14, 1.12, .34], [-.3, 1.42, .3]], spec: { tunic: 0x35476e, trim: 0xd0a648, sleeves: 1, boots: 0x241a12, trousers: 0xc9bda4, grips: [[0, 1, 0], [-.1, .9, .4]] },
+coat: 'brown', hands: [[.14, 1.12, .34], [-.3, 1.42, .3]], spec: { tunic: 0x35476e, trim: 0xd0a648, sleeves: 1, boots: 0x241a12, trousers: 0xc9bda4, grips: [[0, 1, 0], [-.1, .9, .4]] },
 seat: (m, [x, y, z], shoulders) => {
 m.paint(0xf4f6fa, 'metal').tube([[-.3, 1.46, .32, .03], [-.34, 2.05, .42, .085, .022], [-.4, 2.5, .3, .08, .02], [-.44, 2.72, .1, .004]], { sides: 8 })
-m.paint(0x2b3658, 'cloth').sheet((u, v) => { const a = lerp(-1.9, 1.9, u), r = .31; return [Math.sin(a) * r, .55 + Math.cos(a) * r * 1.08, lerp(-.56, -.2, v)] }, 22, 6)
+m.paint(0x2b3658, 'cloth').sheet((u, v) => { const a = lerp(-1.9, 1.9, u), r = .335; return [Math.sin(a) * r, .605 + Math.cos(a) * r * 1.08, lerp(-.56, -.2, v)] }, 22, 6)
 m.paint(palette.gold, 'metal').tube([[-.36, 1.45, .32, .018], [-.24, 1.45, .32, .018]], { sides: 8 })
 m.paint(0x1c1a18, 'leather').loft([[x, y + .05, z, .11, .125], [x, y + .25, z, .095, .11]], { sides: 22 })
 m.paint(0xffffff, 'owner').tube([[x, y + .24, z + .06, .025], [x, y + .36, z + .05, .04], [x, y + .42, z + .02, .008]], { sides: 8 })
@@ -264,8 +263,7 @@ cloak(m, { left: add(shoulders[1], [-.01, -.02, -.09]), right: add(shoulders[0],
 },
 })
 
-const horseLegs = (m) => [[.15, 1.12, .5], [-.15, 1.12, .5], [.17, 1.18, -.6], [-.17, 1.18, -.6]].map(([x, y, z], i) => { const [[kz, ky], [fz, fy]] = trot[i]; return [i === 0 || i === 3 ? 'left' : 'right', [[x, y - .2, z], [x * .92, ky, z + kz], [x * .9, fy + .05, z + fz + .04]].map((p) => m.point(p))] })
-export const draught = (m, x, z, options) => m.at([x, 0, z], {}, () => { m.pivot = 1.12 * scale; m.wrist('still', horseLegs(m), () => horse(m, { legs: trot, saddle: null, ...options })) })
+export const draught = (m, x, z, options) => m.at([x, 0, z], {}, () => mount(m, { saddle: null, ...options }))
 export const wheel = (m, x, y, z, r) => {
 const rim = (at, k) => Array.from({ length: 19 }, (_, i) => { const a = i / 18 * Math.PI * 2; return [x, y + Math.sin(a) * at, z + Math.cos(a) * at, k, k] })
 m.paint(0x4a331f, 'wood').tube(rim(r, .05), { sides: 6, caps: false })
@@ -295,10 +293,10 @@ m.paint(0x8a5a34, 'wood').loft([[-.24, .7, -1.82, .15, .15], [-.24, .88, -1.82, 
 export const aboard = { sandals: false, boots: 0x6e4a2c, skin: 0xa86c4a, stout: 1.3, hem: .6 }
 
 export const chariot = (m) => {
-draught(m, .34, .78, { coat: 0x9a6a3c, mane: 0x2a1c10, seed: 3 })
-draught(m, -.34, .78, { coat: 0x6a4428, mane: 0x140e0a, seed: 5 })
-beam(m, [0, .56, -.7], [0, 1.16, 1.15], .04)
-beam(m, [-.44, 1.3, 1.06], [.44, 1.3, 1.06], .042, 0x4a331f)
+draught(m, .34, .78, { coat: 'chestnut' })
+draught(m, -.34, .78, { coat: 'brown' })
+beam(m, [0, .56, -.7], [0, 1.56, 1.22], .04)
+beam(m, [-.44, 1.585, 1.22], [.44, 1.585, 1.22], .042, 0x4a331f)
 beam(m, [-.75, .5, -1.1], [.75, .5, -1.1], .045, 0x4a331f)
 for (const x of [-.72, .72]) wheel(m, x, .5, -1.1, .45)
 m.paint(0x6a4a2e, 'wood').box([0, .6, -1.08], 1.04, .1, .92)

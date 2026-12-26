@@ -50,7 +50,7 @@ for (const i of [0, 1, 2]) { const v = place(points[i]), m = spin(normals[i]), l
 hued: (points, normals, hexes) => {
 for (const i of [0, 1, 2]) { const v = place(points[i]), m = spin(normals[i]), hex = hexes[i]; out.push(v[0], v[1], v[2], lever(v), m[0], m[1], m[2], part, hex >> 16, hex >> 8 & 255, hex & 255, colour[3]) }
 },
-paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, leaf: 136, roof: 160, glow: 208 }[kind] ?? 255] },
+paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, lode: 20, metal: 21, soil: 22, leaf: 136, roof: 160, glow: 208 }[kind] ?? 255] },
 raise: (factor) => { rise = factor },
 move: (name = 'still', at = 0) => { part = parts[name]; pivot = at },
 at: (x, y, z, turn, size, inner) => { const before = frame, [ox, oy, oz] = place([x, y, z]); frame = [ox, oy, oz, before[3] + turn, before[4] * size]; inner(); frame = before },

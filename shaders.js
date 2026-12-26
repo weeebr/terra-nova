@@ -124,7 +124,7 @@ out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out i
 void main() {
 v_pos = animate(v_norm);
 int code = int(a_colour.a * 255. + .5);
-v_kind = code < 16 ? 1 : code >= 40 && code < 64 ? (code < 44 ? 18 : code < 48 ? 20 : code < 52 ? 21 : code < 56 ? 22 : code < 60 ? 23 : 24) : code < 64 ? 2 : code < 96 ? 19 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code >= 176 && code < 204 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
+v_kind = code < 16 ? 1 : code >= 20 && code < 23 ? code + 10 : code >= 40 && code < 64 ? (code < 44 ? 18 : code < 48 ? 20 : code < 52 ? 21 : code < 56 ? 22 : code < 60 ? 23 : 24) : code < 64 ? 2 : code < 96 ? 19 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code >= 176 && code < 204 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
 v_uv = v_kind == 18 || v_kind >= 20 ? a_pos.xyz : leafUv(code);
 vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
 c = mix(mix(c, vec3(dot(c, vec3(.3, .59, .11))), .7 * dull) * (1. - .22 * dull), vec3(1., .95, .85), flash);
@@ -140,12 +140,39 @@ in vec3 v_pos; in vec3 v_norm; in vec3 v_colour; in float v_seen; flat in int v_
 float speck(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 h = fract(sin(vec4(0., 1., 57., 58.) + dot(i, vec2(1., 57.))) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 void main() {
 vec2 card = texture(u_leaves, v_uv.xy).ra;
-bool furred = v_kind == 18 || v_kind >= 20;
-float cover = v_uv.z > .5 && !furred ? clamp((card.y - .4) / max(fwidth(card.y), .02) + .5, 0., 1.) * (v_uv.z > .97 ? smoothstep(.08, .34, abs(dot(normalize(cross(dFdx(v_pos), dFdy(v_pos))), normalize(u_eye - v_pos)))) : 1.) : 1.;
+bool stony = v_kind >= 30, furred = v_kind == 18 || v_kind >= 20 && !stony;
+float cover = v_uv.z > .5 && !furred && !stony ? clamp((card.y - .4) / max(fwidth(card.y), .02) + .5, 0., 1.) * (v_uv.z > .97 ? smoothstep(.08, .34, abs(dot(normalize(cross(dFdx(v_pos), dFdy(v_pos))), normalize(u_eye - v_pos)))) : 1.) : 1.;
 vec3 g = texture(u_noise, v_pos.xz * 1.9 + v_pos.y * vec2(1.3, 2.1)).rgb, n = normalize(v_norm), colour = v_colour;
 float away = distance(u_eye, v_pos), close = smoothstep(13., 6., away), leaf = v_kind == 4 ? 1. : 0.;
 colour *= 1. + (g.r - .5) * (.3 + leaf * .9 * (1. - v_uv.z));
-if (v_uv.z > .5 && !furred) colour *= pow(card.x * 1.5, 2.2);
+if (v_uv.z > .5 && !furred && !stony) colour *= pow(card.x * 1.5, 2.2);
+float metal = v_kind == 31 ? 1. : 0.;
+if (stony) {
+vec3 at = v_uv;
+vec2 face = vec2(at.x + at.z * .8, at.y);
+float fine = 1. - smoothstep(.5, 1.6, fwidth(face.x) * 140.), grain = (speck(face * 130. + at.z * 41.) - .5) * fine, blot = speck(face * 27. + at.z * 9.);
+colour *= 1. + grain * .5 + (blot - .5) * .24;
+if (v_kind == 32) {
+float rim = length(at.xz - vec2(0., .04)) + (speck(at.xz * 15.) - .5) * .28 + (speck(at.xz * 47.) - .5) * .14;
+colour *= 1.6 * (1. + (speck(at.xz * 90.) - .5) * .5 * fine);
+cover = clamp((.4 - rim + (speck(at.xz * 110.) - .5) * .2) * 3.5, 0., 1.);
+} else {
+float run = (at.y - at.x * .42 + at.z * .14 + (speck(face * 13.) - .5) * .05 + (speck(face * 41.) - .5) * .018) * 25.; run += .7 * sin(run * .83) + .35 * sin(run * 2.1); float layer = fract(sin(floor(run) * 91.7) * 437.5);
+float seam = smoothstep(.16, .03, min(fract(run), 1. - fract(run))) * (1. - smoothstep(.3, .9, fwidth(run)));
+float crack = (1. - smoothstep(.015, .055, abs(speck(vec2(face.x * 24. + at.z * 7., at.y * 8.)) - .5))) * smoothstep(.35, .6, speck(face * 9. + 7.)) * fine;
+if (v_kind == 30) {
+float steel = smoothstep(.55, .62, layer) * (.35 + .65 * smoothstep(.2, .4, speck(face * 9. + 5.)));
+colour = mix(colour * (.95 + .5 * layer) * vec3(1.1, .94, .86), vec3(dot(colour, vec3(.25, .45, .3))) * vec3(.42, .46, .56), steel);
+colour = mix(colour, colour * vec3(1.5, 1.25, .75), smoothstep(.6, .85, speck(face * 19. + 3.)) * (1. - steel) * .45);
+metal = steel * .7;
+} else {
+colour *= .82 + .4 * layer;
+colour = mix(colour, vec3(.16, .055, .025), smoothstep(.62, .85, speck(face * 17. + at.z * 13.)) * .7);
+}
+colour *= (1. - .3 * seam) * (1. - .55 * crack) * (1. - .35 * smoothstep(.68, .86, speck(face * 63. + at.z * 57.)) * fine);
+n = normalize(n + (vec3(speck(face * 34.), speck(face * 34. + 17.), speck(face * 34. + 39.)) - .5) * .75);
+}
+}
 if (furred) {
 vec2 spot = v_uv.xy;
 float slant = spot.y - spot.x * .3 + abs(v_uv.z) * .9 + (speck(spot * 45.) - .5) * .006;
@@ -194,6 +221,10 @@ float sun = sunlit(v_pos + v_norm * .02, .0012) * cloudShade(v_pos.xz);
 vec3 c = shade(colour, n, sun);
 if (furred) c += (colour * 1.6 + .012) * pow(max(dot(reflect(normalize(v_pos - u_eye), n), u_light), 0.), 5.) * sun * .55;
 if (furred) c += (colour * .7 + .02) * pow(max(n.y, 0.), 3.) * (.35 + .65 * sun) * .5;
+if (stony) {
+float glint = max(dot(reflect(normalize(v_pos - u_eye), n), u_light), 0.);
+c += vec3(.42, .47, .58) * metal * (pow(glint, 9.) * .22 + pow(glint, 40.) * .45 + step(.86, speck(vec2(v_uv.x + v_uv.z, v_uv.y) * 95.)) * glint * .35) * sun;
+}
 if (v_kind == 15) {
 float run = v_pos.x * .8 + v_pos.z * .6, streak = texture(u_noise, vec2(run * 5.5, v_pos.y * .9)).g, pit = texture(u_noise, vec2(run * 9. + .3, v_pos.y * 2.6)).b;
 float crack = 1. - smoothstep(.012, .06, abs(texture(u_noise, vec2(run * 3.3 + .7, v_pos.y * .5 + v_pos.z * .4)).g - .5));

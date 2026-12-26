@@ -34,7 +34,7 @@ m.paint(0x6a3a22, 'cloth').loft([[x, y + .085, z - .011, .11, .121], [x, y + .10
 }
 
 export const mandekalu = (m) => mounted(m, {
-coat: 0x7c4a28, mane: 0x22160e, hands: [[.16, 1.12, .34], [-.33, 1.22, .2]], spec: { tunic: 0xe4dac0, trim: 0x2f4a6e, trousers: 0x2f4a6e, sleeves: .95, boots: 0x7a3b2a, stout: 1.34, skin: 0x5c3521, face: { skin: 0x5c3521, hair: 0x120c08, beard: .5 }, grips: [[0, 1, 0], [0, .8, .6]] },
+coat: 'bay', hands: [[.16, 1.12, .34], [-.33, 1.22, .2]], spec: { tunic: 0xe4dac0, trim: 0x2f4a6e, trousers: 0x2f4a6e, sleeves: .95, boots: 0x7a3b2a, stout: 1.34, skin: 0x5c3521, face: { skin: 0x5c3521, hair: 0x120c08, beard: .5 }, grips: [[0, 1, 0], [0, .8, .6]] },
 seat: (m, head, shoulders) => {
 const [x, y, z] = head
 m.wrist('strike', [], () => spear(m, [-.34, .72, -.34], [-.32, 2.36, .98], { head: .3, metal: palette.iron }))
@@ -66,7 +66,7 @@ sash(m, body.hips)
 }
 
 export const roughRider = (m) => mounted(m, {
-coat: 0x6e4426, mane: 0x1e140c, hands: [[.14, 1.12, .34], [-.3, 1.46, .28]], spec: { tunic: 0x3d5578, trim: 0xb9a26c, sleeves: .7, boots: 0x4a3220, trousers: 0xa89266, grips: [[0, 1, 0], [-.1, .9, .4]], face: { skin: 0xb98262, hair: 0x4a3020, beard: .35 } },
+coat: 'chestnut', hands: [[.14, 1.12, .34], [-.3, 1.46, .28]], spec: { tunic: 0x3d5578, trim: 0xb9a26c, sleeves: .7, boots: 0x4a3220, trousers: 0xa89266, grips: [[0, 1, 0], [-.1, .9, .4]], face: { skin: 0xb98262, hair: 0x4a3020, beard: .35 } },
 seat: (m, [x, y, z], shoulders) => {
 m.wrist('strike', [], () => sword(m, [-.3, 1.46, .28], [-.1, .9, .4], { long: .72, curved: .08 }))
 m.paint(0x8a6c42, 'leather').loft([[x, y + .07, z - .005, .185, .195], [x, y + .09, z - .005, .18, .19], [x, y + .1, z - .006, .105, .118], [x, y + .2, z - .012, .085, .096], [x, y + .22, z - .014, .03, .034]], { sides: 22 })
@@ -77,7 +77,7 @@ riderCloak(m, shoulders, 14)
 })
 
 export const mountie = (m) => mounted(m, {
-coat: 0x241a16, mane: 0x0e0a08, hands: [[.16, 1.12, .34], [-.33, 1.2, .2]], spec: { tunic: 0xb3231c, trim: 0x171310, sleeves: 1, boots: 0x3a2414, trousers: 0x1c2436, grips: [[0, 1, 0], [0, 1, .1]], face: { skin: 0xb98262, hair: 0x4a3020, beard: 0 } },
+coat: 'black', hands: [[.16, 1.12, .34], [-.33, 1.2, .2]], spec: { tunic: 0xb3231c, trim: 0x171310, sleeves: 1, boots: 0x3a2414, trousers: 0x1c2436, grips: [[0, 1, 0], [0, 1, .1]], face: { skin: 0xb98262, hair: 0x4a3020, beard: 0 } },
 seat: (m, [x, y, z]) => {
 m.wrist('strike', [], () => {
 spear(m, [-.34, .76, .16], [-.32, 2.46, .26], { head: .2, metal: palette.steel, wood: 0x6a4a2a })
@@ -113,7 +113,7 @@ owned(m, body, 19, .5)
 }
 
 export const wingedHussar = (m) => mounted(m, {
-coat: 0x8d8880, mane: 0x2a2622, hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0x9a2a24, trim: 0xd0a648, sleeves: 1, boots: 0xc9a13a, trousers: 0x8a2a24, grips: [[0, 1, 0], [0, .78, .62]] },
+coat: 'dapple', hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0x9a2a24, trim: 0xd0a648, sleeves: 1, boots: 0xc9a13a, trousers: 0x8a2a24, grips: [[0, 1, 0], [0, .78, .62]] },
 seat: (m, head, shoulders) => {
 m.wrist('strike', [], () => spear(m, [-.34, .66, -.44], [-.32, 2.42, 1.12], { head: .24, metal: palette.steel }))
 bowlHelmet(m, head, { colour: palette.steel, peak: .05 })
@@ -129,7 +129,7 @@ riderCloak(m, shoulders, 21)
 })
 
 export const huszar = (m) => mounted(m, {
-coat: 0x6a3418, mane: 0x1a100a, hands: [[.14, 1.12, .34], [-.3, 1.46, .28]], spec: { tunic: 0x2f5a3c, trim: 0xd9b24a, sleeves: 1, boots: 0x201610, trousers: 0x9a2a24, grips: [[0, 1, 0], [-.1, .9, .4]], face: { skin: 0xb98262, hair: 0x2a1c10, beard: .5 } },
+coat: 'chestnut', hands: [[.14, 1.12, .34], [-.3, 1.46, .28]], spec: { tunic: 0x2f5a3c, trim: 0xd9b24a, sleeves: 1, boots: 0x201610, trousers: 0x9a2a24, grips: [[0, 1, 0], [-.1, .9, .4]], face: { skin: 0xb98262, hair: 0x2a1c10, beard: .5 } },
 seat: (m, [x, y, z], shoulders) => {
 m.wrist('strike', [], () => sword(m, [-.3, 1.46, .28], [-.1, .9, .4], { long: .74, curved: .12 }))
 m.paint(0x241a14, 'leather').loft([[x, y + .06, z - .005, .11, .122], [x, y + .25, z - .01, .128, .138], [x, y + .27, z - .012, .03, .03]], { sides: 20 })
@@ -141,7 +141,7 @@ riderCloak(m, shoulders, 22)
 })
 
 export const malonRaider = (m) => mounted(m, {
-coat: 0xc9b187, mane: 0x241a12, hands: [[.16, 1.12, .34], [-.33, 1.24, .2]], spec: { tunic: 0x2a211c, trim: 0xd6cbb0, sleeves: .4, boots: 0x6e4a2c, trousers: 0x4a3626, sandals: false, skin: 0x9a5f40, face: { skin: 0x9a5f40, hair: 0x14100c, long: .7 }, grips: [[0, 1, 0], [0, .8, .6]] },
+coat: 'dun', hands: [[.16, 1.12, .34], [-.33, 1.24, .2]], spec: { tunic: 0x2a211c, trim: 0xd6cbb0, sleeves: .4, boots: 0x6e4a2c, trousers: 0x4a3626, sandals: false, skin: 0x9a5f40, face: { skin: 0x9a5f40, hair: 0x14100c, long: .7 }, grips: [[0, 1, 0], [0, .8, .6]] },
 seat: (m, [x, y, z]) => {
 m.wrist('strike', [], () => {
 spear(m, [-.34, .6, -.46], [-.32, 2.56, 1.1], { head: .22, wood: 0xa88a58, metal: palette.iron, butt: false })
@@ -232,7 +232,7 @@ m.paint(0xffffff, 'owner').loft([[0, 1.72, .08, .12, .13], [0, 1.82, .08, .13, .
 })
 
 export const hetairoi = (m) => mounted(m, {
-coat: 0x4a2414, mane: 0x120b07, hands: [[.14, 1.12, .34], [-.32, 1.22, .2]], spec: { tunic: 0x6a2a58, trim: 0xd0a648, sleeves: .4, grips: [[0, 1, 0], [0, .42, .9]], face: { beard: .1 } },
+coat: 'brown', hands: [[.14, 1.12, .34], [-.32, 1.22, .2]], spec: { tunic: 0x6a2a58, trim: 0xd0a648, sleeves: .4, grips: [[0, 1, 0], [0, .42, .9]], face: { beard: .1 } },
 seat: (m, [x, y, z], shoulders) => {
 m.wrist('strike', [], () => spear(m, [-.34, 1.02, -.8], [-.3, 1.72, 1.75], { head: .3, metal: palette.steel, wood: 0xc9a86a, thick: 1.6 }))
 m.paint(palette.bronze, 'metal').loft([[0, 1.02, .085, .17, .13], [0, 1.24, .1, .188, .152], [0, 1.44, .08, .152, .112]], { sides: 22 })
@@ -244,7 +244,7 @@ riderCloak(m, shoulders, 21)
 })
 
 export const blackArmy = (m) => mounted(m, {
-coat: 0x17140f, mane: 0x050403, hands: [[.14, 1.12, .34], [-.3, 1.3, .24]], spec: { tunic: 0x23252a, trim: 0x4a4e56, sleeves: 1, boots: 0x0d0c0b, trousers: 0x1c1d21, grips: [[0, 1, 0], [-.05, .9, .45]] },
+coat: 'black', hands: [[.14, 1.12, .34], [-.3, 1.3, .24]], spec: { tunic: 0x23252a, trim: 0x4a4e56, sleeves: 1, boots: 0x0d0c0b, trousers: 0x1c1d21, grips: [[0, 1, 0], [-.05, .9, .45]] },
 seat: (m, [x, y, z], shoulders) => {
 const plate = 0x34373e
 m.wrist('strike', [], () => {
