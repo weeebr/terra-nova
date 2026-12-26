@@ -1,4 +1,5 @@
 import { builtList, rises } from './district-list.js'
+import { costOf } from './stores.js'
 import { $, choosable, fill, fine, game, icon, inTurns, itemName, narrow, nationName, ownCities, turnsFor, yieldNames, yields, stat } from './page.js'
 import { effect, factLine, growth, panelHead, tileName } from './panels.js'
 import { queueList } from './queue.js'
@@ -72,7 +73,8 @@ const gives = (i) => {
 const gain = (key, name, value) => fill('gain', { key, name, value })
 if (i < game.rules.firstBuilding) {
 const u = game.rules.units[i]
-return u.strength ? gain('strength', 'Strength', u.strength) + (u.ranged ? gain('ranged', 'Ranged', u.ranged) : '') + gain('moves', 'Moves', u.move) : effect(i)
+const cost = costOf(u)
+return u.strength ? gain('strength', 'Strength', u.strength) + (u.ranged ? gain('ranged', 'Ranged', u.ranged) : '') + (cost ? `<span>${cost}</span>` : gain('moves', 'Moves', u.move)) : effect(i)
 }
 const b = game.rules.buildings[i - game.rules.firstBuilding]
 const list = (b.yield ?? []).map((v, k) => v ? gain(yieldNames[k], yieldNames[k], `+${v}`) : '').join('') + (b.housing ? `<span>+${b.housing} housing</span>` : '') + (b.defence ? gain('strength', 'City defence', `+${b.defence}`) : '')

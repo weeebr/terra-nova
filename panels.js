@@ -1,5 +1,6 @@
 import { promotionNames } from './promote.js'
 import { wonderWords } from './wonder-words.js'
+import { priceOf } from './stores.js'
 import { resourceLine } from './pins.js'
 import { drawKept, newsAct, newsOpens } from './kept.js'
 import { css, agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, stat, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName, unitIcon, choosable } from './page.js'
@@ -131,7 +132,8 @@ for (const [hex, type] of u.raid ?? []) orders.push(fill('order-on', { verb: 'at
 if (u.patrol?.length && game.drop?.id !== u.id) orders.push(fill('order-on', { verb: 'aim', sign: 'patrol', b: 'patrol', label: u.post >= 0 ? 'Patrol elsewhere' : 'Patrol' }))
 const aiming = game.drop?.id === u.id
 if (aiming) orders.unshift(fill('order-on', { verb: 'unaim', sign: 'stop', b: 0, label: game.drop.verb === 'patrol' ? 'Cancel the patrol' : game.drop.verb === 'paradrop' ? 'Cancel the jump' : game.drop.verb === 'airlift' ? 'Cancel the flight' : 'Cancel the drop' }))
-if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to ${better} (${u.upgrade} gold)` }))
+if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to ${better} (${u.upgrade} gold${game.rules.units[u.into].price ? `, ${priceOf(game.rules.units[u.into])} ${game.rules.units[u.into].resource}` : ''})` }))
+else if (u.lack) orders.push(fill('order-lack', { verb: 'upgrade', sign: 'upgrade', label: `Upgrade to ${game.rules.units[u.short].name}`, why: u.lack }))
 if (!['civil', 'air'].includes(kind.class) && !u.fortified && !afloat(u.hex)) orders.push(fill('order', { verb: 'fortify', label: 'Fortify' }))
 if (u.exploring || u.goal >= 0) orders.push(fill('order-on', { verb: 'halt', sign: 'stop', b: u.hex, label: 'Stop' }))
 if (!['civil', 'air'].includes(kind.class) && !u.exploring) orders.push(fill(u.noExplore ? 'order-off' : 'order', { verb: 'explore', label: 'Explore', why: u.noExplore }))

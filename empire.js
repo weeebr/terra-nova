@@ -1,4 +1,5 @@
 import { connected, neededFor } from './pins.js'
+import { flowOf, priceOf } from './stores.js'
 import { $, fill, game, icon, inTurns, itemName, leaderOf, nationName, nationStyle, ownCities, ownUnits, paint, townName, turnsFor, yieldNames, yields } from './page.js'
 import { governorSheet } from './governors.js'
 import { religionSheet } from './religion.js'
@@ -113,9 +114,10 @@ const traded = (s.pacts ?? []).filter((p) => p[2] === 2)
 const tile = (r) => {
 const res = game.rules.resources[r], [all, worked] = owned.get(r) ?? [0, 0]
 const deals = traded.filter((p) => p[3] === r).map((p) => `${p[0] ? 'From' : 'To'} ${nationName(p[1])}, ${inTurns(p[5])}`)
-const need = game.rules.units.filter((u) => u.resource === res.name).map((u) => u.name)
-const status = [all ? `${worked} of ${all} ${all > 1 ? 'tiles' : 'tile'} worked` : have.has(r) || deals.length ? '' : 'Not in your land', !have.has(r) && all ? `Needs ${(unmet.get(r) ?? res.improvement).endsWith('s') ? '' : 'a '}${unmet.get(r) ?? res.improvement}` : '', ...deals].filter(Boolean).join('. ')
-const spare = res.kind !== 'bonus' && worked > 1 ? `${worked - 1} to spare for a deal` : ''
+const need = game.rules.units.filter((u) => u.resource === res.name && (!u.nation || u.nation === game.rules.nations[s.nations[0].type].name)).map((u) => u.price ? `${u.name} (${priceOf(u)}${u.burns ? ` + ${u.burns} a turn` : ''})` : u.name)
+const held = res.kind === 'strategic' && s.stores?.of[r]
+const status = [held && (held[0] || held[1] || held[2]) ? `Stock ${held[0]} of ${s.stores.room}, ${flowOf(held)} a turn${held[4] ? ', ran out' : ''}` : '', all ? `${worked} of ${all} ${all > 1 ? 'tiles' : 'tile'} worked` : have.has(r) || deals.length ? '' : 'Not in your land', !have.has(r) && all ? `Needs ${(unmet.get(r) ?? res.improvement).endsWith('s') ? '' : 'a '}${unmet.get(r) ?? res.improvement}` : '', ...deals].filter(Boolean).join('. ')
+const spare = res.kind === 'luxury' && worked > 1 ? `${worked - 1} to spare for a deal` : ''
 return fill('empire-resource', { art: `--pic:url(r-${slug(res.name)}.webp)`, name: res.name, status: [status, spare].filter(Boolean).join('. '), use: need.length ? `For ${need.slice(0, 3).join(', ')}` : '', off: have.has(r) ? '' : ' off' })
 }
 const all = [...new Set([...have, ...seen, ...traded.map((p) => p[3])])].sort((a, b) => a - b)

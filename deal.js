@@ -6,7 +6,7 @@ const list = (words) => words.length > 1 ? `${words.slice(0, -1).join(', ')} and
 const given = [0, 1].map((side) => terms.filter((t) => t[0] === side && (t[1] < 4 || t[1] === 6)).map(([, kind, what, amount]) => ({
 0: () => `${amount} gold`,
 1: () => `${amount} gold a turn`,
-2: () => game.rules.resources[what].name,
+2: () => game.rules.resources[what].kind === 'strategic' ? `${amount} ${game.rules.resources[what].name.toLowerCase()}` : game.rules.resources[what].name,
 3: () => 'open borders',
 6: () => sides[side].towns.find(([k]) => k === what)[1],
 })[kind]()))
@@ -38,16 +38,20 @@ return fill(barred ? 'deal-row-off' : 'deal-row', { art: resource ? `--pic:url(r
 }
 const demand = table.offer && !table.war && !!terms.length && terms.every((t) => !t[0] && !t[1])
 const column = (side) => {
-const { gold, income, resources, borders, towns = [] } = sides[side]
+const { gold, income, resources, borders, towns = [], lumps = {} } = sides[side]
 const laid = (kind, what) => terms.find((t) => t[0] === side && t[1] === kind && t[2] === what)?.[3] ?? 0
 const have = [
 ...gold > 0 && !laid(0, 0) ? [row(side, 0, 0, Math.min(gold, 25), 0, false)] : [],
 ...income > 0 && !laid(1, 0) ? [row(side, 1, 0, 1, 0, false)] : [],
-...resources.filter((r) => !laid(2, r)).map((r) => row(side, 2, r, 1, 0, false)),
+...resources.filter((r) => !laid(2, r)).map((r) => row(side, 2, r, Math.min(15, lumps[r] ?? 1), 0, false)),
 ...borders && !laid(3, 0) ? [row(side, 3, 0, 1, 0, false)] : [],
 ...towns.filter(([k]) => !laid(6, k)).map(([k]) => row(side, 6, k, 1, 0, false)),
 ]
 const put = terms.filter((t) => t[0] === side && (t[1] < 4 || t[1] === 6)).map(([, kind, what, amount]) => {
+if (kind === 2 && game.rules.resources[what].kind === 'strategic') {
+const res = game.rules.resources[what], most = lumps[what] ?? amount
+return fill('deal-amount', { icon: `<i class="res-pic" style="background-image:url(r-${res.name.toLowerCase()}.webp)"></i>`, name: res.name, note: `From the stores, once, worth ${amount * 4}`, code: side * 1000 + kind * 100 + what, amount, less: Math.max(0, amount - 5), more: Math.min(most, amount + 5), off: amount < most ? '' : 'disabled' })
+}
 if (kind > 1) return row(side, kind, what, 0, 0, true)
 if (demand) return fill('deal-due', { icon: icon('gold'), name: titles[kind], note: notes[kind], amount })
 const step = kind ? 1 : 25, most = kind ? income : gold

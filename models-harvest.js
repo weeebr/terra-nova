@@ -16,14 +16,6 @@ export const modelsHarvest = {
 goldBars: ingots(0xcf9a35, 0xf2d58a),
 silverBars: ingots(0xa9b1bb, 0xeef1f5),
 copperBars: ingots(0xb4633a, 0xe0a27c),
-oliveJars: shape((p) => {
-for (const [x, z, s] of [[-.075, -.02, 1.1], [-.02, -.045, .85]]) { p.paint(0xc4673a); p.cone(x, -.02, z, .024 * s, .042 * s, .06 * s, 10); p.cone(x, -.02 + .06 * s, z, .042 * s, .016 * s, .048 * s, 10); p.paint(0xf1e2bd); p.cone(x, -.02 + .108 * s, z, .02 * s, .022 * s, .018 * s, 8) }
-basket(p, .052, .01, .06, .034, [0x2a2038, 0x7d9a2c, 0x41305a, 0xa8bc3c], .017)
-}),
-citrusCrates: shape((p) => {
-for (const [x, z, colours] of [[-.062, 0, [0xdd8526, 0xe59a3e]], [.062, -.012, [0xdcb83a, 0xe8cc62]]]) { p.paint(0xa9743c); p.box(x, -.02, z, .11, .055, .085); heap(p, x, .045, z, .048, colours, p.step ? 11 : 4, p.step ? .022 : .034) }
-heap(p, 0, .004, .068, .034, [0xdd8526, 0xdcb83a], p.step ? 4 : 2, .022)
-}),
 jadeCarving: shape((p) => {
 p.paint(0x6b3f28); p.box(0, -.03, 0, .2, .055, .1)
 p.paint(0x2f8a63); p.tube([[-.075, .04, 0, .014], [-.04, .095, 0, .028], [0, .05, 0, .03], [.04, .1, 0, .028], [.046, .165, 0, .022]], 8, true, true); p.ball(.062, .178, 0, .038, .028, .028, 8, 5)

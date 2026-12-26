@@ -1,5 +1,5 @@
 import { shape, seeded } from './models-base.js'
-import { coffee, tea, cocoa, treeProps } from './models-cropland-trees.js'
+import { coffee, tea, cocoa, chilli, citrus, olive, tobacco, treeProps } from './models-cropland-trees.js'
 import { wheat, rice, maize, cane, vine, cotton, dyeRed, dyeBlue, dyeYellow, harvestModels } from './models-cropland-plants.js'
 
 const cast = [2.3, 1.3, 1, 1]
@@ -30,8 +30,10 @@ p.vane([x - .027, .006, z], [x + .027, .006, z], [x + (roll(i + 50) - .5) * .02,
 const row = (crop, seed, soil, ridge) => shape((p) => {
 const roll = seeded(seed), count = p.step || crop.pond ? part(p, crop.lined) : 1
 if (crop.pond) crop.pond(p, [[-.128, -.078], [.128, -.078], [.128, .078], [-.128, .078]])
-else if (!p.step && !crop.solid) { p.paint(soil); p.face3([-.135, .003, -.03], [.135, .003, -.03], [.135, .003, .03], [0, 1, 0]); p.face3([-.135, .003, -.03], [.135, .003, .03], [-.135, .003, .03], [0, 1, 0]); comb(p, crop, roll) }
-else { p.paint(soil); p.box(0, -.02, 0, .27, .023, ridge, .8) }
+else if (!p.step) {
+p.paint(soil); p.face3([-.135, .003, -.03], [.135, .003, -.03], [.135, .003, .03], [0, 1, 0]); p.face3([-.135, .003, -.03], [.135, .003, .03], [-.135, .003, .03], [0, 1, 0])
+if (!crop.solid) comb(p, crop, roll)
+} else { p.paint(soil); p.box(0, -.02, 0, .27, .023, ridge, .8) }
 p.move('sway', 0)
 if (crop.pond) for (let i = 0; i < count; i++) crop.draw(p, (i % 4 - 1.5) * .062, (Math.floor(i / 4) - (p.step ? 1 : 0)) * .048, i, roll(i) * 6.3, roll, cast[p.step])
 else for (let i = 0; i < count; i++) for (const side of crop.single ? [0] : [-1, 1]) {
@@ -59,6 +61,10 @@ export const modelsCropland = {
 ...family('coffee', coffee, 0xb08c54),
 ...family('tea', tea, 0xb89c60, .06),
 ...family('cocoa', cocoa, 0xac8450),
+...family('chilli', chilli, 0xb08c54),
+...family('citrus', citrus, 0xac8c54),
+...family('olive', olive, 0xc0a46c),
+...family('tobacco', tobacco, 0xac8450),
 ...Object.fromEntries(Object.entries({ ...treeProps, ...harvestModels }).map(([name, draw]) => [name, shape(draw)])),
 }
 
@@ -122,6 +128,26 @@ Cocoa: { name: 'cocoa', size: 1.55, facing: true, wild: orchard, lines: lines.fi
 set(house('a'), .52, -.14, 1.1, -1.57, { tint })
 set('cocoaTray', .42, .22, 1.9, .1)
 roam('worker', .26, .02, .7, .08)
+} },
+Spices: { name: 'chilli', size: 1.45, wild: thicket, lines, step: .27, beside: ({ set, house, tint, roam }) => {
+set(house('b'), .54, -.16, 1, -1.57, { tint })
+set('spiceSacks', .41, .19, 2, .05)
+roam('worker', .28, -.06, .7, .08)
+} },
+Citrus: { name: 'citrus', size: 1.45, wild: orchard, lines: lines.filter((_, i) => i % 2 === 0), step: .27, beside: ({ set, house, tint, roam }) => {
+set(house('a'), .52, -.14, 1.1, -1.57, { tint })
+set('orangeCrate', .42, .22, 1.9, .15)
+roam('worker', .26, .02, .7, .08)
+} },
+Olives: { name: 'olive', size: 1.45, wild: orchard, lines: lines.filter((_, i) => i % 2 === 0), step: .27, beside: ({ set, house, tint, roam }) => {
+set(house('b'), .54, -.16, 1, -1.57, { tint })
+set('olivePress', .4, .22, 1.8, .1)
+roam('worker', .26, .02, .7, .08)
+} },
+Tobacco: { name: 'tobacco', size: 1.45, wild: thicket, lines, step: .27, beside: ({ set, house, tint, roam }) => {
+set('barn', .52, -.14, 1.1, -1.57, { tint })
+set('tobaccoRack', .42, .2, 1.8, .15)
+roam('worker', .26, -.04, .7, .08)
 } },
 Dyes: { tones: ['dyeRed', 'dyeBlue', 'dyeYellow'], size: 1.45, wild: patches, lines, step: .27, beside: ({ set, house, tint, roam }) => {
 set(house('a'), .52, -.14, 1.1, -1.57, { tint })

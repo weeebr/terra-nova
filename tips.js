@@ -1,5 +1,6 @@
 import { promotionNames } from './promote.js'
 import { wonderWords } from './wonder-words.js'
+import { costOf, flowOf, priceOf } from './stores.js'
 import { cardNow } from './cards.js'
 import { badgeAt, badgeOf, connected, lightBadge, neededFor, resourceLine } from './pins.js'
 import { minorOf, stat, water, yieldNames } from './page.js'
@@ -116,6 +117,8 @@ const { luxuryPercent, luxuryCap } = rules.tuning
 const lines = [line(fill('tip-kind', { kind: r.kind, name: r.kind[0].toUpperCase() + r.kind.slice(1) })), line(`Gives ${yields(r.yield)}`)]
 lines.push(line(`${needed} adds ${yields(improvement.yield)}${connected(t) && t.improvement >= 0 ? ', built' : ', not built'}${known(improvement.tech) ? '' : ` (learn ${improvement.tech})`}`))
 const users = rules.units.filter((u) => u.resource === r.name && (!u.nation || u.nation === mine())).map((u) => u.name)
+const held = state().stores?.of[t.resource]
+if (held) lines.push(line(`Stock ${held[0]} of ${state().stores.room}, ${flowOf(held)} a turn`), line(`A source gives ${r.income} a turn`))
 if (users.length) lines.push(line(`For ${users.join(', ')}`))
 if (r.kind === 'luxury') lines.push(line(`Each kind: +${luxuryPercent}% yields but food, +${luxuryPercent * 2}% growth in every city, ${luxuryCap}% at most`))
 lines.push(line(have ? `You work ${have}` : state().books?.have.includes(t.resource) ? 'You have it by trade or gift' : 'You have none yet'))
@@ -131,9 +134,11 @@ const lines = [line(`${u.health < 100 ? bad(`${u.health} health`) + ', ' : ''}${
 if (own) lines.push(line(`${word(u)}${k.name === 'Builder' ? `, ${u.charges} ${u.charges === 1 ? 'job' : 'jobs'} left` : ''}`))
 if (u.owner === state().nations.length) lines.push(line('Raiders belong to no nation and attack anyone they meet.'))
 const more = [role(k)]
+if (k.class !== 'civil' && u.level) more.push(`Level ${u.level} (+${u.level * rules.tuning.levelStrength} strength)${own && u.level < 3 ? `, next at ${levels[u.level]} experience (has ${u.xp})` : ''}`)
 if (u.skills) more.push(`Promotions: ${promotionNames(u).map((skill) => skill.name).join(', ')}`)
 if (own && u.owed) more.push('A promotion waits to be chosen')
-if (own && u.upgrade) more.push(`Upgrade here for ${u.upgrade} gold`)
+if (own && u.upgrade) more.push(`Upgrade here to ${rules.units[u.into].name} for ${u.upgrade} gold${rules.units[u.into].price ? ` and ${priceOf(rules.units[u.into])} ${rules.units[u.into].resource}` : ''}`)
+else if (own && u.lack) more.push(u.lack)
 else if (own && k.upgrade) more.push(`Later becomes ${k.upgrade}`)
 return { title: `${own ? 'Your' : nationName(u.owner)} ${k.name}`, lines, more }
 }
@@ -211,7 +216,7 @@ return { title: `${itemName(i)}${b.wonder ? ', wonder' : ''}`, lines: [advised(c
 const u = rules.units[i]
 const facts = `${u.strength ? `${stat('strength', 'Strength')} ${u.strength}\u2003` : ''}${u.ranged ? `${stat('ranged', 'Ranged strength')} ${u.ranged}\u2003` : ''}${stat('moves', 'Moves')} ${u.move}`
 const next = rules.units.find((x) => x.nation === mine() && x.replaces === u.upgrade)?.name ?? u.upgrade
-return { title: u.name, lines: [advised(c && state().advice?.works[c.id], i), line(role(u, spearEdge)), line(facts), time], more: [next && `Upgrades to ${next} (${rules.units.find((x) => x.name === next).tech})`, u.replaces && `Only ${u.nation}: replaces the ${u.replaces}`, u.resource && `Needs ${u.resource}`] }
+return { title: u.name, lines: [advised(c && state().advice?.works[c.id], i), line(role(u, spearEdge)), line(facts), time], more: [next && `Upgrades to ${next} (${rules.units.find((x) => x.name === next).tech})`, u.replaces && `Only ${u.nation}: replaces the ${u.replaces}`, u.resource && (costOf(u) ? `Costs ${costOf(u)}` : `Needs ${u.resource}`)] }
 }
 
 const nation = (type) => {

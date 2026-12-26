@@ -1,6 +1,7 @@
 import { add, out, spindle, strap } from './models-cropland-plants.js'
 
 const clump = (p, x, y, z, rx, high, rz, shades, sides = 6, twist = 0) => {
+if (!p.step) { const wider = rx < .04 ? 1.8 : 1.3; rx *= wider; rz *= wider; high *= 1.15 }
 const ring = (t, far) => Array.from({ length: sides }, (_, n) => {
 const a = n / sides * Math.PI * 2 + twist, lump = 1 + (n % 2 ? .1 : -.07)
 return { at: [x - Math.sin(a) * rx * far * lump, y + high * t, z - Math.cos(a) * rz * far * lump], normal: [-Math.sin(a), t * 2 - .8, -Math.cos(a)] }
@@ -14,9 +15,9 @@ p.hued([rim[n].at, rim[m].at, [x, y + high, z]], [rim[n].normal, rim[m].normal, 
 }
 }
 
-const bead = (p, at, size, shades, sides = 3) => spindle(p, [at[0], at[1] - size, at[2]], [at[0], at[1] + size, at[2]], size * 1.05, shades, sides, .5)
+const bead = (p, at, size, shades, sides = 3, kind = 'glow') => (p.paint(shades[1], kind), spindle(p, [at[0], at[1] - size, at[2]], [at[0], at[1] + size, at[2]], size * 1.05, shades, sides, .5))
 
-const ripe = [0x600000, 0xc80000, 0x980000, 0xd40000]
+const ripe = [0x800000, 0xd00000, 0xa80000, 0xe80800]
 
 export const coffee = {
 solid: true, big: 1.15, wild: 2, lined: 3, reach: .09, gap: 0, single: true,
@@ -39,7 +40,7 @@ export const tea = {
 solid: true, wild: 2, lined: 3, reach: .075, gap: 0, single: true,
 draw: (p, x, z, i, way, roll) => {
 const high = .046 + roll(i + 3) * .008
-clump(p, x, 0, z, .063, high, .037, [0x1c5408, 0x3c9014, 0x74c420], p.step ? 7 : 4)
+clump(p, x, 0, z, .063, high, .037, [0x1c5408, 0x3c9014, 0x74c420], p.step ? 7 : 5)
 for (let k = 0; k < (p.step ? 9 : 2); k++) {
 const a = k * 2.39996 + way, far = Math.sqrt((k + .4) / 9), at = [x + Math.cos(a) * far * .042, high * (1.06 - far * far * .3), z + Math.sin(a) * far * .027]
 p.paint(k % 3 ? 0xb4e838 : 0xd8f468)
@@ -49,6 +50,7 @@ p.vane(add(at, [.009, -.002, 0]), add(at, [.001, .011, -.002]), add(at, [.002, -
 },
 }
 
+const orange = [0xa04400, 0xf07000, 0xd06000, 0xff7c00]
 const podShades = [[0xa86800, 0xffc400, 0xe89c00, 0xffe040], [0x983c00, 0xff7400, 0xd85800, 0xffa020], [0x6c0c00, 0xd82800, 0xa81800, 0xf05010]]
 
 export const cocoa = {
@@ -67,7 +69,7 @@ for (let k = 0; k < 7; k++) { const a = Math.PI * (.85 + k * .22); strap(p, out(
 }
 
 export const chilli = {
-solid: true, wild: 2, lined: 4, reach: .08, gap: 0, single: true,
+solid: true, big: 1.15, wild: 2, lined: 4, reach: .08, gap: 0, single: true,
 draw: (p, x, z, i, way, roll) => {
 const high = .056 + roll(i + 3) * .016
 p.paint(0x4c6414); p.tube([[x, -.004, z, .0045], [x, high * .6, z, .003]], 3)
@@ -75,7 +77,7 @@ clump(p, x, high * .42, z, .026, high * .62, .026, [0x245c04, 0x479410, 0x7cc420
 if (p.step) for (let k = 0; k < 5; k++) { const a = way + k * 1.3; strap(p, out(x, high * .65, z, a, .012, 0), out(x, high * .65, z, a, .03, .012), out(x, high * .65, z, a, .048, 0), .01, a, k % 2 ? 0x327008 : 0x4c9410) }
 for (let k = 0; k < (p.step ? 7 : 3); k++) {
 const a = .2 + k * (p.step ? .47 : 1.2) + roll(i + k) * .2, y = high * (.82 + (k % 3) * .16)
-spindle(p, out(x, y - .037, z, a, .051, 0), out(x, y, z, a, .03, 0), .0085, ripe, 3, .66)
+p.paint(0xd80c00, 'glow'); spindle(p, out(x, y - .037, z, a, p.step ? .051 : .066, 0), out(x, y, z, a, p.step ? .03 : .04, 0), p.step ? .0102 : .016, [0x800000, 0xd80c00, 0xb00800, 0xf01800], 3, .66)
 }
 },
 }
@@ -85,10 +87,10 @@ solid: true, wild: 1, lined: 2, reach: .04, gap: 0, single: true,
 draw: (p, x, z, i, way, roll) => {
 const high = .1 + roll(i + 3) * .014, mid = .032 + high / 2
 p.paint(0x6c4824, 'wood'); p.tube([[x, -.006, z, .011], [x, .045, z, .008]], p.step ? 5 : 3)
-clump(p, x, .032, z, .055, high, .052, [0x082808, 0x104810, 0x286c18], p.step ? 8 : 5, way)
+clump(p, x, .032, z, .055, high, .052, [0x0c3408, 0x1c5814, 0x3c8824], p.step ? 8 : 5, way)
 for (let k = 0; k < (p.step ? 11 : 5); k++) {
 const a = .1 + (k * .618 % 1) * 2.94 + (k % 4 === 3 ? 3.14 : 0), t = (k * .414 + .12) % 1, far = .056 - Math.abs(t - .45) * .022
-bead(p, out(x, mid + (t - .5) * high * .72, z, a, far, 0), p.step ? .0108 : .014, [0xc85000, 0xffa000, 0xff7c00, 0xffc418], p.step ? 4 : 3)
+bead(p, out(x, mid + (t - .5) * high * .72, z, a, far, 0), p.step ? .0122 : .016, orange, p.step ? 4 : 3)
 }
 },
 }
@@ -102,8 +104,8 @@ p.tube([[x - lean * .004, -.008, z, .021], [x + lean * .018, .022, z + .006, .01
 p.tube([[x - lean * .012, .046, z, .008], [x - lean * .042, .088, z + .004, .004]], 3)
 p.tube([[x + lean * .004, .064, z, .007], [x + lean * .036, .096, z - .006, .004]], 3)
 for (const [k, [dx, y, dz, r]] of [[-.045, .072, .006, .032], [.04, .084, -.008, .034], [-.004, .098, -.006, .032], [.008, .068, .022, .022]].entries()) {
-clump(p, x + dx * lean, y, z + dz, r, r * 1.05, r * .9, [0x50684c, 0x8ca488, 0xc8d8bc], p.step ? 6 : 4, way + k)
-if (p.step) for (let n = 0; n < 5; n++) { const a = way + n * 1.26 + k; strap(p, out(x + dx * lean, y + r * .55, z + dz, a, r * .6, 0), out(x + dx * lean, y + r * .55, z + dz, a, r * 1.05, .006), out(x + dx * lean, y + r * .55, z + dz, a, r * 1.45, 0), .0048, a, n % 2 ? 0xaabca0 : 0x78906c, 0xd4e0c8) }
+clump(p, x + dx * lean, y, z + dz, r, r * 1.05, r * .9, [0x42583a, 0x728a64, 0xa4b890], p.step ? 6 : 4, way + k)
+if (p.step) for (let n = 0; n < 5; n++) { const a = way + n * 1.26 + k; strap(p, out(x + dx * lean, y + r * .55, z + dz, a, r * .6, 0), out(x + dx * lean, y + r * .55, z + dz, a, r * 1.05, .006), out(x + dx * lean, y + r * .55, z + dz, a, r * 1.45, 0), .0048, a, n % 2 ? 0x8ca484 : 0x60784c, 0xb8c8a8) }
 }
 if (p.step) for (let k = 0; k < 6; k++) bead(p, out(x, .08 + (k % 3) * .01, z, .4 + k * .46, .052, 0), .0055, [0x14081c, 0x3c2448, 0x2c1834, 0x5c3c68])
 },
@@ -131,10 +133,10 @@ p.paint(floor); p.box(x, -.006, z, w, .016, d)
 p.paint(0xc89858, 'wood'); for (const side of [-1, 1]) { p.box(x, -.006, z + side * d / 2, w + .008, .024, .008); p.box(x + side * w / 2, -.006, z, .008, .024, d) }
 scatter(p, p.step ? count : count / 5, x, .012, z, w * .86, d * .82, colours, p.step ? .0062 : .012)
 }
-const heap = (p, x, y, z, r, colours, count, size) => { for (let i = 0; i < count; i++) { const a = i * 2.39996, far = r * Math.sqrt((i + .3) / count); bead(p, [x + Math.cos(a) * far, y + (r - far) * .65, z + Math.sin(a) * far], size, colours, 4) } }
+const heap = (p, x, y, z, r, colours, count, size, kind) => { for (let i = 0; i < count; i++) { const a = i * 2.39996, far = r * Math.sqrt((i + .3) / count); bead(p, [x + Math.cos(a) * far, y + (r - far) * .65, z + Math.sin(a) * far], size, colours, 4, kind) } }
 const basket = (p, x, z, r, high) => {
 p.paint(wicker); p.cone(x, -.02, z, r * .74, r, high + .02, 9); p.paint(wood); p.cone(x, high, z, r * 1.08, r * 1.08, .008, 9)
-heap(p, x, high + .004, z, r * .88, [0x3c8010, 0xa8e030, 0x70b820, 0xd4f460], p.step ? 9 : 4, p.step ? .012 : .018)
+heap(p, x, high + .004, z, r * .88, [0x3c8010, 0xa8e030, 0x70b820, 0xd4f460], p.step ? 9 : 4, p.step ? .012 : .018, 'plain')
 }
 
 export const treeProps = {
@@ -144,8 +146,8 @@ teaPicking: (p) => { basket(p, -.035, 0, .044, .055); basket(p, .05, .022, .032,
 orangeCrate: (p) => {
 p.paint(wood, 'wood'); p.box(0, -.02, 0, .115, .05, .085)
 p.paint(0xc89858, 'wood'); for (const z of [-.043, .043]) p.box(0, -.004, z, .12, .012, .006)
-heap(p, 0, .034, 0, .046, [0xc85000, 0xffa000, 0xff7c00, 0xffc418], p.step ? 12 : 5, p.step ? .015 : .022)
-heap(p, .078, .004, .034, .018, [0xc85000, 0xffa000, 0xff7c00, 0xffc418], 3, .014)
+heap(p, 0, .034, 0, .046, orange, p.step ? 12 : 5, p.step ? .015 : .022)
+heap(p, .078, .004, .034, .018, orange, 3, .014)
 },
 olivePress: (p) => {
 p.paint(0xb4aca0, 'stone'); p.cone(-.03, -.012, 0, .056, .056, .03, 10); p.paint(0x948c80, 'stone'); p.tube([[-.052, .046, 0, .032], [-.026, .046, 0, .032]], 9, true, true); p.paint(wood, 'wood'); p.box(-.012, .042, 0, .07, .008, .008)
@@ -156,10 +158,10 @@ p.paint(wood, 'wood'); for (const x of [-.078, .078]) p.box(x, -.01, 0, .011, .1
 for (let i = 0; i < 7; i++) { const x = -.06 + i * .02, low = .036 + (i % 3) * .01, colours = [0xc87c24, 0x9c5414, 0xe0a038]; strap(p, [x, .116, .006], [x, .082, .014], [x, low, .01], .012, Math.PI / 2, colours[i % 3], colours[(i + 1) % 3]) }
 },
 spiceSacks: (p) => {
-for (const [x, z, r, heapColour] of [[-.062, 0, .034, 0xd41408], [.012, -.014, .034, 0xffb400], [.07, .022, .03, 0x8a3c0c]]) {
+for (const [x, z, r, heapColour] of [[-.062, 0, .034, 0xc80800], [.012, -.014, .034, 0xf0a000], [.07, .022, .03, 0x70300a]]) {
 p.paint(0xd0b27a, 'cloth'); p.tube([[x, -.006, z, r * .86], [x, .02, z, r * 1.14], [x, .04, z, r * .94]], 8)
 p.paint(0xf0dcae, 'cloth'); p.tube([[x, .036, z, r * 1.02], [x, .052, z, r * 1.18]], 8)
-p.paint(heapColour); p.cone(x, .046, z, r * 1.02, r * .1, r * .9, p.step ? 9 : 5)
+p.paint(heapColour, 'glow'); p.cone(x, .046, z, r * 1.02, r * .1, r * .9, p.step ? 9 : 5)
 }
 },
 }
