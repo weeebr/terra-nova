@@ -77,12 +77,32 @@ const [to, share] = [[255, .28], [0, .3], [255, .55], [0, .52]][state.cityStates
 return [16, 8, 0].reduce((mixed, bit) => mixed | Math.round((base >> bit & 255) * (1 - share) + to * share) << bit, 0)
 })
 
+export const tileOf = (state, [hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, cliff, ...rest]) => {
+const out = rest.pop(), visible = rest.pop(), [id, done, burnt, ...inside] = rest, { buildings, nations } = game.rules, held = buildings[id], nation = nations[state.nations[owner]?.type]
+return { hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, cliff, visible, yields: out, ...held && { district: held.name, own: nation?.own === held.name ? nation.ownName : '', built: inside.map((i) => buildings[i].name), building: !done, pillaged: !!burnt } }
+}
+
+export const voice = (acts) => game.sounds = sound.acts(acts, { rules: game.rules, tiles: game.tiles, where: (hex) => { const [x, y, depth] = game.world?.place(hex) ?? [0, 0, 0]; return depth > 0 && x > 0 && x < innerWidth && y > 0 && y < innerHeight ? x / innerWidth * 2 - 1 : null } })
+
+export const perform = (state, acts, sounds, fast) => {
+const blows = !!game.world.play && !!acts?.some((a) => a.k === 'hit')
+const onHit = ({ at, from, dealt, taken, by, foe, id, dead }) => {
+sounds.hit({ at })
+if (by >= 0 && from >= 0 && from !== at) strike(from, at, by)
+const mine = by === 0 ? state.units.find((u) => u.id === id)?.hex : undefined
+if (dealt && mine !== at) float(at, dealt, from, `${dead === 1 ? 'fallen' : 'damage'}${foe === 0 ? '-own' : ''}`)
+if (taken && from >= 0) float(mine ?? from, taken, at, `${dead === 2 ? 'fallen' : 'damage'}${by === 0 ? '-own' : ''}`)
+}
+return game.world.play?.(acts, blows ? { onHit, fast } : { fast })
+}
+
 export const receive = (state) => {
 const before = game.state
 game.state = state
 game.sounds?.stop()
-const sounds = game.sounds = sound.acts(state.acts, { rules: game.rules, tiles: game.tiles, where: (hex) => { const [x, y, depth] = game.world?.place(hex) ?? [0, 0, 0]; return depth > 0 && x > 0 && x < innerWidth && y > 0 && y < innerHeight ? x / innerWidth * 2 - 1 : null } })
+const sounds = voice(state.acts)
 hear(state, before)
+const blows = !!game.world.play && !!state.acts?.some((a) => a.k === 'hit')
 game.heard = false
 const met = nationColours(state.nations.map((n) => game.rules.nations[n.type]?.name)).map((colour, i) => [colour, i]).filter(([colour, i]) => state.nations[i].type >= 0 && game.colours[i] !== colour)
 for (const [colour, i] of met) {
@@ -92,23 +112,12 @@ sound.play('nation ' + state.nations[i].type)
 const minors = seats(state).filter((colour, i) => game.colours[state.nations.length + 1 + i] !== colour)
 if (minors.length) game.colours.splice(state.nations.length + 1, 22, ...seats(state))
 if (met.length || minors.length) game.world.recolour(game.colours)
-const changed = state.tiles.map(([hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, cliff, ...rest]) => {
-const out = rest.pop(), visible = rest.pop(), [id, done, burnt, ...inside] = rest, { buildings, nations } = game.rules, held = buildings[id], nation = nations[state.nations[owner]?.type]
-return { hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, cliff, visible, yields: out, ...held && { district: held.name, own: nation?.own === held.name ? nation.ownName : '', built: inside.map((i) => buildings[i].name), building: !done, pillaged: !!burnt } }
-})
+const changed = state.tiles.map((row) => tileOf(state, row))
 for (const t of changed) game.tiles[t.hex] = t
 if (changed.length || before?.cities.length !== state.cities.length || state.cities.some((c, i) => c.hex !== before.cities[i]?.hex || c.owner !== before.cities[i]?.owner || c.capital !== before.cities[i]?.capital)) game.mapRev = (game.mapRev ?? 0) + 1
 game.dots = game.painted = null
-const blows = !!game.world.play && !!state.acts?.some((a) => a.k === 'hit')
-const onHit = ({ at, from, dealt, taken, by, foe, id, dead }) => {
-sounds.hit({ at })
-if (by >= 0 && from >= 0 && from !== at) strike(from, at, by)
-const mine = by === 0 ? state.units.find((u) => u.id === id)?.hex : undefined
-if (dealt && mine !== at) float(at, dealt, from, `${dead === 1 ? 'fallen' : 'damage'}${foe === 0 ? '-own' : ''}`)
-if (taken && from >= 0) float(mine ?? from, taken, at, `${dead === 2 ? 'fallen' : 'damage'}${by === 0 ? '-own' : ''}`)
-}
 game.world.update({ changed, units: state.units, cities: state.cities, roads: state.roads, rails: state.rails, tunnels: state.tunnels, burnt: state.burnt, fallout: state.fallout, nations: state.nations, wonders: state.wonders, cityStates: state.cityStates })
-game.motion = game.world.play?.(state.acts, blows ? { onHit } : {})
+game.motion = perform(state, state.acts, sounds)
 game.motion?.then(place)
 for (const [kind, hex, value] of state.news) if (kind === 14 && !blows) float(hex, value)
 const fresh = state.news.filter(([kind, , , text, cue], i) => kind !== 14 && (kind !== 11 && cue !== 'nuke' || state.news.findIndex((o) => o[3] === text) === i)).map(([kind, hex, value, text, cue, nation, other]) => [kind, hex, value, /[.!?\u201d)]$/.test(text) ? text : `${text}.`, cue, nation, other])

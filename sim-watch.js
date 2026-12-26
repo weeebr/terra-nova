@@ -4,25 +4,32 @@ import { $, css, fill, fixedColours, game, narrow, paint } from './page.js'
 import { drawNews } from './panels.js'
 import { gap } from './play.js'
 import { openEnd } from './screens.js'
+import { endReplay, replay } from './sim-follow.js'
 
 export const simulate = async (body) => {
 const sim = game.sim
 if (!sim) return
 if (sim.busy) {
-if (body.do === 'view') sim.pending = body
+if (body.do === 'view') {
+sim.pending = body
+sim.cut = true
+}
 return
 }
 sim.busy = true
+sim.cut = false
 clearTimeout(sim.timer)
 try {
 const state = await request('/sim', body)
 if (game.sim !== sim) return
 if (body.do === 'step') {
 const before = game.state
+const played = sim.pace === 'follow' && await replay(state, sim)
+if (game.sim !== sim) return
 game.news = []
 receive(state)
 draw()
-follow(before)
+if (!played) follow(before)
 } else {
 const away = body.do === 'view' ? game.world.away() : narrow.matches ? 13 : 11
 await adopt(state)
@@ -34,7 +41,7 @@ drawSim()
 if (state.ending) {
 openEnd()
 sim.timer = setTimeout(pulse, 8000)
-} else sim.timer = setTimeout(pulse, localStorage.simPace === 'slow' ? 2500 : 600)
+} else sim.timer = setTimeout(pulse, { follow: 300, fast: 600, slow: 2500 }[sim.pace])
 } catch (error) {
 if (game.sim !== sim) return
 game.error = error.message
@@ -45,6 +52,7 @@ sim.busy = false
 if (game.sim === sim && sim.pending) {
 const pending = sim.pending
 sim.pending = null
+sim.cut = false
 simulate(pending)
 }
 }
@@ -71,19 +79,21 @@ pulse()
 export const drawSim = () => {
 const { view, nations } = game.state.watch, paused = !!game.sim?.paused
 paint($('sim-nations'), nations.map(([type, alive], i) => fill(alive ? 'sim-nation' : 'sim-gone', { i, on: i === view, nation: fill('nation', { colour: css(game.colours[i] ?? fixedColours[game.rules.nations[type].name]) }), name: game.rules.nations[type].name })).join(''))
-for (const button of $('sim-pace').children) button.setAttribute('aria-pressed', button.dataset.b === (localStorage.simPace ?? 'fast'))
+for (const button of $('sim-pace').children) button.setAttribute('aria-pressed', button.dataset.b === game.sim?.pace)
 const hold = $('sim-hold')
 hold.setAttribute('aria-pressed', !!paused)
 hold.setAttribute('aria-label', paused ? 'Play' : 'Pause')
 hold.title = paused ? 'Play. Key: Space' : 'Pause. Key: Space'
 hold.querySelector('use').setAttribute('href', paused ? '#i-play' : '#i-pause')
 $('simbar').hidden = false
+document.body.style.setProperty('--simbar-h', `${$('simbar').offsetHeight + 8}px`)
 }
 
 export const stopSim = () => {
 if (!game.sim) return false
 clearTimeout(game.sim.timer)
 game.sim = null
+endReplay()
 $('simbar').hidden = true
 document.body.classList.remove('sim')
 return true
@@ -93,7 +103,7 @@ const follow = (before) => {
 if (game.world.steered()) return
 const hex = happened(before, game.state)
 if (hex === undefined) return
-const spare = localStorage.simPace === 'slow' ? .2 : 0, [x, y] = game.world.place(hex)
+const spare = game.sim.pace === 'slow' ? .2 : 0, [x, y] = game.world.place(hex)
 if (x > innerWidth * spare && x < innerWidth * (1 - spare) && y > innerHeight * spare && y < innerHeight * (1 - spare) - $('simbar').offsetHeight) return
 game.world.focus(hex)
 }

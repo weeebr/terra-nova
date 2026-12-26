@@ -53,13 +53,14 @@ if (game.state.ending) openEnd()
 },
 simulate: () => {
 $('home').close()
-game.sim = { timer: 0 }
+game.sim = { timer: 0, pace: 'follow' }
 document.body.classList.add('sim')
 simulate({ do: 'start' })
 },
 watch: ({ b }) => simulate({ do: 'view', seat: +b }),
 pace: ({ b }) => {
-localStorage.simPace = b
+game.sim.pace = b
+game.sim.cut = true
 drawSim()
 pulse()
 },
