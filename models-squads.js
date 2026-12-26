@@ -8,6 +8,7 @@ import { modelsDistrictsOwn } from './models-districts-own.js'
 import { modelsDistrictEdges } from './models-district-edges.js'
 import { modelsTown } from './models-town.js'
 import { modelsSites } from './models-sites.js'
+import { modelsHarvest } from './models-harvest.js'
 import { modelsWondersAncient } from './models-wonders-ancient.js'
 import { modelsWondersSacred } from './models-wonders-sacred.js'
 import { modelsWondersCivic } from './models-wonders-civic.js'
@@ -26,7 +27,7 @@ import { modelsCityFun } from './models-city-fun.js'
 import { modelsCityTech } from './models-city-tech.js'
 import { modelsCityWorship } from './models-city-worship.js'
 
-export const models = { ...modelsBoats, ...modelsWild, ...modelsTown, leafShade: modelsTown.shade, ...modelsWondersAncient, ...modelsWondersSacred, ...modelsWondersCivic, ...modelsWondersSpace, ...modelsSites, ...modelsWorks, ...modelsFaith, ...modelsDistricts, ...modelsDistrictsMore, ...modelsDistrictsOwn, ...modelsDistrictEdges, ...modelsStyles, ...planned, ...modelsStreets, ...modelsLate, ...modelsWalls, ...modelsCity, ...modelsCityMid, ...modelsCityYard, ...modelsCityLate, ...modelsCityFun, ...modelsCityTech, ...modelsCityWorship, ...modelsCityPort }
+export const models = { ...modelsBoats, ...modelsWild, ...modelsTown, leafShade: modelsTown.shade, ...modelsWondersAncient, ...modelsWondersSacred, ...modelsWondersCivic, ...modelsWondersSpace, ...modelsSites, ...modelsHarvest, ...modelsWorks, ...modelsFaith, ...modelsDistricts, ...modelsDistrictsMore, ...modelsDistrictsOwn, ...modelsDistrictEdges, ...modelsStyles, ...planned, ...modelsStreets, ...modelsLate, ...modelsWalls, ...modelsCity, ...modelsCityMid, ...modelsCityYard, ...modelsCityLate, ...modelsCityFun, ...modelsCityTech, ...modelsCityWorship, ...modelsCityPort }
 
 export const squads = {
 Slinger: [['slinger', .085, .11, 1.65], ['slinger', .085, -.11, 1.65], ['slinger', -.17, 0, 1.65]], 'Heavy Chariot': [['chariot', .06, -.06, 1.15], ['spearman', -.2, .2, 1.45]], 'Military Engineer': [['mason', .12, .14, 1.6], ['timberCart', -.08, -.08, 1.15]],
