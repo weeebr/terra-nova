@@ -1,5 +1,5 @@
 import { engravings } from './world-fog-art.js'
-import { ocean, coast, lake, desert, mountains, clamp } from './world-tables.js'
+import { ocean, coast, lake, desert, mountains } from './world-tables.js'
 
 export const paintChart = (gl) => {
 const upload = (unit, sheet) => {
@@ -48,29 +48,24 @@ use(programs.veil); gl.drawArrays(gl.TRIANGLES, 0, 6)
 }
 
 const paintFar = (gl, live) => {
-const { tiles, near, q, r, radius, hexes } = live, size = radius * 2 + 3
-const [wet, dry] = [true, false].map((water) => {
+const { tiles, near, q, r, radius, hexes } = live, half = radius + 25, size = half * 2 + 1
+const [wet, dry] = [true, false].map((sea) => {
 const steps = new Uint8Array(hexes).fill(9), queue = []
-for (let h = 0; h < hexes; h++) if (tiles[h] && tiles[h].terrain <= lake === water) { steps[h] = 0; queue.push(h) }
+for (let h = 0; h < hexes; h++) if (tiles[h] && (tiles[h].terrain === ocean || tiles[h].terrain === coast) === sea) { steps[h] = 0; queue.push(h) }
 for (let i = 0; i < queue.length; i++) {
 const next = steps[queue[i]] + 1
 if (next < 10) for (const n of near[queue[i]]) if (n >= 0 && steps[n] > next) { steps[n] = next; queue.push(n) }
 }
 return steps
 })
-let [water, land, waterNext, landNext] = [0, 1, 2, 3].map(() => new Float32Array(hexes))
-for (let h = 0; h < hexes; h++) if (tiles[h]) (tiles[h].terrain <= lake ? water : land)[h] = 1
-for (let i = 0; i < 8; i++, [water, land, waterNext, landNext] = [waterNext, landNext, water, land]) for (let h = 0; h < hexes; h++) {
-let w = water[h], l = land[h]
-for (const n of near[h]) if (n >= 0) { w += water[n]; l += land[n] }
-waterNext[h] = w / 7
-landNext[h] = l / 7
-}
-const fresh = !live.farData, data = fresh ? new Uint8Array(size * size * 2).fill(128) : live.farData
+const patches = live.patches ??= layPatches(size, live.seed)
+const fresh = !live.farData, data = fresh ? new Uint8Array(size * size * 2) : live.farData
+if (fresh) patches.forEach((patch, i) => data.fill(128 - patch * 127, i * 2, i * 2 + 2))
 for (let h = 0; h < hexes; h++) {
-const at = ((r[h] + radius + 1) * size + q[h] + radius + 1) * 2, closest = Math.min(wet[h], dry[h])
-const slate = clamp((water[h] / (water[h] + land[h] || 1) - .05) / .12, 0, 1)
-const tone = Math.round(128 + (1 - 2 * slate) * ([1, 1, 1, .95, .9, .8, .65, .45, .25][closest] ?? 0) * 127)
+const cell = (r[h] + half) * size + q[h] + half, at = cell * 2, closest = Math.min(wet[h], dry[h])
+const blue = wet[h] === 1 ? 1 : wet[h] === 2 ? .42 : 0, patch = closest < 5 ? 0 : patches[cell]
+const brown = [.9, .9, .9, .85, .7, .5, .3, .15][closest] ?? 0
+const tone = Math.round(128 - (blue || patch || -brown) * 127)
 data[at] = fresh ? tone : data[at + 1]
 data[at + 1] = tone
 }
@@ -95,12 +90,14 @@ let all = seen[h]
 for (const n of near[h]) if (n >= 0) all |= seen[n]
 wider[h] = all
 }
-const reach = (h) => h < 0 || Math.min(wet[h], dry[h]) > 3 ? 'far' : wet[h] < dry[h] ? 'sea' : dry[h] < wet[h] ? 'land' : h % 2 ? 'sea' : 'land'
+const patchAt = (h) => patches[(r[h] + half) * size + q[h] + half]
+const deep = (h) => h < 0 || Math.min(wet[h], dry[h]) > 3
+const reach = (h) => h >= 0 && wet[h] === 1 ? 'sea' : !deep(h) ? 'land' : h < 0 || !patchAt(h) ? 'far' : patchAt(h) > 0 ? 'sea' : 'land'
 let drawn = !live.planMap
 for (const big of centres) {
 if (big.kind !== undefined && big.h >= 0 && shown(big.h)) continue
 const known = seen[big.h] ?? 0, shows = [[], [signs.Whales], [1], [signs.Horses], [signs.Deer, signs.Forest], [11, 12]]
-const fits = reach(big.h) === 'far' ? [0, 1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5].filter((cell) => shows[cell].some((sign) => known & 1 << sign))
+const fits = deep(big.h) ? [0, 1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5].filter((cell) => shows[cell].some((sign) => known & 1 << sign))
 big.kind = fits.length ? fits[big.pick % fits.length] + 1 : [1, 7, 8][big.pick % 3]
 drawn ||= plan[big.parts[0][0] * 4 + 2] !== big.kind
 for (const [i, part] of big.parts) plan.set([0, 0, big.kind, big.kind ? part : 0], i * 4)
@@ -109,7 +106,7 @@ const guests = [2, 7, 14], far = [1, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16, 1
 const free = carriers.filter((c) => !c.kind || c.h >= 0 && !tiles[c.h] && !shown(c.h))
 for (const c of free) c.kind = 0
 for (const c of free) {
-const kind = reach(c.h), found = kind === 'far' ? far : far.filter((sign) => seen[c.h] & 1 << sign && (kind === 'sea') === [4, 5, 15, 17].includes(sign))
+const kind = reach(c.h), found = far.filter((sign) => (deep(c.h) || seen[c.h] & 1 << sign) && (kind === 'far' || (kind === 'sea') === [4, 5, 15, 17].includes(sign)))
 const set = c.pick % 100 < 14 ? guests : found.length ? found : kind === 'sea' ? [15] : [8, 1], start = (c.pick >>> 8) % set.length
 c.kind = set[start]
 for (let k = 0; k < set.length; k++) if (!c.close.some((o) => o.kind === set[(start + k) % set.length] + 1)) { c.kind = set[(start + k) % set.length]; break }
@@ -132,6 +129,29 @@ gl.texImage2D(gl.TEXTURE_2D, 0, inner, size, size, 0, format, gl.UNSIGNED_BYTE, 
 gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
 }
 
+const layPatches = (size, seed) => {
+const dice = (a, b) => { let x = Math.imul(a + 101, 374761393) ^ Math.imul(b + 103, 668265263) ^ Math.imul(seed + 41, 1274126177); x = Math.imul(x ^ x >>> 13, 1103515245); return ((x ^ x >>> 16) >>> 0) / 4294967296 }
+const smooth = (x, z) => {
+const a = Math.floor(x), b = Math.floor(z), u = (x - a) ** 2 * (3 - 2 * (x - a)), v = (z - b) ** 2 * (3 - 2 * (z - b))
+return (dice(a, b) * (1 - u) + dice(a + 1, b) * u) * (1 - v) + (dice(a, b + 1) * (1 - u) + dice(a + 1, b + 1) * u) * v
+}
+const patches = Int8Array.from({ length: size * size }, (_, i) => {
+const r = Math.floor(i / size) - (size - 1) / 2, x = Math.sqrt(3) * (i % size - (size - 1) / 2 + r / 2), z = 1.5 * r, level = smooth(x / 4.4, z / 4.4) * .74 + smooth(x / 1.9 + 57, z / 1.9) * .26
+return level > .69 ? 1 : level < .31 ? -1 : 0
+})
+const sorted = new Set()
+for (let i = 0; i < patches.length; i++) if (patches[i] && !sorted.has(i)) {
+const patch = [i]
+sorted.add(i)
+for (let k = 0; k < patch.length; k++) for (const by of [1, -1, size, -size, size - 1, 1 - size]) {
+const next = patch[k] + by
+if (patches[next] === patches[i] && !sorted.has(next)) { sorted.add(next); patch.push(next) }
+}
+for (const cell of patch.slice(patch.length < 4 ? 0 : 12)) patches[cell] = 0
+}
+return patches
+}
+
 const layPlan = ({ q, r, hexes, seed }) => {
 const span = 128, plan = new Uint8Array(span * span * 4), cells = Array.from({ length: span * span }, (_, i) => i)
 const dice = (i, salt) => { let x = Math.imul(i + 1, 374761393) ^ Math.imul(seed + salt, 668265263); x = Math.imul(x ^ x >>> 13, 1103515245); return (x ^ x >>> 16) >>> 0 }
@@ -144,15 +164,15 @@ return steps
 }
 const inside = new Int32Array(span * span).fill(-1)
 for (let h = 0; h < hexes; h++) inside[at(q[h], r[h])] = h
-const taken = new Set(), centres = [], wide = around(14)
+const taken = new Set(), centres = [], wide = around(9)
 for (const i of [...cells].sort((a, b) => dice(a, 5) - dice(b, 5))) {
 if (taken.has(i)) continue
 for (const by of wide) taken.add(step(i, by))
 centres.push({ h: inside[i], pick: centres.length, parts: around(1).map((by) => [step(i, by), (by[1] + 1) * 3 + by[0] + 1]) })
 }
 const held = new Set(centres.flatMap((big) => around(2).map((by) => step(big.parts[3][0], by))))
-const value = cells.map((i) => dice(i, 11) / 4294967296), ring = around(1), found = new Map()
-for (const i of cells) if (value[i] < .55 && !held.has(i) && ring.every((by) => step(i, by) === i || value[step(i, by)] > value[i])) {
+const value = cells.map((i) => dice(i, 11)), ring = around(1), found = new Map()
+for (const i of [...cells].sort((a, b) => value[a] - value[b])) if (!held.has(i) && !ring.some((by) => found.has(step(i, by)))) {
 found.set(i, { i, h: inside[i], pick: dice(i, 23), close: [] })
 plan[i * 4 + 1] = dice(i, 31) % 256
 }

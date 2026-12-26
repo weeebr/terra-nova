@@ -64,8 +64,8 @@ set('oak', -.47, .06, .46)
 if (era >= 4) { set('grainSilo', .46, -.2, .95); set('tractor', .14, .54, 1.2, 1) }
 else set('cart', .16, .54, 1.1, .3)
 },
-Quarry: ({ set, house, era, roam, tint }) => {
-set('quarrySteps', -.04, -.08, 1.4)
+Quarry: ({ set, house, era, roam, tint, lode }) => {
+set(lode ? `${lode}Face` : 'quarrySteps', -.04, -.08, 1.4)
 set('treadCrane', .23, .06, 1.15, .3)
 set('blockStack', -.24, .17, 1.15, .3)
 set('blockStack', .08, .25, .85, -.6)

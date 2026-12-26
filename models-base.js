@@ -23,10 +23,10 @@ return (step === 3 ? form.count > made().count : form.count < made().count * (fo
 
 const build = (draw, step) => {
 const out = []
-let colour = [255, 255, 255, 255], part = 0, pivot = 0, frame = [0, 0, 0, 0, 1], rise = 1
+let colour = [255, 255, 255, 255], second = 0, part = 0, pivot = 0, frame = [0, 0, 0, 0, 1], rise = 1
 const place = ([x, y, z]) => { const [ox, oy, oz, turn, size] = frame, c = Math.cos(turn), s = Math.sin(turn); return [ox + (x * c + z * s) * size, oy + y * size * (y > 0 ? rise : 1), oz + (z * c - x * s) * size] }
 const spin = ([x, y, z]) => { const c = Math.cos(frame[3]), s = Math.sin(frame[3]); return [x * c + z * s, y, z * c - x * s] }
-const lever = (p) => part === 1 ? Math.max(0, p[1] - pivot) : part === 2 || part === 3 ? Math.max(0, pivot - p[1]) : part === 4 || part === 5 ? Math.max(0, p[0] - pivot) : part === 7 ? Math.abs(p[2]) : pivot
+const lever = (p) => part === 1 ? Math.max(0, p[1] - pivot) : part === 2 || part === 3 ? Math.max(0, pivot - p[1]) : part === 4 || part === 5 ? Math.max(0, p[0] - pivot) : part === 7 ? Math.abs(p[2]) : part === 0 && second ? second : pivot
 const face = (points, hint, normals, tints) => {
 const n = unit(cross(minus(points[1], points[0]), minus(points[2], points[0]))), flip = dot(n, hint) < 0
 const order = flip ? [0, 2, 1] : [0, 1, 2], flat = flip ? n.map((x) => -x) : n
@@ -50,7 +50,7 @@ for (const i of [0, 1, 2]) { const v = place(points[i]), m = spin(normals[i]), l
 hued: (points, normals, hexes) => {
 for (const i of [0, 1, 2]) { const v = place(points[i]), m = spin(normals[i]), hex = hexes[i]; out.push(v[0], v[1], v[2], lever(v), m[0], m[1], m[2], part, hex >> 16, hex >> 8 & 255, hex & 255, colour[3]) }
 },
-paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, lode: 20, metal: 21, soil: 22, leaf: 136, roof: 160, glow: 208 }[kind] ?? 255] },
+paint: (hex, kind = 'plain', other = 0) => { second = other; colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, lode: 20, metal: 21, soil: 22, leaf: 136, roof: 160, glow: 208 }[kind] ?? 255] },
 raise: (factor) => { rise = factor },
 move: (name = 'still', at = 0) => { part = parts[name]; pivot = at },
 at: (x, y, z, turn, size, inner) => { const before = frame, [ox, oy, oz] = place([x, y, z]); frame = [ox, oy, oz, before[3] + turn, before[4] * size]; inner(); frame = before },
