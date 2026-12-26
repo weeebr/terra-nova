@@ -1,10 +1,10 @@
 import { unit } from './models-base.js'
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-const add = (a, b, t = 1) => a.map((v, i) => v + b[i] * t)
-const out = (x, y, z, way, far, rise) => [x + Math.cos(way) * far, y + rise, z + Math.sin(way) * far]
+export const add = (a, b, t = 1) => a.map((v, i) => v + b[i] * t)
+export const out = (x, y, z, way, far, rise) => [x + Math.cos(way) * far, y + rise, z + Math.sin(way) * far]
 
-const spindle = (p, from, to, girth, shades, sides = 4, belly = .42) => {
+export const spindle = (p, from, to, girth, shades, sides = 4, belly = .42) => {
 const along = unit(add(to, from, -1)), u = unit(cross(along, Math.abs(along[1]) > .95 ? [1, 0, 0] : [0, 1, 0])), w = cross(along, u)
 const mid = from.map((v, i) => v + (to[i] - v) * belly)
 const ring = Array.from({ length: sides }, (_, n) => {
@@ -18,7 +18,7 @@ p.hued([a.at, b.at, to], [a.normal, b.normal, along], [shade, shade, shades[3]])
 }
 }
 
-const strap = (p, from, mid, to, wide, way, colour, tip = colour) => {
+export const strap = (p, from, mid, to, wide, way, colour, tip = colour) => {
 const side = [-Math.sin(way) * wide, 0, Math.cos(way) * wide]
 p.paint(colour); p.vane(add(from, side, -.4), add(from, side, .4), add(mid, side)); p.vane(add(from, side, -.4), add(mid, side), add(mid, side, -1))
 p.paint(tip); p.vane(add(mid, side, -1), add(mid, side), to)

@@ -26,7 +26,7 @@ card.id = 'studied'
 card.className = 'x-panel'
 card.setAttribute('role', 'status')
 card.addEventListener('click', dismiss)
-card.innerHTML = done.map(({ kind, thing }, i) => `<section><span class="x-hex"><span><span><i class="art"></i></span></span></span><div><small>${icon(kind === 'Civic' ? 'culture' : 'science')}${kind} finished</small><b>${thing.name}</b>${!i && sayings[thing.name] ? `<q>${sayings[thing.name]}</q>` : ''}<p>${kind === 'Civic' ? civicMarks(thing) : techMarks(thing.name)}</p></div></section>`).join('')
+card.innerHTML = done.map(({ kind, thing }, i) => `<section><span class="x-medal"><span><span><i class="art"></i></span></span></span><div><small>${icon(kind === 'Civic' ? 'culture' : 'science')}${kind} finished</small><b>${thing.name}</b>${!i && sayings[thing.name] ? `<q>${sayings[thing.name]}</q>` : ''}<p>${kind === 'Civic' ? civicMarks(thing) : techMarks(thing.name)}</p></div></section>`).join('')
 for (const [i, { attr, thing }] of done.entries()) card.querySelectorAll('.art')[i].style.backgroundImage = artOf(attr, thing.name)
 return card
 }

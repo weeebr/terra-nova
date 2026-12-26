@@ -28,5 +28,5 @@ i: () => better ? better.yield.map((v, i) => v ? `+${v} ${yieldNames[i]}` : '').
 r: () => 'Now shows on the map.',
 unit: () => `${role(x, spearEdge).split(/[.;] |\.$/)[0]}.${x.strength ? ` Strength ${x.strength}${x.ranged ? `, ranged ${x.ranged}` : ''}.` : ''}`,
 }[prefix]()
-return fill('tip-gift', { kind: prefix === 'card' ? 'policy' : prefix, key: x.name, pic: prefix === 'card' ? '' : `background-image:url(${giftPicture(prefix, x)})`, name: `${prefix === 'r' ? 'Reveals ' : better ? 'Better ' : ''}${x.name}${x.wonder ? ' (wonder)' : ''}`, what })
+return fill('tip-gift', { kind: prefix === 'card' ? 'policy' : prefix, key: x.name, pic: `background-image:url(${giftPicture(prefix, x)})`, name: `${prefix === 'r' ? 'Reveals ' : better ? 'Better ' : ''}${x.name}${x.wonder ? ' (wonder)' : ''}`, what })
 }
