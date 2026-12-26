@@ -1,1 +1,96 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Terra Nova: all models and icons</title>
+<style>
+  :root { color-scheme: dark; --ink: #efe6d2; --soft: #b3a68c; --gold: #d8b365; --line: #54452f; --panel: #221a14; --ground: #15100c; --size: 220px }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.45 system-ui, sans-serif }
+  button, input { font: inherit; color: inherit }
+  header { position: sticky; top: 0; z-index: 2; display: grid; gap: 10px; padding: 12px 20px; background: #1b1410; border-bottom: 1px solid var(--line) }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center }
+  h1 { margin: 0; font: 600 20px/1.2 Georgia, serif; color: var(--gold) }
+  h2 { margin: 28px 0 12px; font: 600 18px/1.2 Georgia, serif; color: var(--gold) }
+  h2 small { margin-left: 8px; color: var(--soft); font: 14px system-ui, sans-serif }
+  input[type=search] { flex: 1 1 200px; max-width: 360px; height: 36px; padding: 0 12px; background: #100c09; border: 1px solid var(--line); border-radius: 8px }
+  input[type=range] { width: 130px; accent-color: var(--gold) }
+  button { cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; white-space: nowrap }
+  button:hover { border-color: var(--gold) }
+  button[aria-pressed=true] { background: #5a4520; border-color: var(--gold) }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px }
+  .chips button { padding: 4px 10px; font-size: 14px }
+  .chips i { font-style: normal; color: var(--soft); margin-left: 5px }
+  main { padding: 0 20px 60px }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size), 1fr)); gap: 12px }
+  .grid.icon { grid-template-columns: repeat(auto-fill, minmax(calc(var(--size) * .55), 1fr)) }
+  .card { padding: 0; overflow: hidden; display: grid; grid-template-rows: auto 1fr; text-align: left; white-space: normal }
+  .card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #2b241c }
+  .icon .card img { aspect-ratio: 1; object-fit: contain; padding: 8% }
+  .card span { padding: 7px 10px; font-size: 14px }
+  .card em { display: block; font-style: normal; font-size: 13px; color: var(--soft) }
+  dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0d0a08; color: var(--ink) }
+  dialog[open] { display: grid; grid-template-rows: auto 1fr }
+  dialog .bar { padding: 10px 16px; border-bottom: 1px solid var(--line) }
+  dialog .bar b { flex: 1; min-width: 150px }
+  #stage { overflow: auto; display: grid; place-items: center; min-height: 0 }
+  #stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; min-height: 0 }
+  #stage.near img { width: auto; height: auto; max-width: none; cursor: zoom-out }
+  #stage.pair { grid-template-columns: 1fr 1fr; gap: 4px }
+  #stage img.small { image-rendering: auto; width: min(60vmin, 512px); height: auto }
+  #none { padding: 60px 0; text-align: center; color: var(--soft) }
+  @media (max-width: 700px) { header { position: static; padding: 12px } main { padding: 0 12px 40px } .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px } input[type=search] { max-width: none; flex-basis: 100% } #stage.pair { grid-template-columns: 1fr } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><h1>Terra Nova</h1><input type="search" id="find" placeholder="Search by name" aria-label="Search by name"><div class="chips" id="kinds"></div><label class="bar">Size <input type="range" id="size" min="130" max="520" value="220"></label></div>
+  <div class="chips" id="groups"></div>
+</header>
+<main id="list"></main>
+<dialog id="view"><div class="bar"><b id="title"></b><button id="pair">Compare with before</button><button id="back">Previous</button><button id="next">Next</button><button id="shut">Close</button></div><div id="stage"></div></dialog>
+<script type="module">
+const at = (id) => document.getElementById(id), make = (tag, set = {}, ...inside) => { const one = Object.assign(document.createElement(tag), set); one.append(...inside); return one }
+const { items } = await (await fetch('items.json', { cache: 'no-cache' })).json()
+const latest = new Set(['model', 'icon'].flatMap((kind) => items.filter((item) => item.kind === kind && item.at).sort((a, b) => b.at - a.at).slice(0, 36))), fresh = (item) => latest.has(item)
+const kinds = { all: 'Everything', new: 'New', model: 'Models', icon: 'Pictures' }, want = { kind: 'all', group: '', text: '' }
+let shown = [], open = 0, pair = false
+const when = (time) => new Date(time * 1000).toLocaleString('de-CH', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
+const address = (src, item) => `${src}?${item.at}`
+const card = (item) => { const place = shown.push(item) - 1; return make('button', { className: 'card', onclick: () => show(place) }, make('img', { loading: 'lazy', decoding: 'async', alt: '', src: address(item.small ?? item.src, item) }), make('span', {}, item.name, make('em', { textContent: [item.note, item.at ? when(item.at) : ''].filter(Boolean).join(', ') }))) }
+const section = (title, some) => { const parts = ['model', 'icon'].map((kind) => some.filter((item) => item.kind === kind)).filter((part) => part.length); return some.length ? [make('h2', {}, title, make('small', { textContent: some.length })), ...parts.map((part) => make('div', { className: `grid ${part[0].kind}` }, ...part.map(card)))] : [] }
+const chip = (text, count, on, press) => { const one = make('button', { onclick: press }, text); one.setAttribute('aria-pressed', on); if (count !== undefined) one.append(make('i', { textContent: count })); return one }
+const draw = () => {
+  shown = []
+  const text = want.text.trim().toLowerCase(), ofKind = items.filter((item) => (want.kind === 'all' || (want.kind === 'new' ? fresh(item) : item.kind === want.kind)) && (!text || `${item.name} ${item.group} ${item.note ?? ''}`.toLowerCase().includes(text)))
+  const groups = [...new Set(ofKind.map((item) => item.group))].sort(), some = ofKind.filter((item) => !want.group || item.group === want.group)
+  at('kinds').replaceChildren(...Object.entries(kinds).map(([kind, name]) => chip(name, undefined, want.kind === kind, () => { want.kind = kind; want.group = ''; draw() })))
+  at('groups').replaceChildren(chip('All', ofKind.length, !want.group, () => { want.group = ''; draw() }), ...groups.map((group) => chip(group, ofKind.filter((item) => item.group === group).length, want.group === group, () => { want.group = want.group === group ? '' : group; draw() })))
+  const late = some.filter(fresh).sort((a, b) => b.at - a.at), sorted = (group) => some.filter((item) => item.group === group).sort((a, b) => a.name.localeCompare(b.name))
+  at('list').replaceChildren(...section('Newest', late), ...(want.kind === 'new' ? [] : groups.flatMap((group) => section(group, sorted(group)))), ...(some.length ? [] : [make('p', { id: 'none', textContent: 'Nothing with this name.' })]))
+}
+const show = (place) => {
+  open = (place + shown.length) % shown.length
+  const item = shown[open], stage = at('stage'), picture = (src) => make('img', { src: address(src, item), alt: item.name, className: item.kind === 'icon' ? 'small' : '' })
+  at('title').textContent = [item.name, item.note, item.group, item.at ? when(item.at) : ''].filter(Boolean).join(', ')
+  at('pair').style.display = item.before ? '' : 'none'
+  at('pair').setAttribute('aria-pressed', pair)
+  stage.className = pair && item.before ? 'pair' : ''
+  stage.replaceChildren(...(pair && item.before ? [picture(item.before)] : []), picture(item.src))
+  if (!at('view').open) at('view').showModal()
+}
+at('stage').onclick = ({ target, offsetX, offsetY }) => { if (target.tagName !== 'IMG' || target.className) return; const stage = at('stage'), x = offsetX / target.clientWidth, y = offsetY / target.clientHeight; if (stage.classList.toggle('near')) stage.scrollTo(x * stage.scrollWidth - stage.clientWidth / 2, y * stage.scrollHeight - stage.clientHeight / 2) }
+at('pair').onclick = () => { pair = !pair; show(open) }
+at('back').onclick = () => show(open - 1)
+at('next').onclick = () => show(open + 1)
+at('shut').onclick = () => at('view').close()
+addEventListener('keydown', ({ key }) => { if (at('view').open && /^Arrow(Left|Right)$/.test(key)) show(open + (key === 'ArrowLeft' ? -1 : 1)) })
+at('find').oninput = ({ target }) => { want.text = target.value; draw() }
+at('size').oninput = ({ target }) => document.documentElement.style.setProperty('--size', `${target.value}px`)
+draw()
+</script>
+</body>
+</html>
