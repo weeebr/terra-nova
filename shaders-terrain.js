@@ -17,6 +17,12 @@ float cap = .0 * smoothstep(.84, .93, texture(u_noise, p.xz * 2.1 + u_time * vec
 float inland = smoothstep(-.012, .04, bank);
 c = seaColour(at, depth + .09 * (1. - inland), inland * max(max(smoothstep(-.012, -.002, p.y) * .55, smoothstep(-.05, -.035, p.y) * smoothstep(-.02, -.034, p.y) * edge * .55), max(crest * .16, cap) * (.25 + .75 * close)), shadow, vec2(0.));
 c *= mix(vec3(.70, .84, .94), vec3(1.), inland);
+if (u_look > 1.5) {
+float shallow = smoothstep(.2, .04, depth) * inland, roll = (mid.r - .5) * .03 + .006 * sin(u_time * .8 + soft.r * 9.);
+c = mix(c, vec3(.085, .25, .2) * (.55 + .5 * shadow) * (.6 + .8 * texture(u_noise, p.xz * 1.9 + .2).g), shallow * .7);
+float surf = max(1. - smoothstep(.004, .011, abs(depth - .022 - roll)), .6 * (1. - smoothstep(.003, .009, abs(depth - .062 - roll * 1.4))) * smoothstep(.45, .62, soft.g));
+c = mix(c, vec3(.78, .87, .85) * (.5 + .5 * shadow), surf * inland * smoothstep(.25, .6, fine.g + .2) * .7);
+}
 float reefD = min(hexGap(p.xz - u_reef.xy), hexGap(p.xz - u_reef.zw)) + (soft.g - .5) * .3 + (mid.g - .5) * .1;
 float barrier = 1. - smoothstep(-.08, .34, reefD), patchy = here.a == 4u ? 1. - smoothstep(.2, .7, length(l) + (soft.b - .5) * .35) : 0.;
 float reefed = max(barrier, patchy * .5);
