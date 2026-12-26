@@ -23,7 +23,7 @@ const better = prefix === 'i' && x.upgrades?.find((u) => (u.tech ?? u.civic) ===
 const what = {
 gov: () => x.text,
 card: () => x.text,
-b: () => perks(x, game.rules.tuning).split('; ').slice(0, 2).join('; ') || x.text.split(/\. /)[0],
+b: () => perks(x, game.rules.tuning).split('; ').slice(0, 2).join('; ') || (x.text ?? '').split(/\. /)[0],
 i: () => better ? better.yield.map((v, i) => v ? `+${v} ${yieldNames[i]}` : '').filter(Boolean).join(', ') : x.text,
 r: () => 'Now shows on the map.',
 unit: () => `${role(x, spearEdge).split(/[.;] |\.$/)[0]}.${x.strength ? ` Strength ${x.strength}${x.ranged ? `, ranged ${x.ranged}` : ''}.` : ''}`,

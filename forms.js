@@ -11,7 +11,7 @@ gl.bindVertexArray(array); gl.bindBuffer(gl.ARRAY_BUFFER, geometry)
 attribute(0, 4, gl.FLOAT, false, stride, 0); attribute(1, 4, gl.BYTE, true, stride, 16); attribute(2, 4, gl.UNSIGNED_BYTE, true, stride, 20)
 gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); aimSlots(0)
 gl.bindVertexArray(null)
-k.steps[step] = { array, vertices: mesh.count }
+k.steps[step] = { array, vertices: mesh.count, at: 0 }
 }
 arrived()
 }

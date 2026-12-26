@@ -217,10 +217,10 @@ return new Float32Array([ex[0], up[0], zed[0], 0, ex[1], up[1], zed[1], 0, ex[2]
 const sunFrom = [-.66, .56, -.36], sunLength = Math.hypot(...sunFrom), sun = sunFrom.map((v) => v / sunLength), wide = extent + .5
 const sunView = multiply(new Float32Array([1 / wide, 0, 0, 0, 0, 1 / wide, 0, 0, 0, 0, -2 / 120, 0, 0, 0, -1, 1]), look(sun.map((v) => v * 60), [0, 0, 0]))
 const eye = () => { const flat = Math.cos(live.camera.tilt) * live.camera.away; return [live.camera.x + Math.sin(live.camera.turn) * flat, Math.sin(live.camera.tilt) * live.camera.away, live.camera.z + Math.cos(live.camera.turn) * flat] }
-live.view = sunView; let viewer = [0, 0, 0], ratio = 1; live.quality = 1; let boxW = canvas.clientWidth, boxH = canvas.clientHeight
+live.view = sunView; let viewer = [0, 0, 0], ratio = 1; live.quality = live.applied = 1; let boxW = canvas.clientWidth, boxH = canvas.clientHeight
 const shots = new Map()
 const aim = () => {
-const width = canvas.clientWidth, height = canvas.clientHeight, pixels = Math.min(devicePixelRatio, live.gfx.sharp, Math.sqrt(live.gfx.pixels / Math.max(1, width * height))) * live.quality
+const width = canvas.clientWidth, height = canvas.clientHeight, pixels = Math.min(devicePixelRatio, live.gfx.sharp, Math.sqrt(live.gfx.pixels / Math.max(1, width * height))) * live.applied
 const w = Math.max(1, Math.round(width * pixels)), h = Math.max(1, Math.round(height * pixels))
 if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
 ratio = width / Math.max(1, height); boxW = width; boxH = height
@@ -264,14 +264,13 @@ if (open && from < 0) from = runs[b]
 if (!open && from >= 0) { if (runs[b] > from) { gl.drawElements(gl.TRIANGLES, runs[b] - from, gl.UNSIGNED_INT, from * 4); stats.triangles += (runs[b] - from) / 3 } from = -1 }
 }
 }
-const draw = (k, form, first, count) => { gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); aimSlots(first); gl.drawArraysInstanced(gl.TRIANGLES, 0, form.vertices, count); stats.triangles += form.vertices / 3 * count }
+const draw = (k, form, first, count) => { gl.bindVertexArray(form.array); if (form.at !== first) { gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); aimSlots(form.at = first) } gl.drawArraysInstanced(gl.TRIANGLES, 0, form.vertices, count); stats.triangles += form.vertices / 3 * count }
 const things = (shadows) => {
 for (const name in live.kinds) {
-const k = live.kinds[name], detail = (live.quality < .8 ? .8 : 1) * live.gfx.reach
+const k = live.kinds[name], detail = (live.applied < .8 ? .8 : 1) * live.gfx.reach
 if (name === 'shade' || name === 'leafShade' || name === 'plume' || shadows && name === 'ownRing' || !(shadows ? k.still : k.acting || k.still + k.moving && live.camera.away < (tiny[name] ?? 99) * detail)) continue
 const form = formOf(name, live.levelOf(detail))
 if (!form) continue
-gl.bindVertexArray(form.array)
 if (shadows) { draw(k, form, 0, k.still); continue }
 seen(k, form)
 act(k, form)
@@ -290,10 +289,9 @@ to = starts[b + 1]
 if (from >= 0) draw(k, form, from, to - from)
 }
 }
-const act = (k, form) => { if (!k.acting) return; gl.bindBuffer(gl.ARRAY_BUFFER, k.actor); aimSlots(0); gl.drawArraysInstanced(gl.TRIANGLES, 0, form.vertices, k.acting); stats.triangles += form.vertices / 3 * k.acting }
+const act = (k, form) => { if (!k.acting) return; gl.bindVertexArray(form.array); gl.bindBuffer(gl.ARRAY_BUFFER, k.actor); aimSlots(0); form.at = -1; gl.drawArraysInstanced(gl.TRIANGLES, 0, form.vertices, k.acting); stats.triangles += form.vertices / 3 * k.acting }
 
-let mistArray, timer, query = null, frames = 0, samples = 0, heavy = false
-const stats = { gpuMs: null, cpuMs: 0, frames: 0, triangles: 0, quality: 1, error: 0 }
+let mistArray, timer, query = null, frames = 0, samples = 0, heavy = false; const stats = { gpuMs: null, cpuMs: 0, frames: 0, triangles: 0, quality: 1, error: 0 }
 const measure = () => {
 if (!timer || !query || !gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) return
 if (!gl.getParameter(timer.GPU_DISJOINT_EXT)) {
@@ -308,6 +306,7 @@ let late = 0, onTime = 0, changedAt = 0, raisedAt = -1e9, patienceMs = 4000
 const adapt = (step, now) => {
 if (step > lateMs) late++; else onTime++
 if (late + onTime < 30) return
+if (live.applied !== live.quality) { late = onTime = 0; return }
 if ((late > 6 || heavy) && now - changedAt > 1000 && live.quality > .6) {
 if (now - raisedAt < 8000) patienceMs = Math.min(64000, patienceMs * 2)
 live.quality = Math.max(.6, live.quality * .9); changedAt = now; samples = 0; stats.gpuMs = null; heavy = false
@@ -347,8 +346,8 @@ stats.triangles = 0
 use(programs.model); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); things(false); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)
 for (const cover of programs.terrain ? [programs.terrain] : [programs.terrainLand, programs.terrainWater]) { use(cover); ground() }
 gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false)
-const k = live.kinds.shade, s = { moving: k.still + k.moving, acting: k.acting }, soft = (s.moving || s.acting) && formOf('shade'); if (soft) { use(programs.shade); gl.bindVertexArray(soft.array); seen(k, soft); act(k, soft) }; const w = live.kinds.leafShade, under = live.look > 1 && w.still && formOf('leafShade'); if (under) { use(programs.shade); gl.bindVertexArray(under.array); seen(w, under) }
-const p = live.kinds.plume, puff = p.still && formOf('plume'); if (puff) { use(programs.plume); gl.bindVertexArray(puff.array); draw(p, puff, 0, p.still) }
+const k = live.kinds.shade, s = { moving: k.still + k.moving, acting: k.acting }, soft = (s.moving || s.acting) && formOf('shade'); if (soft) { use(programs.shade); seen(k, soft); act(k, soft) }; const w = live.kinds.leafShade, under = live.look > 1 && w.still && formOf('leafShade'); if (under) { use(programs.shade); seen(w, under) }
+const p = live.kinds.plume, puff = p.still && formOf('plume'); if (puff) { use(programs.plume); draw(p, puff, 0, p.still) }
 drawFog(gl, use, programs, mistArray, live)
 gl.depthMask(true); gl.bindVertexArray(null)
 if (timed) gl.endQuery(timer.TIME_ELAPSED_EXT)
@@ -397,7 +396,7 @@ const { formOf, waiting, stop: stopBaking } = meshes({ gl, kinds: live.kinds, st
 live.formOf = formOf
 
 const seenView = new Float32Array(16), axes = Object.keys(live.camera)
-live.seenWidth = 0; let prior = 0, quick = false, tour = null
+live.seenWidth = 0; let prior = 0, quick = false, tour = null, movedAt = 0
 const tick = (now) => {
 if (live.stopped) return
 requestAnimationFrame(tick)
@@ -407,6 +406,8 @@ quick = false
 let moving = false
 for (const k of axes) moving ||= Math.abs(live.goal[k] - live.camera[k]) > .002
 const fast = moving || !!tour || !!live.play || live.clock - live.markedAt < .5, active = now - used < (document.hasFocus() ? restAfter : burst), loading = unlaid.size + bare.size > many
+if (fast) movedAt = now
+else if (live.applied !== live.quality && now - movedAt > 1500) { live.applied = live.quality; changedAt = now; samples = 0; stats.gpuMs = null; heavy = false; live.awake = true }
 const stirred = live.clock - live.stirred < stirFor, quiet = !active && !fast && !stirred && !loading && !live.drifting
 const gap = quiet ? idleGap * live.gfx.rest : fast ? fastGap : loading || stirred || live.drifting ? frameGap : calmGap * live.gfx.rest
 if (live.resting || document.hidden || gl.isContextLost() || now - live.last < gap || (still && !live.awake)) return

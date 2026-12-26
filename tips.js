@@ -18,9 +18,9 @@ const soon = (n) => !n ? 'no progress' : n === 1 ? '1 turn' : n + ' turns'
 const signed = (v) => (v < 0 ? '−' : '+') + Math.abs(v)
 
 export const perks = (b, tuning) => [
-b.space === 2 && `Worth ${tuning.moonPoints} points`,
+b.space === 2 ? `Worth ${tuning.moonPoints} points` : b.space && 'a step of the race to the stars', b.repairs && 'mends the walls or Urban Defences of the city until they are whole', b.calms && `war weariness falls by ${b.calms} more each turn`,
 b.yield && plus(b.yield),
-b.percent?.map((v, i) => v ? `+${v}% ${yieldNames[i]}` : '').filter(Boolean).join(', '),
+b.tiles && `${plus(b.tileYield)} on every ${b.tiles.replace('|', ' and ')} tile ${b.empire ? 'your cities work' : 'this city works'}`,   b.percent?.map((v, i) => v ? `+${v}% ${yieldNames[i]}` : '').filter(Boolean).join(', '),
 b.convert?.map((v, i) => v ? `${v}% of production becomes ${yieldNames[i]}, turn after turn` : '').filter(Boolean).join(', '),
 b.housing && `+${b.housing} room for citizens`,
 b.amenities && `+${b.amenities} ${b.amenities === 1 ? 'amenity' : 'amenities'}${b.reach > 99 ? ' in every city' : b.reach ? ` to cities within ${b.reach} tiles` : ''}`, b.amenityGround && '+1 amenity per Camp, Pasture and Plantation within 4 tiles', b.lakeAmenities && '+1 amenity per lake tile beside the city', b.defence && `+${b.defence} city defence, the city can shoot`,
