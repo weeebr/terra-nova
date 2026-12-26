@@ -4,96 +4,143 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Terra Nova: all models and icons</title>
+<title>Terra Nova: how the art grows</title>
 <style>
-  :root { color-scheme: dark; --ink: #efe6d2; --soft: #b3a68c; --gold: #d8b365; --line: #54452f; --panel: #221a14; --ground: #15100c; --size: 220px }
+  :root { color-scheme: dark; --ink: #efe6d2; --soft: #b3a68c; --gold: #d8b365; --line: #54452f; --panel: #1d1611; --ground: #14100c }
   * { box-sizing: border-box }
-  body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.45 system-ui, sans-serif }
-  button, input { font: inherit; color: inherit }
-  header { position: sticky; top: 0; z-index: 2; display: grid; gap: 10px; padding: 12px 20px; background: #1b1410; border-bottom: 1px solid var(--line) }
-  .bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center }
-  h1 { margin: 0; font: 600 20px/1.2 Georgia, serif; color: var(--gold) }
-  h2 { margin: 28px 0 12px; font: 600 18px/1.2 Georgia, serif; color: var(--gold) }
-  h2 small { margin-left: 8px; color: var(--soft); font: 14px system-ui, sans-serif }
-  input[type=search] { flex: 1 1 200px; max-width: 360px; height: 36px; padding: 0 12px; background: #100c09; border: 1px solid var(--line); border-radius: 8px }
-  input[type=range] { width: 130px; accent-color: var(--gold) }
-  button { cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; white-space: nowrap }
-  button:hover { border-color: var(--gold) }
-  button[aria-pressed=true] { background: #5a4520; border-color: var(--gold) }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.4 system-ui, sans-serif }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+  img { display: block }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; scrollbar-width: none }
-  .chips button { padding: 4px 10px; font-size: 14px }
-  .chips i { font-style: normal; color: var(--soft); margin-left: 5px }
-  main { padding: 0 20px 60px }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size), 1fr)); gap: 12px }
-  .grid.icon { grid-template-columns: repeat(auto-fill, minmax(calc(var(--size) * .55), 1fr)) }
-  .card { padding: 0; overflow: hidden; display: grid; grid-template-rows: auto 1fr; text-align: left; white-space: normal }
-  .card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #2b241c }
-  .icon .card img { aspect-ratio: 1; object-fit: contain; padding: 8% }
-  .card span { padding: 7px 10px; font-size: 14px }
-  .card em { display: block; font-style: normal; font-size: 13px; color: var(--soft) }
+  nav { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; justify-content: safe center; padding: 12px 20px; overflow-x: auto; scrollbar-width: none; background: #1a130ff2; border-bottom: 1px solid var(--line) }
+  nav a, nav button { flex: none; width: 52px; height: 52px; padding: 5px; border-radius: 50%; background: conic-gradient(var(--gold) calc(var(--done, 0) * 1turn), #3a2f22 0); opacity: .72; transition: opacity .15s, transform .15s }
+  nav :is(a, button):is(:hover, [aria-pressed=true]) { opacity: 1 }
+  nav [aria-pressed=true] { transform: scale(1.14); box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--gold) }
+  nav img, nav svg { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #2a2119 }
+  svg { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; padding: 9px }
+  main { max-width: 1960px; margin: auto; padding: 8px 20px 80px }
+  h2 { grid-column: 1 / -1; margin: 20px 0 0; font: 600 18px/1.2 Georgia, serif; color: var(--soft) }
+  .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 26px 18px }
+  .feed:has(.two) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  article { display: grid; gap: 8px; align-content: start; min-width: 0 }
+  article.two { grid-column: span 2 }
+  header { display: flex; align-items: center; gap: 10px; min-height: 44px }
+  header img { width: 44px; height: 44px; object-fit: contain }
+  h3 { margin: 0; font: 600 21px/1.2 Georgia, serif; color: var(--gold) }
+  time { margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums }
+  .shots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px 10px }
+  figure { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0 }
+  .photo { overflow: hidden; border-radius: 10px; background: #2b241c; cursor: zoom-in }
+  .photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .25s }
+  .photo:hover img { transform: scale(1.03) }
+  .picture { grid-template-columns: repeat(auto-fill, minmax(min(46%, 230px), 1fr)) }
+  .picture .photo img { aspect-ratio: 1; object-fit: contain; padding: 6% }
+  .picture header { min-height: 0; gap: 8px }
+  .picture h3 { font-size: 16px }
+  .past { display: flex; gap: 6px; min-height: 52px; overflow-x: auto; scrollbar-width: none; padding: 2px }
+  .past:empty { display: none }
+  .past button { flex: none; display: grid; justify-items: center; gap: 1px; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums }
+  .past img { width: 64px; height: 46px; object-fit: cover; border-radius: 6px; opacity: .7; box-shadow: 0 0 0 1px var(--line) }
+  .past button:hover img, .past [aria-pressed=true] img { opacity: 1; box-shadow: 0 0 0 2px var(--gold) }
+  .past [aria-pressed=true] { color: var(--ink) }
+  html:has(dialog[open]) { overflow: hidden }
   dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0d0a08; color: var(--ink) }
-  dialog[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) }
-  dialog .bar { padding: 10px 16px; border-bottom: 1px solid var(--line) }
-  dialog .bar { justify-content: flex-end }
-  #title { position: fixed; inset: auto 0 0; margin: 0; padding: 48px 20px 18px; display: grid; gap: 2px; text-align: center; background: linear-gradient(#0000, #0d0a08d9 60%); text-shadow: 0 1px 3px #000; pointer-events: none }
-  #title b { font: 600 24px/1.2 Georgia, serif; color: var(--gold) }
-  #stage { overflow: auto; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center }
-  #stage.near { grid-template: auto / auto }
-  #stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in }
-  #stage.near img { width: auto; height: auto; max-width: none; cursor: zoom-out }
-  #stage.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px }
-  #stage img.small { image-rendering: auto; width: min(60vmin, 512px); height: auto }
-  #none { padding: 60px 0; text-align: center; color: var(--soft) }
-  @media (max-width: 700px) { header { position: static; padding: 12px } main { padding: 0 12px 40px } .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px } input[type=search] { max-width: none; flex-basis: 100% } #stage.pair { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr) } }
+  dialog[open] { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) }
+  #stage { --cut: 50%; position: relative; overflow: hidden; touch-action: pan-y }
+  #stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none }
+  #stage.near { overflow: auto; touch-action: auto; cursor: zoom-out }
+  #stage.near img { position: static; width: auto; height: auto; max-width: none }
+  #stage:not(.pair, .near) img { cursor: zoom-in }
+  #stage.pair { cursor: ew-resize }
+  #stage.pair img + img { clip-path: inset(0 0 0 var(--cut)) }
+  #stage i { position: absolute; inset: 0 auto 0 var(--cut); width: 2px; margin-left: -1px; background: var(--gold); pointer-events: none }
+  #stage i::after { content: '↔'; position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: #1a130f; font: 700 18px/1 system-ui }
+  #stage span { position: absolute; top: 14px; padding: 5px 12px; border-radius: 20px; background: #0d0a08cc; font-variant-numeric: tabular-nums; pointer-events: none }
+  #stage span:first-of-type { left: 14px }
+  #stage span:last-of-type { right: 72px }
+  #foot { display: grid; justify-items: center; gap: 8px; padding: 10px 16px 14px; background: #14100c }
+  #foot b { font: 600 24px/1.2 Georgia, serif; color: var(--gold) }
+  #foot .past { max-width: 100% }
+  dialog > button { position: fixed; z-index: 1; width: 46px; height: 46px; border-radius: 50%; background: #1a130fd9; font-size: 24px; line-height: 1; color: var(--gold) }
+  dialog > button:hover { background: #3a2f22 }
+  #back { left: 12px; top: 42% } #next { right: 12px; top: 42% } #shut { right: 12px; top: 8px }
+  @media (min-width: 1720px) { .feed:has(.two) { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+  @media (max-width: 900px) { .feed:has(.two) { grid-template-columns: minmax(0, 1fr) } article.two { grid-column: auto } .shots { grid-auto-flow: row } }
+  @media (max-width: 700px) { nav { justify-content: start; gap: 8px; padding: 10px 12px } main { padding: 4px 12px 60px } #back, #next { top: auto; bottom: 150px } .picture { gap: 18px 12px } }
 </style>
 </head>
 <body>
-<header>
-  <div class="bar"><h1>Terra Nova</h1><input type="search" id="find" placeholder="Search by name" aria-label="Search by name"><div class="chips" id="kinds"></div><label class="bar">Size <input type="range" id="size" min="130" max="520" value="220"></label></div>
-  <div class="chips" id="groups"></div>
-</header>
+<nav id="families"></nav>
 <main id="list"></main>
-<dialog id="view"><div class="bar"><button id="pair">Compare with before</button><button id="back">Previous</button><button id="next">Next</button><button id="shut">Close</button></div><div id="stage"></div><p id="title"><b></b><span></span></p></dialog>
+<dialog id="view"><div id="stage"></div><div id="foot"><div class="past"></div><b></b></div><button id="back" aria-label="Previous">‹</button><button id="next" autofocus aria-label="Next">›</button><button id="shut" aria-label="Close">×</button></dialog>
 <script type="module">
 const at = (id) => document.getElementById(id), make = (tag, set = {}, ...inside) => { const one = Object.assign(document.createElement(tag), set); one.append(...inside); return one }
 const { items } = await (await fetch('items.json', { cache: 'no-cache' })).json()
-const latest = new Set(['model', 'icon'].flatMap((kind) => items.filter((item) => item.kind === kind && item.at).sort((a, b) => b.at - a.at).slice(0, 36))), fresh = (item) => latest.has(item)
-const kinds = { all: 'Everything', new: 'New', model: 'Models', icon: 'Pictures' }, want = { kind: 'all', group: '', text: '' }
-let shown = [], open = 0, pair = false
-const when = (time) => new Date(time * 1000).toLocaleString('de-CH', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
-const address = (src, item) => `${src}?${item.at}`
-const card = (item) => { const place = shown.push(item) - 1; return make('button', { className: 'card', onclick: () => show(place) }, make('img', { loading: 'lazy', decoding: 'async', alt: '', src: address(item.small ?? item.src, item) }), make('span', {}, item.name, make('em', { textContent: [item.note, item.at ? when(item.at) : ''].filter(Boolean).join(', ') }))) }
-const section = (title, some) => { const parts = ['model', 'icon'].map((kind) => some.filter((item) => item.kind === kind)).filter((part) => part.length); return some.length ? [make('h2', {}, title, make('small', { textContent: some.length })), ...parts.map((part) => make('div', { className: `grid ${part[0].kind}` }, ...part.map(card)))] : [] }
-const chip = (text, count, on, press) => { const one = make('button', { onclick: press }, text); one.setAttribute('aria-pressed', on); if (count !== undefined) one.append(make('i', { textContent: count })); return one }
+const drawn = (path) => `<svg viewBox="0 0 24 24">${path}</svg>`
+const families = { latest: ['Latest', drawn('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')], Resources: ['Resources', 'icons/r-grapes.webp'], Improvements: ['Improvements', 'icons/i-farm.webp'], 'Camps and villages': ['Camps and villages', 'photos/sites-tribal-village-small.webp'], Units: ['Units', 'icons/unit-knight.webp'], Buildings: ['Buildings', 'icons/b-library.webp'], Districts: ['Districts', 'photos/districts-campus-small.webp'], Towns: ['Towns', 'photos/towns-nile-era-2-small.webp'], Wonders: ['Wonders', 'icons/b-colosseum.webp'], 'Natural wonders': ['Natural wonders', 'icons/nw-matterhorn.webp'], pictures: ['Painted pictures', 'icons/portrait-1.webp'] }
+const day = (time) => new Date(time * 1000).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), short = (time) => { if (!time) return ''; const date = new Date(time * 1000), clock = date.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }); return date.toDateString() === new Date().toDateString() ? clock : `${date.getDate()}.${date.getMonth() + 1}. ${clock}` }
+const badges = new Map(items.filter((item) => item.kind === 'icon').map((item) => [`${item.group} ${item.name}`.toLowerCase(), item]))
+const entries = new Map()
+for (const item of items) {
+  item.all = [{ at: item.at, src: item.src, small: item.small }, ...item.versions ?? []]
+  const key = `${item.kind} ${item.group} ${item.name}${item.note && item.kind === 'icon' ? item.note : ''}`, one = entries.get(key) ?? { name: item.name, group: item.kind === 'icon' ? 'pictures' : item.group, shots: [], at: 0, badge: item.kind === 'model' ? badges.get(`${item.group} ${item.name}`.toLowerCase()) : undefined }
+  one.shots.push(item)
+  one.at = Math.max(one.at, item.at)
+  one.grown = one.shots.some((shot) => shot.all.length > 1)
+  entries.set(key, one)
+}
+const sorted = [...entries.values()].sort((a, b) => b.grown - a.grown || b.at - a.at)
+let want = decodeURIComponent(location.hash.slice(1)), shown = [], open = 0, older = 1
+if (!families[want]) want = 'latest'
+
+const source = (version) => `${version.src}?${version.at}`
+const strip = (shot, chosen, press) => shot.all.length < 2 ? [] : shot.all.map((version, i) => { const one = make('button', { title: new Date(version.at * 1000).toLocaleString('de-CH'), onclick: () => press(i, one) }, make('img', { loading: 'lazy', alt: '', src: source(version.small ? { ...version, src: version.small } : version) }), short(version.at)); one.setAttribute('aria-pressed', i === chosen); return one })
+const figure = (shot, name) => {
+  const place = shown.push({ shot, name }) - 1, image = make('img', { loading: 'lazy', decoding: 'async', alt: name, src: `${shot.small ?? shot.src}?${shot.at}` })
+  let now = 0
+  const pick = (i, button) => { now = i; image.src = i ? source(shot.all[i]) : `${shot.small ?? shot.src}?${shot.at}`; for (const one of button.parentElement.children) one.setAttribute('aria-pressed', one === button) }
+  return make('figure', {}, make('button', { className: 'photo', onclick: () => { older = now || 1; show(place) } }, image), make('div', { className: 'past' }, ...strip(shot, 0, pick)))
+}
+const card = (one) => make('article', { className: one.shots.length > 1 ? 'two' : '' }, make('header', {}, ...one.badge ? [make('img', { alt: '', src: source(one.badge) })] : [], make('h3', { textContent: one.name }), make('time', { textContent: short(one.at) })), make('div', { className: 'shots' }, ...one.shots.map((shot) => figure(shot, one.name))))
 const draw = () => {
   shown = []
-  const text = want.text.trim().toLowerCase(), ofKind = items.filter((item) => (want.kind === 'all' || (want.kind === 'new' ? fresh(item) : item.kind === want.kind)) && (!text || `${item.name} ${item.group} ${item.note ?? ''}`.toLowerCase().includes(text)))
-  const groups = [...new Set(ofKind.map((item) => item.group))].sort(), some = ofKind.filter((item) => !want.group || item.group === want.group)
-  at('kinds').replaceChildren(...Object.entries(kinds).map(([kind, name]) => chip(name, undefined, want.kind === kind, () => { want.kind = kind; want.group = ''; draw() })))
-  at('groups').replaceChildren(chip('All', ofKind.length, !want.group, () => { want.group = ''; draw() }), ...groups.map((group) => chip(group, ofKind.filter((item) => item.group === group).length, want.group === group, () => { want.group = want.group === group ? '' : group; draw() })))
-  const late = some.filter(fresh).sort((a, b) => b.at - a.at), sorted = (group) => some.filter((item) => item.group === group).sort((a, b) => a.name.localeCompare(b.name))
-  at('list').replaceChildren(...section('Newest', late), ...(want.kind === 'new' ? [] : groups.flatMap((group) => section(group, sorted(group)))), ...(some.length ? [] : [make('p', { id: 'none', textContent: 'Nothing with this name.' })]))
+  const some = sorted.filter((one) => want === 'latest' ? one.group !== 'pictures' && one.grown : one.group === want), feed = make('div', { className: `feed ${want === 'pictures' ? 'picture' : ''}` })
+  let last
+  for (const one of some) {
+    const title = one.grown ? day(one.at) : 'First version'
+    if (title !== last) feed.append(make('h2', { textContent: last = title }))
+    feed.append(card(one))
+  }
+  at('list').replaceChildren(feed)
+  at('families').replaceChildren(...Object.entries(families).map(([family, [title, look]]) => {
+    const all = sorted.filter((one) => one.group === family), done = all.filter((one) => one.grown).length, button = make('button', { title: all.length ? `${title}: ${done} of ${all.length} renewed` : title, onclick: () => { want = family; history.replaceState(null, '', `#${encodeURIComponent(family)}`); scrollTo(0, 0); draw() } })
+    button.setAttribute('aria-label', button.title)
+    button.setAttribute('aria-pressed', family === want)
+    button.style.setProperty('--done', all.length ? done / all.length : 0)
+    if (look.startsWith('<')) button.innerHTML = look
+    else button.append(make('img', { alt: '', src: look }))
+    return button
+  }), make('a', { href: 'all.html', title: 'Reference of everything', innerHTML: drawn('<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>') }))
 }
 const show = (place) => {
   open = (place + shown.length) % shown.length
-  const item = shown[open], stage = at('stage'), picture = (src) => make('img', { src: address(src, item), alt: item.name, className: item.kind === 'icon' ? 'small' : '' })
-  at('title').firstChild.textContent = item.name
-  at('title').lastChild.textContent = [item.note, item.group, item.at ? when(item.at) : ''].filter(Boolean).join(', ')
-  at('pair').style.display = item.before ? '' : 'none'
-  at('pair').setAttribute('aria-pressed', pair)
-  stage.className = pair && item.before ? 'pair' : ''
-  stage.replaceChildren(...(pair && item.before ? [picture(item.before)] : []), picture(item.src))
+  const { shot, name } = shown[open], stage = at('stage'), picture = (version) => make('img', { src: source(version), alt: name, draggable: false }), pair = shot.all.length > 1 && older
+  if (pair && !shot.all[older]) older = 1
+  stage.className = pair ? 'pair' : ''
+  stage.style.setProperty('--cut', '50%')
+  stage.replaceChildren(...(pair ? [picture(shot.all[older]), picture(shot.all[0]), make('i'), make('span', { textContent: short(shot.all[older].at) }), make('span', { textContent: short(shot.at) })] : [picture(shot.all[0])]))
+  at('foot').firstChild.replaceChildren(...strip(shot, pair ? older : 0, (i) => { older = i; show(open) }))
+  at('foot').firstChild.style.display = shot.all.length > 1 ? '' : 'none'
+  at('foot').lastChild.textContent = name
   if (!at('view').open) at('view').showModal()
 }
-at('stage').onclick = ({ target, offsetX, offsetY }) => { if (target.tagName !== 'IMG' || target.className) return; const stage = at('stage'), x = offsetX / target.clientWidth, y = offsetY / target.clientHeight; if (stage.classList.toggle('near')) stage.scrollTo(x * stage.scrollWidth - stage.clientWidth / 2, y * stage.scrollHeight - stage.clientHeight / 2) }
-at('pair').onclick = () => { pair = !pair; show(open) }
-at('back').onclick = () => show(open - 1)
-at('next').onclick = () => show(open + 1)
+const step = (by) => { older ||= 1; show(open + by) }
+at('stage').onpointermove = at('stage').onpointerdown = (event) => { const stage = at('stage'); if (!stage.classList.contains('pair') || (event.pointerType !== 'mouse' && !event.isPrimary)) return; const box = stage.getBoundingClientRect(); stage.style.setProperty('--cut', `${Math.min(100, Math.max(0, (event.clientX - box.left) / box.width * 100))}%`) }
+at('stage').onclick = ({ target, offsetX, offsetY }) => { const stage = at('stage'); if (target.tagName !== 'IMG' || stage.classList.contains('pair')) return; const x = offsetX / target.clientWidth, y = offsetY / target.clientHeight; if (stage.classList.toggle('near')) stage.scrollTo(x * stage.scrollWidth - stage.clientWidth / 2, y * stage.scrollHeight - stage.clientHeight / 2) }
+at('back').onclick = () => step(-1)
+at('next').onclick = () => step(1)
 at('shut').onclick = () => at('view').close()
-addEventListener('keydown', ({ key }) => { if (at('view').open && /^Arrow(Left|Right)$/.test(key)) show(open + (key === 'ArrowLeft' ? -1 : 1)) })
-at('find').oninput = ({ target }) => { want.text = target.value; draw() }
-at('size').oninput = ({ target }) => document.documentElement.style.setProperty('--size', `${target.value}px`)
+addEventListener('keydown', ({ key }) => { if (at('view').open && /^Arrow(Left|Right)$/.test(key)) step(key === 'ArrowLeft' ? -1 : 1) })
 draw()
 </script>
 </body>
