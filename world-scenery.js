@@ -205,7 +205,7 @@ else raiders([X[h], Z[h]], put, smoke)
 const stands = (kinds, count) => {
 const open = [0, 1, 2, 3, 4, 5].filter((d) => !wooded(tiles[near[h][d]]))
 const inside = (x, z, spare) => open.every((d) => (x - X[h]) * Math.cos(d * Math.PI / 3) + (z - Z[h]) * Math.sin(d * Math.PI / 3) < .866 - spare)
-const clear = (x, z) => stream(h, x, z) > .13 && heightOf(x, z) > .03 && !((resource === 'Bananas' || cropland[resource]) && Math.hypot(x - X[h], z - Z[h]) < .66) && !((resource === 'Furs' || resource === 'Deer') && Math.hypot(x - X[h], z - Z[h]) < .48)
+const clear = (x, z) => stream(h, x, z) > .13 && heightOf(x, z) > .03 && !((resource === 'Bananas' || cropland[resource]) && Math.hypot(x - X[h], z - Z[h]) < (cropland[resource]?.goods && z > Z[h] ? .84 : .66)) && !((resource === 'Furs' || resource === 'Deer') && Math.hypot(x - X[h], z - Z[h]) < .48)
 for (let g = 0; g < count; g++) {
 const a = g * 2.39996 + roll(0, 40) * 6, d = .86 * Math.sqrt((g + .35) / count), cx = X[h] + Math.cos(a) * d + (roll(g, 41) - .5) * .52, cz = Z[h] + Math.sin(a) * d + (roll(g, 42) - .5) * .52
 if (glade(cx, cz) < .38) { if (clear(cx, cz) && inside(cx, cz, .1)) put('bush', cx, cz, .5 + roll(g, 47) * .35, g); continue }
@@ -284,7 +284,7 @@ put(`${lode}Lumps`, X[h] - side * .55, Z[h] - .02, .8, roll(5, 61) * 6)
 if (resource === 'Furs') for (let i = 0; i < 2; i++) { const a = heading + 1 + i * 2.6, x = X[h] + Math.cos(a) * .42, z = Z[h] + Math.sin(a) * .42; if (stream(h, x, z) > .14) put('pelts', x, z, 1.4, -a) }
 if (t.cliff) near[h].forEach((n, d) => { if (n < 0 || !tiles[n] || tiles[n].terrain > lake) return; for (let i = 0; i < 3; i++) { const a = Math.atan2(Z[n] - Z[h], X[n] - X[h]) + (i - 1) * .3 + (roll(d * 3 + i, 81) - .5) * .2, far = 1.02 + roll(d * 3 + i, 82) * .13; put('rock', X[h] + Math.cos(a) * far, Z[h] + Math.sin(a) * far, 1 + roll(d * 3 + i, 83) * 1.3, roll(d * 3 + i, 84) * 6, { y: .004 }) } })
 if (work || t.site || t.bare || (t.feature && t.feature !== 5)) return out
-if (t.hills && !lodes[resource]) for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 78, .42); if (stream(h, x, z) > .15) put(i < 2 ? 'rock' : 'stones', x, z, i < 1 ? 1.7 + roll(i, 79) * .8 : i < 2 ? 1.2 + roll(i, 79) * .8 : 1.7, roll(i, 80) * 6) }
+if (t.hills && !lodes[resource] && !cropland[resource]?.goods) for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 78, .42); if (stream(h, x, z) > .15) put(i < 2 ? 'rock' : 'stones', x, z, i < 1 ? 1.7 + roll(i, 79) * .8 : i < 2 ? 1.2 + roll(i, 79) * .8 : 1.7, roll(i, 80) * 6) }
 if (t.terrain === desert) { for (let i = 0; i < (lodes[resource] ? 0 : 8); i++) { const [x, z] = spot(i, 62); if (stream(h, x, z) > .15) put(i < 2 ? (roll(i, 63) < .55 ? 'cactus' : 'rock') : i < 5 ? 'stones' : 'tuft', x, z, .9 + roll(i, 64) * .4, roll(i, 65) * 6) } }
 else if (t.terrain === snow) trees(['rock', 'snowFir', 'drift', 'stones', 'drift', 'snowSpruce'], 9, .85, .7)
 else {

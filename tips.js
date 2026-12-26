@@ -23,7 +23,7 @@ b.yield && plus(b.yield),
 b.percent?.map((v, i) => v ? `+${v}% ${yieldNames[i]}` : '').filter(Boolean).join(', '),
 b.convert?.map((v, i) => v ? `${v}% of production becomes ${yieldNames[i]}, turn after turn` : '').filter(Boolean).join(', '),
 b.housing && `+${b.housing} room for citizens`,
-b.defence && `+${b.defence} city defence, the city can shoot`,
+b.amenities && `+${b.amenities} ${b.amenities === 1 ? 'amenity' : 'amenities'}${b.reach > 99 ? ' in every city' : b.reach ? ` to cities within ${b.reach} tiles` : ''}`, b.amenityGround && '+1 amenity per Camp, Pasture and Plantation within 4 tiles', b.lakeAmenities && '+1 amenity per lake tile beside the city', b.defence && `+${b.defence} city defence, the city can shoot`,
 b.air && `room for ${b.air}${b.after ? ' more' : ''} aircraft`,
 b.level && `new soldiers start at level ${b.level}`,
 b.waterFood && `+${b.waterFood} food on worked water`,
@@ -113,14 +113,14 @@ return { title: name, lines, more }
 const resource = (hex) => {
 const t = tiles()[hex], r = rules.resources[t.resource], needed = neededFor(t), improvement = rules.improvements.find((i) => i.name === needed)
 const have = tiles().filter((o) => o?.resource === t.resource && o.owner === 0 && connected(o)).length
-const { luxuryPercent, luxuryCap } = rules.tuning
+const reach = rules.nations.find((n) => n.name === mine())?.luxuryReach || rules.tuning.luxuryReach, served = Math.min(reach, state().cities.filter((c) => c.owner === 0).length)
 const lines = [line(fill('tip-kind', { kind: r.kind, name: r.kind[0].toUpperCase() + r.kind.slice(1) })), line(`Gives ${yields(r.yield)}`)]
 lines.push(line(`${needed} adds ${yields(improvement.yield)}${connected(t) && t.improvement >= 0 ? ', built' : ', not built'}${known(improvement.tech) ? '' : ` (learn ${improvement.tech})`}`))
 const users = rules.units.filter((u) => u.resource === r.name && (!u.nation || u.nation === mine())).map((u) => u.name)
 const held = state().stores?.of[t.resource]
 if (held) lines.push(line(`Stock ${held[0]} of ${state().stores.room}, ${flowOf(held)} a turn`), line(`A source gives ${r.income} a turn`))
 if (users.length) lines.push(line(`For ${users.join(', ')}`))
-if (r.kind === 'luxury') lines.push(line(`Each kind: +${luxuryPercent}% yields but food, +${luxuryPercent * 2}% growth in every city, ${luxuryCap}% at most`))
+if (r.kind === 'luxury') lines.push(line(`1 amenity to each of up to ${reach} cities${have || state().books?.have.includes(t.resource) ? `; now serves ${served} of yours` : ''}. A second one adds nothing`))
 lines.push(line(have ? `You work ${have}` : state().books?.have.includes(t.resource) ? 'You have it by trade or gift' : 'You have none yet'))
 return { title: fill('tip-badge', { file: badgeOf(r.name), name: r.name }), lines, more: [] }
 }
@@ -176,7 +176,7 @@ return { title: s.ways & 4 ? `Turn ${s.turn} of ${s.turns}` : `Turn ${s.turn}`, 
 }
 const lines = cities.map((c) => line(`${signed(c.yield[at])} ${c.name}`))
 if (!cities.length) lines.push(line('No city yet. Found one with your Settler.'))
-if (s.weary) lines.push(bad(`War weariness: −${s.weary}% in every city`))
+if (s.weary) lines.push(bad(`War weariness: −${s.weary} ${s.weary === 1 ? 'amenity' : 'amenities'} in every city`))
 if (kind === 'gold') {
 const units = s.units.filter((u) => u.owner === 0).length
 const off = (s.civics?.slots ?? []).flatMap(([, card]) => rules.cards[card]?.effects ?? []).reduce((sum, e) => sum + (e.does === 'freeUnits' ? e.amount : 0), 0)

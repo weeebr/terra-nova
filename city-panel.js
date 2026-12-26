@@ -1,5 +1,6 @@
 import { builtList, rises } from './district-list.js'
 import { costOf } from './stores.js'
+import { moodMark, moodSources } from './mood.js'
 import { $, choosable, fill, fine, game, icon, inTurns, itemName, narrow, nationName, ownCities, turnsFor, yieldNames, yields, stat } from './page.js'
 import { effect, factLine, growth, panelHead, tileName } from './panels.js'
 import { queueList } from './queue.js'
@@ -15,7 +16,7 @@ const { rows, toggle } = queueList(c), queuing = game.queuing === c.id
 const queue = rows ? fill('queue', { full: queuing ? ' full' : '', rows }) : ''
 const now = nowRow(c)
 const buying = game.sel.kind === 'land' ? choosable(c).filter((hex) => game.tiles[hex]).map((hex) => fill('offered-tile', { act: 'buytile', hex, verb: 'Buy', name: tileName(game.tiles[hex]), yields: yields(game.tiles[hex].yields) })).join('') : ''
-const top = `${buying ? fill('city-tiles', { text: `${game.state.tilePrice} gold each. Choose a tile.`, rows: buying }) : ''}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}${game.why ? sourceTable(c) : ''}${queuing ? queue : ''}`
+const top = `${buying ? fill('city-tiles', { text: `${game.state.tilePrice} gold each. Choose a tile.`, rows: buying }) : ''}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}${game.why ? sourceTable(c) : ''}${game.moodOpen ? moodSources(c) : ''}${queuing ? queue : ''}`
 const trade = routeLines(c)
 return fill('city-panel', {
 grip: narrow.matches ? fill('grip', { label: game.full ? 'Show less' : 'Show more' }) : '',
@@ -47,7 +48,7 @@ crown: c.capital ? fill('city-crown') : '',
 name: ended ? c.name : fill(game.renaming === `c${c.id}` ? 'rename-field' : 'rename-name', { key: `c${c.id}`, name: c.name }),
 defence: fill('city-defence', { power: c.power }),
 steps: ownCities().length > 1 ? fill('city-steps') : '',
-line: (!ended && c.offer.length ? fill('city-offer') : '') + words.join(''),
+line: (!ended && c.offer.length ? fill('city-offer') : '') + (ended ? '' : moodMark(c, 'button', game.moodOpen)) + words.join(''),
 land: ended ? '' : fill('city-land', { tip: [affordable ? `${affordable} ${affordable === 1 ? 'tile' : 'tiles'} to buy for ${game.state.tilePrice} gold.` : c.tileRefusal, reach].filter(Boolean).join(' '), price: game.state.tilePrice, coin: icon(yieldNames[2]), why: affordable ? '' : c.tileRefusal, off: String(!affordable), share: c.tileFill, count: affordable, on: String(on) }),
 numbers: fill('yields-why', { list: yields(c.yield, true), open: String(!!game.why) }),
 })

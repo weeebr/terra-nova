@@ -183,7 +183,7 @@ links: [['Own units', named(r.units, (x) => x.nation === n.name)], ['Own buildin
 })),
 ...r.resources.map((x, i) => entry('Resources', x, i, {
 art: slug('r', x.name), photos: [shot('resources', x.name), shot('resources', `${x.name} worked`)], note: `${word(x.kind)} resource`,
-text: { bonus: 'Extra yield for the city that works it.', luxury: `Once you hold it, every city of yours gains ${r.tuning.luxuryPercent} percent to every yield but food and twice that to growth, ${r.tuning.luxuryCap} percent at most for all luxuries together.`, strategic: `Each improved source adds ${x.income} a turn to your stores, which hold ${r.tuning.stockCap} and 10 more for each Barracks, Stable, Armory and Military Academy.` }[x.kind],
+text: { bonus: 'Extra yield for the city that works it.', luxury: `Once you hold it, it gives 1 amenity to each of the ${r.tuning.luxuryReach} cities of yours that need it most`, strategic: `Each improved source adds ${x.income} a turn to your stores, which hold ${r.tuning.stockCap} and 10 more for each Barracks, Stable, Armory and Military Academy.` }[x.kind],
 facts: [['Gives', gain(x.yield)], ['Found on', [...x.on ?? [], x.feature].filter(Boolean).join(', ')], ['Harvest', gain(r.harvests.find((h) => h.resource === x.name)?.yield)]],
 links: [['How it works', [...x.sea ? ['Oil at sea'] : [], ...named(r.units, (u) => u.resource === x.name).length ? ['Strategic resources'] : []]], ['Improved by', [x.improvement, x.sea]], ['Shown by', [x.revealedBy]], ['Needed for', named(r.units, (u) => u.resource === x.name)]],
 })),

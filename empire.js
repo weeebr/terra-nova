@@ -1,3 +1,4 @@
+import { moodMark } from './mood.js'
 import { connected, neededFor } from './pins.js'
 import { flowOf, priceOf } from './stores.js'
 import { $, fill, game, icon, inTurns, itemName, leaderOf, nationName, nationStyle, ownCities, ownUnits, paint, townName, turnsFor, yieldNames, yields } from './page.js'
@@ -47,7 +48,7 @@ const grows = c.surplus > 0 ? `Grows in ${inTurns(turnsFor(c.need - c.food, c.su
 const work = c.item < 0 ? 'Nothing' : game.rules.buildings[c.item - game.rules.firstBuilding]?.convert ? 'runs' : c.stock < c.cost ? inTurns(turnsFor(c.cost - c.stock, rate)) : 'waits'
 const border = c.nextTile < 0 ? 'No free land' : c.nextTile ? inTurns(c.nextTile) : 'Choose a tile'
 const free = c.housing - c.people
-return fill('empire-city', { id: c.id, name: c.name, capital: c.capital ? icon('capital') : '', people: c.people, housing: c.housing, free: free > 0 ? `${free} free` : 'full', border, grows, numbers: numbers(c.yield), art: c.item < 0 ? '' : itemArt(c.item), item: c.item < 0 ? 'Nothing' : itemName(c.item), work: c.item < 0 ? 'Choose something' : work })
+return fill('empire-city', { id: c.id, name: c.name, capital: c.capital ? icon('capital') : '', people: c.people, housing: c.housing, free: free > 0 ? `${free} free` : 'full', border, grows: moodMark(c) + grows, numbers: numbers(c.yield), art: c.item < 0 ? '' : itemArt(c.item), item: c.item < 0 ? 'Nothing' : itemName(c.item), work: c.item < 0 ? 'Choose something' : work })
 }).join('')
 const heads = yieldNames.map((name, i) => head(name, name.toLowerCase(), icon(name), `y${i}`)).join('')
 return fill('empire-cities', { heads, rows, name: head('name', 'name', 'City'), housing: head('housing', 'free housing', 'Housing'), border: head('border', 'next border tile', 'Border'), work: head('work', 'what finishes first', 'Building'), total: sum((c) => c.people), people: head('people', 'citizens', 'Citizens'), totals: numbers(yieldNames.map((_, i) => sum((c) => c.yield[i]))) })
@@ -121,7 +122,7 @@ const spare = res.kind === 'luxury' && worked > 1 ? `${worked - 1} to spare for 
 return fill('empire-resource', { art: `--pic:url(r-${slug(res.name)}.webp)`, name: res.name, status: [status, spare].filter(Boolean).join('. '), use: need.length ? `For ${need.slice(0, 3).join(', ')}` : '', off: have.has(r) ? '' : ' off' })
 }
 const all = [...new Set([...have, ...seen, ...traded.map((p) => p[3])])].sort((a, b) => a - b)
-const groups = [['luxury', 'Luxuries', `Each different one: +${game.rules.tuning.luxuryPercent}% to every yield but food in every city, ${game.rules.tuning.luxuryCap}% at most, and twice that to growth`], ['strategic', 'Strategic', 'Needed for some units'], ['bonus', 'Bonus', 'Better tiles']]
+const groups = [['luxury', 'Luxuries', `Each kind gives 1 amenity to the ${game.rules.tuning.luxuryReach} cities that need it most; a second of the same kind gives nothing`], ['strategic', 'Strategic', 'Needed for some units'], ['bonus', 'Bonus', 'Better tiles']]
 .map(([kind, title, note]) => fill('empire-group', { title, note, tiles: all.filter((r) => game.rules.resources[r].kind === kind).map(tile).join('') || fill('empire-none', { text: 'None found yet.' }) }))
 const world = s.condition ? fill('empire-none', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : ''
 return world + groups.join('')

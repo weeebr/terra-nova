@@ -1,5 +1,6 @@
 import { shape, seeded } from './models-base.js'
 import { coffee, tea, cocoa, chilli, citrus, olive, tobacco, treeProps } from './models-cropland-trees.js'
+import { goods } from './models-cropland-goods.js'
 import { wheat, rice, maize, cane, vine, cotton, dyeRed, dyeBlue, dyeYellow, harvestModels } from './models-cropland-plants.js'
 
 const cast = [2.3, 1.3, 1, 1]
@@ -65,7 +66,7 @@ export const modelsCropland = {
 ...family('citrus', citrus, 0xac8c54),
 ...family('olive', olive, 0xc0a46c),
 ...family('tobacco', tobacco, 0xac8450),
-...Object.fromEntries(Object.entries({ ...treeProps, ...harvestModels }).map(([name, draw]) => [name, shape(draw)])),
+...Object.fromEntries(Object.entries({ ...treeProps, ...harvestModels, ...goods }).map(([name, draw]) => [name, shape(draw)])),
 }
 
 const patches = [[-.5, -.2, 0, 1.15], [-.36, -.34, 2, 1], [-.56, -.04, 1, .9], [-.1, -.46, 1, 1.1], [.04, -.36, 0, 1], [.2, -.5, 2, .9], [.46, -.22, 0, 1.1], [.56, -.06, 2, 1], [-.22, .1, 0, 1.2], [-.08, .2, 1, 1], [-.34, .34, 1, 1.05], [-.2, .46, 2, .95], [.3, .2, 0, 1.15], [.44, .32, 1, .95], [.18, .46, 2, 1.1], [.08, -.06, 2, .85]]
@@ -75,6 +76,9 @@ const paddies = [[-.4, -.22, 0, 1], [.02, -.42, 1, 1.05], [.44, -.18, 0, .95], [
 const orchard = [[-.46, -.18, 0, 1.1], [-.18, -.42, 1, 1], [.22, -.44, 0, .95], [.5, -.12, 1, 1.05], [-.3, .22, 2, 1], [.3, .24, 0, 1.1], [0, .46, 1, .95], [-.02, -.06, 2, .85]]
 
 const lines = [[-.46, -.36, .12], [-.27, -.5, .2], [-.08, -.56, .2], [.11, -.56, .2], [.3, -.5, .12], [.47, -.34, .12]]
+const behind = [[-.46, -.2, 0, 1.15], [-.3, -.36, 2, 1], [-.08, -.46, 1, 1], [.14, -.44, 0, 1.05], [.36, -.34, 1, .95], [.5, -.12, 0, 1.05], [-.5, .1, 2, .9]]
+const backLines = [[-.46, -.38, .14], [-.28, -.52, .22], [-.1, -.55, .2], [.12, -.58, -.38]]
+
 const terraces = [[-.34, -.45, .09], [-.13, -.57, .21], [.08, -.57, .21], [.29, -.49, .05]]
 
 export const cropland = {
@@ -113,9 +117,9 @@ set('cottonBales', .43, .18, 1.5, -.2)
 set('cart', .42, .34, 1.1, .5)
 roam('worker', .3, -.1, .7, .1)
 } },
-Coffee: { name: 'coffee', size: 1.4, wild: thicket, lines, step: .27, beside: ({ set, house, tint, roam }) => {
+Coffee: { name: 'coffee', size: 1.3, goods: ['coffeeGoods', -.04, .24, 1.38], wild: behind, lines: backLines, step: .27, beside: ({ set, house, tint, roam }) => {
 set(house('a'), .52, -.14, 1.1, -1.57, { tint })
-set('coffeeMat', .42, .2, 1.9, .15)
+set('coffeeMat', .46, .1, 1.9, .15)
 roam('worker', .28, -.06, .7, .08)
 } },
 Tea: { name: 'tea', size: 1.35, wild: patches, lines, step: .27, curve: .42, beside: ({ set, house, tint, roam }) => {
@@ -160,6 +164,7 @@ roam('worker', .26, -.1, .7, .08)
 const toneOf = (crop, share) => crop.tones?.[Math.min(2, Math.floor(share * 3))] ?? crop.name
 
 export const plantCrop = (crop, worked, { set, roll, house, tint, roam }) => {
+if (crop.goods) set(...crop.goods)
 if (!worked) {
 for (const [i, [x, z, kind, size]] of crop.wild.entries()) set(`${toneOf(crop, Math.atan2(z, x) / Math.PI / 2 + .5)}Stand${kind}`, x + (roll(i, 56) - .5) * .09, z + (roll(i, 58) - .5) * .09, crop.size * size * (.9 + roll(i, 55) * .2), crop.facing ? (roll(i, 57) - .5) * 1.2 : roll(i, 57) * 6)
 return

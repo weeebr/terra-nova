@@ -20,7 +20,7 @@ const bead = (p, at, size, shades, sides = 3, kind = 'glow') => (p.paint(shades[
 const ripe = [0x800000, 0xd00000, 0xa80000, 0xe80800]
 
 export const coffee = {
-solid: true, big: 1.15, wild: 2, lined: 3, reach: .09, gap: 0, single: true,
+solid: true, big: 1.15, wild: 2, lined: 2, reach: .09, gap: 0, single: true,
 draw: (p, x, z, i, way, roll, fat) => {
 const high = .074 + roll(i + 3) * .016
 clump(p, x, .004, z, .033, high, .033, [0x0c2c08, 0x164c10, 0x2c7418], p.step ? 6 : 4, way)
@@ -140,7 +140,6 @@ heap(p, x, high + .004, z, r * .88, [0x3c8010, 0xa8e030, 0x70b820, 0xd4f460], p.
 }
 
 export const treeProps = {
-coffeeMat: (p) => tray(p, 0, 0, .15, .105, 0xf0d89c, [0x6c3410, 0x8c481c, 0x54280c], 60),
 cocoaTray: (p) => tray(p, 0, 0, .125, .09, 0xd8b06c, [0x6c2c08, 0x8c4014, 0x501e0a], 50),
 teaPicking: (p) => { basket(p, -.035, 0, .044, .055); basket(p, .05, .022, .032, .036) },
 orangeCrate: (p) => {

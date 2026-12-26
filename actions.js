@@ -154,6 +154,10 @@ game.measure = +b
 for (const button of document.querySelectorAll('#end [data-act=measure]')) button.setAttribute('aria-pressed', button.dataset.b === b)
 $('end-chart').innerHTML = chart($('end-chart').clientWidth)
 },
+mood: () => {
+game.moodOpen = !game.moodOpen
+draw()
+},
 why: () => {
 game.why = !game.why
 draw()
