@@ -20,9 +20,14 @@ act: 'study', id: t, name, chosen: String(t === s.research), advised: String(t =
 note: `${cost} ${stat('science', 'science')}${turns && turns <= most ? `, ${inTurns(turns)}` : ''}`, style: '', unlocks: techMarks(name) || noUnlocks,
 })
 })
-const finished = (game.finished ?? []).filter((d) => d.branch === (civics ? 'civics' : 'techs')).map(({ attr, thing, id }) => fill('study-done', {
+const finished = finishedRows(civics)
+return fill('study-panel', { title: civics ? 'Civics' : 'Research', said: '', act: 'tree', icon: icon(civics ? 'culture' : 'science'), rows: finished + rows.join(''), branch: civics ? 'civics' : 'techs', tree: civics ? 'Full civics tree' : 'Full technology tree' })
+}
+
+export const finishedRows = (civics) => {
+const rows = (game.finished ?? []).filter((d) => d.branch === (civics ? 'civics' : 'techs')).map(({ attr, thing, id }) => fill('study-done', {
 act: civics ? 'civic' : 'study', id, name: thing.name, style: civics ? `--pic: ${artOf(attr, thing.name).replaceAll('"', "'") || 'none'}` : '',
 unlocks: (civics ? civicMarks(thing) : techMarks(thing.name)) || noUnlocks,
-}))
-return fill('study-panel', { title: civics ? 'Civics' : 'Research', icon: icon(civics ? 'culture' : 'science'), rows: (finished.length ? finished.join('') + '<hr>' : '') + rows.join(''), branch: civics ? 'civics' : 'techs', tree: civics ? 'Full civics tree' : 'Full technology tree' })
+})).join('')
+return rows && `${rows}<hr>`
 }

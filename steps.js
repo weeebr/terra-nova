@@ -4,13 +4,14 @@ import { openEmpire } from './empire.js'
 import { governorWaits } from './governors.js'
 import { drawGreat } from './great.js'
 import { dedicationDue, showMoment } from './moments.js'
-import { $, game, idle, ownCities, ownUnits, selectedCity, selectedUnit, verbs } from './page.js'
+import { $, game, idle, ownCities, ownUnits, selectedCity, selectedUnit, verbs, narrow } from './page.js'
 import { afloat } from './sea.js'
 import { errand, pending } from './panels.js'
 import { routeSenders } from './routes.js'
 import { openEnd } from './screens.js'
 import { advice } from './sites.js'
-import { culture, fits, openGovernment } from './tree.js'
+import { fillable, openGovernment } from './cards.js'
+import { culture } from './tree.js'
 import { threatened, asks, drawMain, choose, order, gap } from './play.js'
 import { aimAt } from './aim.js'
 import { askFaith, faithDue } from './religion.js'
@@ -126,13 +127,12 @@ if (!c) return
 if (c.current < 0 && c.open.length) return { label: 'Choose civic', sel: { kind: 'civics' }, run: () => choose({ kind: 'civics' }, -1) }
 const seen = game.passed.has(`government:${game.state.turn}`)
 if (!seen && c.new.governments.length && c.governments.length > 1) return { label: 'Choose government', run: () => openGovernment(true) }
-const fillable = c.slots.some(([kind, card]) => card < 0 && c.cards.some((i) => fits(kind, i) && !c.slots.some((slot) => slot[1] === i)))
-const owed = fillable && !$('government').open && !game.passed.has(`cards:${game.state.turn}`)
-if (c.slots.length && c.free && owed) return { label: 'Choose cards', run: () => openGovernment() }
+const owed = fillable() && !$('government').open && !game.passed.has(`cards:${game.state.turn}`)
+if (c.slots.length && c.free && owed) return { label: 'Choose cards', sel: { kind: 'cards' }, run: () => narrow.matches ? openGovernment() : choose({ kind: 'cards' }, -1) }
 }
 
 $('government').addEventListener('close', () => {
-if ($('government').returnValue) game.passed.add(`cards:${game.state.turn}`)
+if ($('government').returnValue || narrow.matches) game.passed.add(`cards:${game.state.turn}`)
 for (const i of culture()?.new.cards ?? []) game.passed.add(`seen:${i}`)
 draw()
 })

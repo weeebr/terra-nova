@@ -108,4 +108,19 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
 <path fill="currentColor" fill-opacity=".3" d="M7 12C4.500 9 6 5 7.500 2.500 9 5 10.500 9 8 12zM16.500 12C14 9 15.500 5 17 2.500 18.500 5 20 9 17.500 12z" />
 <path d="M7.500 12v3M17 12v3M2.500 15h19v6.500h-19zM12 15v6.500" />
 </symbol>
+<symbol id="i-age-dark" viewBox="0 0 24 24">
+<path fill="currentColor" fill-opacity=".3" d="M19.500 14.500A8.500 8.500 0 019.500 4.500a8.500 8.500 0 1010 10z" />
+</symbol>
+<symbol id="i-age-normal" viewBox="0 0 24 24">
+<path fill="currentColor" fill-opacity=".3" d="M7 17a5 5 0 0110 0z" />
+<path d="M2.500 17h19M6.500 20.500h11M12 5v3M4.600 9.600l2 2M19.400 9.600l-2 2" />
+</symbol>
+<symbol id="i-age-golden" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="4.500" fill="currentColor" fill-opacity=".5" />
+<path d="M12 2v2.500M4.900 4.900l1.800 1.800M19.100 4.900l-1.800 1.800M2 12h2.500M19.500 12H22M4.900 19.100l1.800-1.800M19.100 19.100l-1.800-1.800M12 19.500V22" />
+</symbol>
+<symbol id="i-age-heroic" viewBox="0 0 24 24">
+<path fill="currentColor" d="M12 7l1.500 3.200 3.500.4-2.600 2.400.7 3.500L12 14.800 8.900 16.500l.7-3.500L7 10.600l3.500-.4z" />
+<path d="M12 2v2.500M4.900 4.900l1.800 1.800M19.100 4.900l-1.800 1.800M2 12h2.500M19.500 12H22M4.900 19.100l1.800-1.800M19.100 19.100l-1.800-1.800M12 19.500V22" />
+</symbol>
 </svg>`

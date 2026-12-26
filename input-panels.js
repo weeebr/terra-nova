@@ -7,7 +7,8 @@ import { keepNewForm, keepSetup } from './new-setup.js'
 import { $, beside, fill, game, paint, selectedCity, selectedUnit, sound, tips } from './page.js'
 import { leave, note, order, press } from './play.js'
 import { confirmThen, drawPair, load, openHome, pairAsk, partner, standings, wayDetail } from './screens.js'
-import { culture, findTech, fits, layCard, markEra, pointTree, warmTrees } from './tree.js'
+import { fits, layCard } from "./cards.js";
+import { culture, findTech, markEra, pointTree, warmTrees } from "./tree.js"
 
 $('pedia-find').addEventListener('input', () => {
 delete $('pedia').dataset.entry
@@ -77,7 +78,7 @@ fits(culture().slots[game.slot][0], +card)
 layCard(+card, holder);
 });
 $("government").addEventListener("close", () => {
-if (game.draft && culture()?.slots.some((slot, i) => slot[1] !== game.draft[i]))
+if (game.draft && game.sel?.kind !== "cards" && culture()?.slots.some((slot, i) => slot[1] !== game.draft[i]))
 confirmThen("Your cards are not confirmed yet. Without that they are lost.", "Confirm cards", actions.seat, undefined, "", "Discard");
 });
 for (const id of ["research", "government", "war", "confirm", "deal"])

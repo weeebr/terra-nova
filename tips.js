@@ -1,4 +1,5 @@
 import { wonderWords } from './wonder-words.js'
+import { cardNow } from './cards.js'
 import { badgeAt, badgeOf, connected, lightBadge, neededFor, resourceLine } from './pins.js'
 import { minorOf, stat, water, yieldNames } from './page.js'
 import { effect } from './panels.js'
@@ -153,14 +154,18 @@ const aimed = dropTip(hex)
 return aimed ? { title: aimed[0], lines: aimed[1].map((text) => line(text)), more: [] } : null
 }
 
+const age = () => {
+const s = state(), { ageTurns: span, ageDark, ageGolden } = rules.tuning, { deeds, age: own } = s.nations[0]
+return { title: s.turn <= span || own === undefined ? 'Your first age' : ['Dark Age', 'Normal Age', 'Golden Age', 'Heroic Age'][own + 1], lines: [line(`${deeds} ${deeds === 1 ? 'deed' : 'deeds'} so far. ${ageDark} make the next age normal, ${ageGolden} golden, fewer dark.`), line(`It dawns in ${span - (s.turn - 1) % span} turns.`), line('Deeds: 1 for a village, camp or nation met, 2 for a city or a new era, 3 for a wonder.')], more: [] }
+}
+
 const statTip = (kind) => {
 const s = state(), cities = s.cities.filter((c) => c.owner === 0)
 const at = { gold: 2, science: 3, culture: 4 }[kind]
 if (!at) {
 const best = Math.max(-1, ...s.nations.slice(1).map((n) => n.score))
-const { ageTurns: span, ageDark, ageGolden } = rules.tuning, deeds = s.nations[0].deeds, ageLines = span && deeds >= 0 ? [line(`Deeds this age: ${deeds}. Normal age from ${ageDark}, golden from ${ageGolden}. Next age in ${span - (s.turn - 1) % span} turns`), line('A deed for each village, camp or nation met, 2 for a city founded or taken or a new era of technology, 3 for a wonder')] : []
 const ways = [s.ways & 1 && 'a ship to another star first', s.ways & 2 && 'every capital', s.ways & 4 && `most points after turn ${s.turns}`].filter(Boolean)
-return { title: s.ways & 4 ? `Turn ${s.turn} of ${s.turns}` : `Turn ${s.turn}`, lines: [...ageLines, line(ways.length ? `To win: ${ways.join(', or ')}` : 'Nobody can win; the game goes on'), line(`Yours ${s.nations[0].score}${best >= 0 ? `, best rival met ${best}` : ''}`)], more: [`Points: city ${rules.tuning.scorePerCity}, citizen ${rules.tuning.scorePerCitizen}, technology ${rules.tuning.scorePerTech}, wonder ${rules.tuning.scorePerWonder}, ${rules.tuning.culturePerPoint} culture 1, ${rules.tuning.tilesPerPoint} tiles of land 1`] }
+return { title: s.ways & 4 ? `Turn ${s.turn} of ${s.turns}` : `Turn ${s.turn}`, lines: [line(ways.length ? `To win: ${ways.join(', or ')}` : 'Nobody can win; the game goes on'), line(`Yours ${s.nations[0].score}${best >= 0 ? `, best rival met ${best}` : ''}`)], more: [`Points: city ${rules.tuning.scorePerCity}, citizen ${rules.tuning.scorePerCitizen}, technology ${rules.tuning.scorePerTech}, wonder ${rules.tuning.scorePerWonder}, ${rules.tuning.culturePerPoint} culture 1, ${rules.tuning.tilesPerPoint} tiles of land 1`] }
 }
 const lines = cities.map((c) => line(`${signed(c.yield[at])} ${c.name}`))
 if (!cities.length) lines.push(line('No city yet. Found one with your Settler.'))
@@ -253,6 +258,8 @@ const key = { found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'E', upg
 return { title: el.querySelector('span').innerHTML, lines: [why ? bad(why) : does ? line(does) : '', key ? line(`Key: ${key}`) : ''], more: [] }
 }
 
+const policy = (i) => ({ title: rules.cards[i].name, lines: [line(rules.cards[i].text), line(cardNow(i))], more: [] })
+
 const term = (code) => {
 const kind = Math.floor(code / 100) % 10, resource = kind === 2 ? rules.resources[code % 100] : null, span = rules.tuning.friendTurns
 const [title, text] = [
@@ -270,7 +277,7 @@ return { title, lines: [line(text)], more: [] }
 
 const label = (el) => ({ title: el.querySelector('span').innerHTML, lines: el.dataset.why ? [bad(el.dataset.why)] : [], more: [] })
 const rule = (i) => ({ title: ruleNames[i], lines: [line(rulePages(rules.tuning)[i].text)], more: [] })
-const kinds = { resource, tile, unit, city, foe, stat: statTip, tech, item, nation, rival, winning, next, main, order, label, term, rule, source, civic: (id) => civicTip(id, spearEdge) }
+const kinds = { age, resource, tile, unit, city, foe, stat: statTip, tech, item, nation, rival, winning, next, main, order, label, term, rule, source, policy, civic: (id) => civicTip(id, spearEdge) }
 
 const area = (hex) => {
 const [x, y] = place(hex, .2), next = place(hex + 1, .2)
@@ -351,6 +358,7 @@ const land = (t) => t.resource >= 0 ? `Resources:${t.resource}` : `Land:${t.impr
 const how = (name) => `Rules:${ruleNames.indexOf(name)}`
 const of = {
 stat: () => how({ gold: 'Gold', culture: 'Borders and land', science: 'Eurekas and inspirations', turn: 'Winning' }[id]),
+age: () => how('Ages'),
 foe: () => how('Battle'),
 city: () => how('Cities under attack'),
 tech: () => `Technologies:${id}`,
@@ -367,7 +375,7 @@ rule: () => `Rules:${id}`,
 return of[kind]?.()
 }
 
-const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=civic], [data-act=produce], #pick-nation label, #nations-body article, #nations-button, #main, #side .orders button:has(> .icon), #deal [data-act=term], [data-rule], #side.city .yields .yield'
+const targets = '[data-key], .age-mark, #stats > *, #open-research, [data-act=study], [data-act=civic], [data-act=produce], #pick-nation label, #nations-body article, #nations-button, #main, #side .orders button:has(> .icon), #deal [data-act=term], [data-rule], #side [data-act=lay], #government .pocket [data-act=lay], #side.city .yields .yield'
 
 const read = (el) => {
 const d = el.dataset
@@ -381,6 +389,8 @@ return [c ? 'city' : 'unit', id]
 }
 if (el.matches('#side .yields .yield')) return ['source', [...el.parentElement.children].indexOf(el)]
 if (d.act === 'term') return ['term', +d.b]
+if (d.act === 'lay') return ['policy', +d.b]
+if (d.act === 'ages') return ['age', 0]
 if (el.id === 'main') return el.querySelector('small') ? ['next', 0] : fine() ? ['main', 0] : null
 if (el.matches('.orders button')) return [fine() ? 'order' : 'label', el]
 if (el.id === 'nations-button') return ['winning', el.querySelector('.near') ? 1 : 0]

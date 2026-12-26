@@ -5,6 +5,7 @@ import { endMoment, goldLeft, pump } from './moments.js'
 import { agree, $, atWar, fill, fine, game, idle, inTurns, itemName, minorOf, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water, choosable, picking } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
 import { swapMate, swapSign, trace } from './way.js'
+import { closeCards } from './cards.js'
 import { barsCity, buildSites, drawHint, drawHover, drawNews, errand, pending } from './panels.js'
 import { minorAt } from './city-states.js'
 import { advice } from './sites.js'
@@ -26,6 +27,7 @@ const step = pairWait() ?? nextStep()
 if (up && (keyed || step.label === 'End turn')) return
 if (!step.sel && game.sel && game.sel.kind !== 'unit') choose(null)
 if (quick && ['End turn', 'Sleep until moved', 'Fire'].includes(step.label)) return
+if (step.sel?.kind === 'cards' && game.sel?.kind === 'cards') return quick ? undefined : closeCards()
 if (keyed && step.label === 'Sleep until moved') {
 choose(step.sel, step.hex)
 return refuse('Space skips this unit, Z puts it to sleep.')
@@ -257,11 +259,11 @@ if (sel) sound.play(sel.kind === 'city' ? 'select city' : sel.kind === 'unit' ? 
 const left = pending().find((p) => p.sel.kind === game.sel?.kind && p.sel.id === game.sel.id)
 if (left && !['pick', 'deal'].includes(left.sel.kind) && (sel?.kind !== left.sel.kind || sel.id !== left.sel.id)) game.passed.add(left.key)
 clearTimeout(game.glide)
-game.due = !sel && ['offer', 'land', 'site', 'spend', 'pick', 'research', 'civics', 'trade'].includes(game.sel?.kind) ? performance.now() + 250 : 0
+game.due = !sel && ['offer', 'land', 'site', 'spend', 'pick', 'research', 'civics', 'cards', 'trade'].includes(game.sel?.kind) ? performance.now() + 250 : 0
 game.full = full
 game.back = ['offer', 'land', 'site', 'spend', 'pick'].includes(sel?.kind) && (sel.kind !== game.sel?.kind || sel.id !== game.sel.id) ? game.sel : null
 game.sel = sel
-if (game.moment?.done && game.finished?.some((d) => d.branch === { research: 'techs', civics: 'civics' }[sel?.kind])) endMoment()
+if (game.moment?.done && game.finished?.some((d) => d.branch === { research: 'techs', civics: 'civics', cards: 'civics' }[sel?.kind])) endMoment()
 game.armed = game.aim = -1, game.drop = null
 game.error = ''
 if (hex >= 0) game.world.focus(hex)

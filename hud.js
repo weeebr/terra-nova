@@ -21,7 +21,8 @@ import standIns from './pictures.js'
 import signs from './signs.js'
 import { studyPanel } from './study.js'
 import { tradePanel } from './routes.js'
-import { culture, drawGovernment, drawResearch, turnsToLearn } from './tree.js'
+import { cardsOwed, cardsPanel, drawGovernment } from './cards.js'
+import { culture, drawResearch, turnsToLearn } from './tree.js'
 import { drawFrame, drawMinimap } from './minimap.js'
 import { drawFlat } from './strategic.js'
 import { frameTiles } from './frame.js'
@@ -87,8 +88,8 @@ const study = s.studies.find(([t]) => t === s.research)
 const left = s.turns - s.turn
 const c = culture()
 const own = s.nations[0].age, deeds = s.nations[0].deeds, { ageTurns, ageDark, ageGolden } = game.rules.tuning
-const score = ageTurns && deeds >= 0 ? deeds >= ageGolden ? `${deeds} deeds` : `${deeds}/${deeds < ageDark ? ageDark : ageGolden}` : ''
-const age = ageTurns && s.turn > ageTurns && own !== undefined ? fill('age-mark', { age: ['dark', 'normal', 'golden', 'heroic'][own + 1], name: `${['Dark Age', 'Normal Age', 'Golden Age', 'Heroic Age'][own + 1]} ${score}` }) : score && fill('age-count', { name: score, tip: `Deeds toward your next age, counted at turn ${ageTurns}: under ${ageDark} brings a dark age, ${ageGolden} or more a golden age.` })
+const score = deeds >= ageGolden ? String(deeds) : `${deeds}/${deeds < ageDark ? ageDark : ageGolden}`, first = s.turn <= ageTurns || own === undefined
+const age = ageTurns && deeds >= 0 ? fill('age-mark', { age: first ? 'first' : ['dark', 'normal', 'golden', 'heroic'][own + 1], name: first ? 'Deeds' : ['Dark Age', 'Normal Age', 'Golden Age', 'Heroic Age'][own + 1], score, icon: icon(`age-${first ? 'normal' : ['dark', 'normal', 'golden', 'heroic'][own + 1]}`) }) : ''
 const studied = c?.open.find(([id]) => id === c.current), learning = c?.current >= 0 ? game.rules.civics[c.current].name : ''
 const boost = (e) => e ? e[2] ? 'lit' : 'open' : ''
 const year = calendar(s)
@@ -124,13 +125,13 @@ const step = study ?? nextStep()
 if (step.label === 'End turn' || step.sel?.kind === 'deal' || step.sel?.kind === 'pick' && game.warned.has(`pick${step.sel.id}:${s.turn}`)) return
 const settler = step.label === 'Found city' && !step.sel && ownUnits().find((u) => u.found)
 const sel = settler ? { kind: 'unit', id: settler.id, type: settler.type, owner: 0 } : step.sel
-if (!sel || !study && ['research', 'civics'].includes(sel.kind)) return
+if (!sel || !study && ['research', 'civics', 'cards'].includes(sel.kind)) return
 if (sel.kind === 'trade') {
 const key = `auto:trade:${s.turn}`
 if (game.passed.has(key)) return
 game.passed.add(key)
 }
-if (step.label === 'City can strike') return step.run()
+if (step.label === 'City can strike' || sel.kind === 'cards' && narrow.matches) return step.run()
 const hex = settler ? settler.hex : step.hex
 game.sel = sel
 game.full = false
@@ -142,9 +143,9 @@ if (at >= 0) game.world.focus(at, undefined, 0, narrow.matches ? ($('side').getB
 
 const toStudy = () => {
 const s = game.state, c = culture()
-if (!(s.research < 0 && s.studies.length) && !(c?.current < 0 && c.open.length) || game.moment && $('moment').classList.contains('stage') || game.sel?.kind === 'city' && !game.due) return
+if (!(s.research < 0 && s.studies.length) && !(c?.current < 0 && c.open.length) && !cardsOwed() || game.moment && $('moment').classList.contains('stage') || game.sel?.kind === 'city' && !game.due) return
 const step = nextStep()
-if (['research', 'civics'].includes(step.sel?.kind) && !game.passed.has(`auto:${step.label}:${s.turn}`)) return step
+if (['research', 'civics', 'cards'].includes(step.sel?.kind) && !game.passed.has(`auto:${step.label}:${s.turn}`)) return step
 }
 
 const siloOrders = (t) => {
@@ -174,12 +175,12 @@ paint($('war'), askPanel())
 }
 if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
 const managing = city?.owner === 0 && game.manage === city.id
-const html = drawDecide() || war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : game.sel?.kind === 'trade' ? tradePanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
+const html = drawDecide() || war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : game.sel?.kind === 'trade' ? tradePanel() : game.sel?.kind === 'cards' ? cardsPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
 document.body.classList.toggle('selected', !!html)
 $('side').hidden = !html
 $('side').classList.toggle('city', city?.owner === 0 && !managing)
 $('side').classList.toggle('full', game.full && !managing)
-$('side').classList.toggle('choice', !managing && ['research', 'civics', 'trade', 'pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind))
+$('side').classList.toggle('choice', !managing && ['research', 'civics', 'cards', 'trade', 'pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind))
 const key = game.sel ? game.sel.kind + (game.sel.id ?? game.sel.hex) : ''
 const fresh = $('side').key !== key
 $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''

@@ -9,7 +9,7 @@ import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
 import { pinicon, rename, unpin } from './rename.js'
 import { endMoment, showMoment, takeVow } from './moments.js'
-import { $, beside, game, inTurns, minorOf, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warPick, warQuestion, warReasons } from './page.js'
+import { $, beside, game, inTurns, minorOf, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warPick, warQuestion, warReasons, narrow } from './page.js'
 import { drawHint, drawNews, waitingAsk } from './panels.js'
 import { choose, nextIdle, note, refuse, select, claim } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
@@ -23,7 +23,8 @@ import { setLens } from './lens.js'
 import { produce, reorder, toggleQueue } from './queue.js'
 import { drawEmpire, openEmpire } from './empire.js'
 import { faithAct } from './religion.js'
-import { culture, drawGovernment, drawResearch, layCard, openGovernment, openResearch, openStudy } from './tree.js'
+import { layCard, drawGovernment, openGovernment, pickCard, pickSlot, seatCards, takeCard, undoCards } from './cards.js'
+import { culture, drawResearch, openResearch } from './tree.js'
 import { reward } from './reward.js'
 
 export const actions = {
@@ -267,7 +268,7 @@ place: ({ b }, button) => {
 for (const open of document.querySelectorAll('dialog[open]')) open.close()
 game.world.focus(+b)
 },
-research: () => openStudy('research'),
+research: () => openResearch(),
 waits: () => {
 const ask = waitingAsk()
 for (const open of document.querySelectorAll('dialog[open]')) open.close()
@@ -406,7 +407,7 @@ game.branch = b
 drawResearch()
 actions.studying()
 },
-civics: () => openStudy('civics'), tree: ({ b }) => openResearch(b),
+civics: () => openResearch('civics'), tree: ({ b }) => openResearch(b),
 civic: ({ b }) => {
 const c = culture()
 if (c.known.includes(+b)) return
@@ -415,21 +416,20 @@ $('research').close(); if (game.sel?.kind === 'civics') choose(null)
 if (+b !== c.current) say([verbs.civic, +b, 0])
 },
 slot: ({ b }) => {
+if (narrow.matches) return pickSlot(+b)
 if (!game.draft) return
 const c = culture()
 if (game.slot === +b && game.draft[+b] >= 0 && (c.free || c.slots[+b][1] < 0)) game.draft[+b] = -1
 game.slot = +b
 drawGovernment()
 },
-lay: ({ b }) => layCard(+b, $('government-body').querySelector(`.hand [data-b="${b}"]`)),
-seat: async () => {
-if (game.busy || !game.draft) return
-const want = [...game.draft], had = culture().slots.map((slot) => slot[1])
-for (const [i, card] of had.entries()) if (card >= 0 && want[i] !== card && !await say([verbs.card, i, -1])) return
-for (const [i, card] of want.entries()) if (card >= 0 && had[i] !== card && !await say([verbs.card, i, card])) return
-game.draft = undefined
-$('government').close('seated')
+lay: ({ b }) => {
+if (!$('government').open) return takeCard(+b)
+return narrow.matches ? pickCard(+b) : layCard(+b, $('government-body').querySelector(`.hand [data-b="${b}"]`))
 },
+undo: () => undoCards(),
+seat: () => seatCards(),
+allcards: () => openGovernment(),
 cardkind: ({ b }) => {
 game.cardKind = b
 drawGovernment()

@@ -1,8 +1,6 @@
 import { actions } from './actions.js'
-import { draw } from './hud.js'
-import { $, eras, fill, game, icon, inTurns, narrow, noUnlocks, paint, turnsFor, yieldNames } from './page.js'
-import { barred, drawWaits } from './panels.js'
-import { choose } from './play.js'
+import { $, eras, fill, game, icon, inTurns, narrow, noUnlocks, paint, turnsFor } from './page.js'
+import { drawWaits } from './panels.js'
 
 import { cardHeight, civicMarks, queuePlaces, techMarks } from './tree-marks.js'
 export const unlocks = (name) => {
@@ -28,8 +26,6 @@ lit: e[2] ? 'data-lit' : '', title: e[2] ? `${word} earned: ${deed}` : `${word}:
 text: (e[2] || e[1] < 2 ? deed : `${deed} (${e[0]}\u00a0of\u00a0${e[1]})`).replace(/^./, (c) => c.toUpperCase()),
 })
 }
-
-export const openStudy = (kind) => choose(game.sel?.kind === kind ? null : { kind }, -1)
 
 export const openResearch = (branch = 'techs') => {
 game.branch = branch
@@ -61,101 +57,6 @@ chip.ariaPressed = on
 }
 
 export const culture = () => game.rules.civics && game.state.civics
-
-export const fits = (kind, card) => kind === 2 || game.rules.cards[card].kind === (kind ? 'economic' : 'military')
-export const openGovernment = (governing) => {
-game.passed.add(`government:${game.state.turn}`)
-$('government').returnValue = ''
-game.governing = !!governing
-game.draft = undefined
-game.cardKind = ''
-game.slot = Math.max(0, culture().slots.findIndex(([, card]) => card < 0))
-$('government').returnValue = ''
-$('government').showModal()
-requestAnimationFrame(() => setTimeout(() => {
-draw()
-$('government').querySelector('[data-act=lay]')?.focus({ preventScroll: true })
-}))
-}
-
-export const slotSigns = ['i-melee', 'i-gold', 'i-capital']
-
-export const cardYields = (cards) => {
-const mine = game.state.cities.filter((x) => x.owner === 0).length, sum = [0, 0, 0, 0, 0]
-for (const effect of cards.flatMap((i) => game.rules.cards[i]?.effects ?? [])) {
-if (effect.does !== 'yield' || effect.soldier || effect.with) continue
-effect.yield.forEach((n, y) => sum[y] += n * (effect.capital ? Math.min(1, mine) : mine))
-}
-return sum
-}
-
-export const drawGovernment = () => {
-const c = culture(), r = game.rules
-if (!c) return $('government').close()
-const held = r.governments[c.government]
-const locked = !c.free && c.government >= 0
-const short = barred(c.price)
-const now = c.slots.map(([, card]) => card)
-if (!game.draft || game.base !== `${c.government}:${now}`) game.draft = [...now]
-game.base = `${c.government}:${now}`
-const draft = game.draft, kind = c.slots[game.slot]?.[0] ?? 2, cities = game.state.cities.filter((x) => x.owner === 0).length
-const signs = (gov) => ['military', 'economic', 'wildcard'].map((key, i) => fill('sign', { kind: ['m', 'e', 'w'][i], icon: slotSigns[i] }).repeat(gov[key])).join('')
-$('government-name').textContent = game.governing ? 'Choose a government' : 'Government'
-const first = c.government < 0 && !game.governing && r.governments[0]
-$('government-free').textContent = first ? '' : `${c.free ? 'Changes are free this turn.' : `${!c.unrest && now.some((card) => card < 0) ? 'Empty places fill free. ' : ''}Changes cost ${c.price} gold.`}${c.unrest ? ` Unrest: ${inTurns(c.unrest)}.` : ''}${!c.free && short ? ` ${short}.` : ''}`
-const shade = (i) => r.cards[i].dark ? ' k-shade' : ''
-const card = (i, values) => {
-const total = cardYields([i]).flatMap((n, y) => n ? [`+${n} ${yieldNames[y].toLowerCase()}`] : []).join(', ')
-return fill(values.off ? 'card-off' : 'card', { b: i, kind: r.cards[i].kind[0], name: r.cards[i].name, text: r.cards[i].text, tip: `${r.cards[i].text}${total ? `\nNow: ${total} in ${cities} ${cities === 1 ? 'city' : 'cities'}.` : ''}`, ...values, mood: `${values.mood ?? ''}${shade(i)}${c.new.cards.includes(i) && !game.passed.has(`seen:${i}`) ? ' fresh' : ''}` })
-}
-const rows = [0, 1, 2].map((row) => {
-const holders = c.slots.map(([slotKind], i) => slotKind !== row ? '' : fill('holder', { b: i, kind: ['m', 'e', 'w'][row], mood: !c.free && now[i] >= 0 ? ' shut' : '', pressed: String(i === game.slot && (c.free || now[i] < 0)), name: ['Military', 'Economic', 'Wildcard'][row], icon: slotSigns[row], card: draft[i] < 0 ? '' : fill('laid', { b: draft[i], mood: shade(draft[i]), kind: r.cards[draft[i]].kind[0], name: r.cards[draft[i]].name, text: r.cards[draft[i]].text }) })).join('')
-return holders && fill('bench', { kind: ['m', 'e', 'w'][row], icon: slotSigns[row], holders })
-}).join('')
-const hand = c.cards.filter((i) => !game.cardKind || r.cards[i].kind === game.cardKind).sort((a, b) => r.cards[b].kind.localeCompare(r.cards[a].kind)).map((i) => {
-const at = draft.indexOf(i)
-return card(i, { pressed: String(at >= 0), mood: kind !== 2 && fits(kind, i) ? ' fit' : '', off: !c.slots.some(([slot], place) => (c.free || now[place] < 0) && fits(slot, i)) || !c.free && now.includes(i) })
-}).join('')
-const kinds = ['', 'military', 'economic'].map((value) => fill('card-kind', { b: value, pressed: String(value === game.cardKind), name: { '': 'All', military: 'Military', economic: 'Economic' }[value] })).join('')
-const sum = cardYields(draft).flatMap((n, y) => n ? [fill('stat', { icon: icon(yieldNames[y]), value: `+${n}` })] : []).join('')
-const unlock = c.free ? '' : fill(short ? 'unlock-off' : 'unlock', { price: c.price })
-const change = c.governments.length < 2 ? '' : fill('govern', { text: 'Change government' })
-const tiers = [...new Set(r.governments.map((x) => x.military + x.economic + x.wildcard))].sort((a, b) => a - b).map((size) => fill('tier', { plates: r.governments.flatMap((gov, id) => {
-if (gov.military + gov.economic + gov.wildcard !== size) return []
-const known = c.governments.includes(id)
-return [fill(!known || locked && id !== c.government ? 'gov-off' : 'gov', { id, pressed: String(id === c.government), name: gov.name, text: known ? gov.text : `Opens with ${gov.civic}`, mood: known ? '' : ' k-dark', signs: signs(gov) })]
-}).join('') })).join('')
-const seen = draft[game.slot] >= 0 ? r.cards[draft[game.slot]] : null
-const said = seen ? fill('laidsay', { name: seen.name, text: seen.text }) : ''
-if (first) return paint($('government-body'), fill('first-government', { gov: first.name, text: first.text, signs: signs(first), civic: first.civic,
-cards: r.cards.map((x, i) => x.civic === first.civic ? card(i, { pressed: 'false', mood: '', off: true }) : '').join('') }))
-paint($('government-body'), game.governing ? fill('ladder', { tiers, back: (locked ? unlock : '') + fill('govern', { text: 'Back to cards' }) }) : fill('council', { gov: held?.name ?? '', text: held?.text ?? '', signs: c.slots.map(([slot]) => fill('sign', { kind: ['m', 'e', 'w'][slot], icon: slotSigns[slot] })).join(''), change, rows, said, sum, unlock, off: String(!(c.free && now.includes(-1)) && draft.every((card, i) => card === now[i])), kinds, hand: hand || fill('small', { text: 'No card yet.' }) }))
-const confirm = $('government-body').querySelector('[data-act=seat]')
-if (confirm) confirm.disabled = confirm.dataset.off === 'true'
-}
-
-export const layCard = (card, from) => {
-if (!game.draft) return
-const c = culture(), draft = game.draft, now = c.slots.map((slot) => slot[1])
-if (!fits(c.slots[game.slot]?.[0] ?? 2, card) || draft[game.slot] >= 0 && !from) {
-const free = c.slots.findIndex(([kind], i) => draft[i] < 0 && fits(kind, card))
-if (free >= 0) game.slot = free
-else if (!fits(c.slots[game.slot]?.[0] ?? 2, card)) game.slot = c.slots.findIndex(([kind]) => fits(kind, card))
-}
-const at = game.slot
-if (at < 0 || !c.free && (now[at] >= 0 || now.includes(card))) return
-const start = from?.getBoundingClientRect()
-const was = draft.indexOf(card)
-if (was >= 0) draft[was] = -1
-draft[at] = was === at ? -1 : card
-const empty = draft.findIndex((x) => x < 0)
-if (draft[at] >= 0 && empty >= 0) game.slot = empty
-drawGovernment()
-const laid = $('government-body').querySelector(`.holder[data-b="${at}"] .k-card`)
-if (!laid || !start) return
-const end = laid.getBoundingClientRect()
-laid.animate([{ translate: `${start.x - end.x}px ${start.y - end.y}px`, scale: start.width / end.width, transformOrigin: '0 0' }, { translate: '0', scale: 1, transformOrigin: '0 0' }], { duration: 200, easing: 'ease-out' })
-}
 
 export const needsOf = (t, list = game.rules[game.branch]) => list[t].needs.map((name) => list.findIndex((x) => x.name === name))
 
