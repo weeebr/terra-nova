@@ -177,7 +177,7 @@ if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 5; k++) { c
 if (burnt) for (let k = 0; k < 7; k++) { const a = k * 2.4, d = k ? .2 + (k % 3) * .14 : 0, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; put('fire', x, z, 1.7); for (let j = 0; k < 4 && j < 5; j++) put('plume', x, z, 2.5 - j * .2, 0, { y: heightOf(x, z) + .2 + j * .06, phase: j / 5 + k * .07 }) }
 for (const side of city.capital ? [-1, 1] : [-1]) { const x = X[h] + side * (planned ? .16 : .2), z = Z[h] + (planned ? .14 : .2); put('banner', x, z, (city.capital ? 1.3 + size * .2 : .8 + size * .2) * (planned ? .55 : era > 2 ? .62 : 1), 0, { tint, mode: 2, from: [x, 0, z, -9] }) }
 for (const flag of out.get('banner')) flag[10] = flag[1]
-for (let k = 0; k < Math.min(7, 2 + city.people / 3); k++) { const a = k * Math.PI / 3 + roll(k, 38), d = .2 + roll(k, 39) * .18; roam(k % 5 === 4 ? 'dog' : 'walker', X[h] + Math.cos(a) * d, Z[h] + Math.sin(a) * d, .55, .12) }
+for (let k = 0; k < Math.min(7, 2 + city.people / 3); k++) { const a = k * Math.PI / 3 + roll(k, 38), d = .2 + roll(k, 39) * .18; roam('walker', X[h] + Math.cos(a) * d, Z[h] + Math.sin(a) * d, .55, .12) }
 return out
 }
 const trees = (kinds, count, reach = .92, scale = 1) => { for (let i = 0; i < count; i++) { const a = i * 2.39996 + roll(0, 40) * 6, d = reach * Math.sqrt((i + .4) / count), x = X[h] + Math.cos(a) * d + (roll(i, 41) - .5) * .3, z = Z[h] + Math.sin(a) * d + (roll(i, 42) - .5) * .3; if (stream(h, x, z) > .13 && heightOf(x, z) > .03 && !(resource === 'Spices' && d < .6) && !((resource === 'Furs' || resource === 'Deer') && d < .48)) put(kinds[Math.floor(roll(i, 43) * kinds.length)], x, z, scale * (.7 + roll(i, 44) * .9), roll(i, 45) * 6) } }
@@ -237,7 +237,7 @@ const plot = landWorks[work] ? work : work !== 'Geothermal Plant' && (workModels
 if (plot) {
 const style = townStyles[live.kin[t.owner]] ?? 'marble'
 const grove = resource === 'Bananas', bent = grove ? 0 : ['Mine', 'Quarry', 'Pasture', 'Lumber Mill'].includes(work) ? (roll(2, 50) - .5) * .6 : heading, on = (dx, dz) => [X[h] + Math.cos(bent) * dx + Math.sin(bent) * dz, Z[h] - Math.sin(bent) * dx + Math.cos(bent) * dz]
-landWorks[plot]({ roll, grove, lode: lodes[resource], era: live.reached[t.owner], tint: ink(t.owner), house: (side) => `${style}Home0${side}`, herd: !animals[resource],
+landWorks[plot]({ roll, grove, lode: lodes[resource], era: live.reached[t.owner], tint: ink(t.owner), house: (side) => `${style}Home0${side}`,
 set: (kind, dx, dz, size = 1, turn = 0, look) => { const [x, z] = on(dx, dz); if (stream(h, x, z) > .13) put(kind, x, z, size, bent + turn, look) },
 roam: (kind, dx, dz, size, range) => roam(kind, ...on(dx, dz), size, range) })
 }
@@ -283,7 +283,7 @@ if (resource === 'Furs') for (let i = 0; i < 2; i++) { const a = heading + 1 + i
 if (t.cliff) near[h].forEach((n, d) => { if (n < 0 || !tiles[n] || tiles[n].terrain > lake) return; for (let i = 0; i < 3; i++) { const a = Math.atan2(Z[n] - Z[h], X[n] - X[h]) + (i - 1) * .3 + (roll(d * 3 + i, 81) - .5) * .2, far = 1.02 + roll(d * 3 + i, 82) * .13; put('rock', X[h] + Math.cos(a) * far, Z[h] + Math.sin(a) * far, 1 + roll(d * 3 + i, 83) * 1.3, roll(d * 3 + i, 84) * 6, { y: .004 }) } })
 if (work || t.site || t.bare || (t.feature && t.feature !== 5)) return out
 if (t.hills && !lodes[resource]) for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 78, .42); if (stream(h, x, z) > .15) put(i < 2 ? 'rock' : 'stones', x, z, i < 1 ? 1.7 + roll(i, 79) * .8 : i < 2 ? 1.2 + roll(i, 79) * .8 : 1.7, roll(i, 80) * 6) }
-if (t.terrain === desert) { for (let i = 0; i < (lodes[resource] ? 0 : 8); i++) { const [x, z] = spot(i, 62); if (stream(h, x, z) > .15) put(i < 2 ? (roll(i, 63) < .55 ? 'cactus' : 'rock') : i < 5 ? 'stones' : 'tuft', x, z, .9 + roll(i, 64) * .4, roll(i, 65) * 6) } if (roll(0, 66) < .13) for (let i = 0; i < 2; i++) roam(i ? 'camelDarkWild' : 'camelWild', X[h] + i * .2, Z[h], .72, .3) }
+if (t.terrain === desert) { for (let i = 0; i < (lodes[resource] ? 0 : 8); i++) { const [x, z] = spot(i, 62); if (stream(h, x, z) > .15) put(i < 2 ? (roll(i, 63) < .55 ? 'cactus' : 'rock') : i < 5 ? 'stones' : 'tuft', x, z, .9 + roll(i, 64) * .4, roll(i, 65) * 6) } }
 else if (t.terrain === snow) trees(['rock', 'snowFir', 'drift', 'stones', 'drift', 'snowSpruce'], 9, .85, .7)
 else {
 const drift = (kinds, count, salt, reach, scale) => { const [cx, cz] = spot(salt, 71, .68); for (let i = 0; i < count; i++) { const a = i * 2.39996 + salt, d = reach * Math.sqrt((i + .5) / count), x = cx + Math.cos(a) * d * 1.5, z = cz + Math.sin(a) * d * .8; if (stream(h, x, z) > .13 && heightOf(x, z) > .03) put(kinds[i % kinds.length], x, z, scale * (.8 + roll(i + salt * 40, 72) * .5), roll(i, 73 + salt) * 6) } }
@@ -291,7 +291,6 @@ drift(t.terrain === tundra ? ['tuft', 'tuft', 'meadow'] : ['meadow', 'tuft', 'me
 drift(t.terrain === tundra ? ['stones', 'tuft'] : t.terrain === plains ? ['tuft', 'meadow', 'tuft'] : ['flower', 'meadow', 'flower'], 8, 2, .2, 1.1)
 drift(roll(0, 74) < .5 ? ['stones', 'tuft', 'stones'] : ['bush', 'tuft', 'bush'], 5, 3, .14, t.terrain === plains ? 1 : .9)
 if (roll(0, 67) < .3) drift(cool ? ['fir', 'spruce'] : t.terrain === plains ? ['birch', 'linden'] : ['oak', 'birch', 'elm'], 4, 4, .14, .68)
-if (!resource && roll(0, 68) < .17) { const kind = t.terrain === tundra ? 'deer' : t.terrain === plains ? 'horse' : roll(1, 68) < .5 ? 'deer' : 'sheep'; for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 69, .35); roam(`${i % 2 && twins[kind]?.[0] || kind}Wild`, x, z, .62, .22) } }
 if (roll(0, 70) < .08) for (let i = 0; i < 4; i++) put('bird', X[h] + i * .07, Z[h] - i * .06, .75, 0, { mode: 4, range: .7 + i * .05, y: .75, phase: roll(1, 70) + i * .003 })
 }
 return out

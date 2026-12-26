@@ -50,7 +50,7 @@ if (era >= 4) set('works', -.34, -.28, .5, 0, { tint })
 roam('worker', .02, .2, .7, .14)
 roam('worker', -.22, .1, .7, .08)
 },
-Pasture: ({ set, roll, house, era, roam, tint, herd }) => {
+Pasture: ({ set, roll, house, era, roam, tint }) => {
 for (let i = 0; i < 26; i++) { const a = i * Math.PI / 13; if (i !== 5 && i !== 6) set('railing', Math.cos(a) * .68, Math.sin(a) * .68, .98, Math.PI / 2 - a) }
 set('barn', -.04, -.46, 1.55, 0, { tint })
 set(house('a'), -.02, .47, .86, 3.14, { tint })
@@ -63,7 +63,6 @@ set('woodpile', -.3, .38, .9, .4)
 set('oak', -.47, .06, .46)
 if (era >= 4) { set('grainSilo', .46, -.2, .95); set('tractor', .14, .54, 1.2, 1) }
 else set('cart', .16, .54, 1.1, .3)
-if (herd) for (const [i, [kind, x, z, size]] of [['cow', -.22, -.08, .84], ['cowPied', .06, -.24, .76], ['cow', .2, .06, .8], ['calf', .28, .16, .84], ['sheep', -.3, .14, .86], ['sheepGraze', -.17, .22, .86], ['lamb', -.25, .26, .86], ['sheep', .02, .2, .8], ['sheepGraze', -.1, -.14, .8]].entries()) roam(kind, x + (roll(i, 53) - .5) * .08, z + (roll(i, 54) - .5) * .08, size, .07)
 },
 Quarry: ({ set, house, era, roam, tint }) => {
 set('quarrySteps', -.04, -.08, 1.4)

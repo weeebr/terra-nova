@@ -1,6 +1,6 @@
 import { $, game, yieldNames } from './page.js'
 import { drawLens, lensView } from './lens.js'
-import { badges, drawBadge, drawPin, pinned, siteSigns } from './pins.js'
+import { badges, drawPin, pinned } from './pins.js'
 import { place } from './hud.js'
 
 export const drawOverlay = () => {
@@ -12,7 +12,7 @@ $('lens-yields').setAttribute('aria-pressed', counting)
 }
 drawLens(lensView())
 badges.overlay.length = 0
-const marked = !!game.state && pinned() && localStorage.flat !== 'on', wanted = counting || marked || localStorage.flat !== 'on' && !!game.tiles?.some((t) => t?.site)
+const marked = !!game.state && pinned() && localStorage.flat !== 'on', wanted = counting || marked
 if (!wanted && !canvas.painted) return
 canvas.painted = wanted
 if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
@@ -27,7 +27,7 @@ const towns = new Set(game.state?.cities.map((c) => c.hex)), shown = Math.min(1,
 for (const tile of game.tiles) {
 if (!tile) continue
 const pin = marked && shown > 0 && tile.resource >= 0 && !towns.has(tile.hex)
-if (!pin && !counting && tile.site !== 2) continue
+if (!pin && !counting) continue
 const [x, y, depth] = project(tile.hex)
 if (depth <= 0 || x < -80 || x > innerWidth + 80 || y < -80 || y > innerHeight + 80) continue
 const sides = game.world.near[tile.hex].map(h => h >= 0 ? project(h) : null)
@@ -37,7 +37,6 @@ const low = Math.max(...sides.map(([, cy], k) => (cy + sides[(k + 1) % 6][1] + y
 const coin = Math.round(Math.min(27, Math.max(15, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .165)))
 const under = y + Math.max(size * .54 + coin * 1.1, Math.min(size * 1.06 + coin * 1.1, low - y - coin * 1.05))
 if (pin) drawPin(pen, x, under, coin, tile, shown)
-if (tile.site === 2 && localStorage.flat !== 'on') drawBadge(pen, x, under, coin * 1.3, siteSigns[tile.site])
 const flat = localStorage.flat === 'on'
 if (!counting || flat && (tile.site || towns.has(tile.hex) || game.state.cityStates?.some((c) => c.hex === tile.hex))) continue
 const lift = flat && tile.resource >= 0 ? size * .6 : 0
