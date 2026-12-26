@@ -393,9 +393,10 @@ const seed = randomSeed()
 const setup = { seed, nation: Math.floor(Math.random() * table.nations.length), world: Math.floor(Math.random() * table.worlds.length), rivals: 2, level: 1, rules: digest }
 const { engine } = await launch(setup)
 await engine.line('watch')
+await engine.line(`reveal ${+!!body.on}`)
 sim = { engine, run: `sim-${seed}-${Date.now()}` }
 }
-const word = body.do === 'step' ? 'step' : body.do === 'view' ? `view ${Math.trunc(+body.seat) || 0}` : 'full'
+const word = body.do === 'step' ? 'step' : body.do === 'view' ? `view ${Math.trunc(+body.seat) || 0}` : body.do === 'reveal' ? `reveal ${+!!body.on}` : 'full'
 const state = JSON.parse(await sim.engine.line(word))
 return Object.assign(state, { run: body.do === 'view' ? `${sim.run}-${state.watch.view}` : sim.run, rev: `${state.turn}`, level: 1 })
 }

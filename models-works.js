@@ -189,13 +189,34 @@ tulipsRed: shape((p) => { p.paint(0x5a4028); p.box(0, -.04, 0, .74, .046, .2); p
 tulipsPink: shape((p) => { p.paint(0x5a4028); p.box(0, -.04, 0, .74, .046, .2); p.paint(0x4f8a32); p.box(0, .006, 0, .72, .012, .18); p.paint(0xe66aa8, 'glow'); for (const z of [-.056, 0, .056]) for (let i = 0; i < 17; i++) p.ball(-.336 + i * .042, .032, z, .023, .02, .024, 5, 3) }),
 ditch: shape((p) => { p.paint(0x62803c); p.box(0, -.048, 0, .25, .049, .058); p.paint(0x3d86b4); p.box(0, -.045, 0, .252, .048, .044); p.paint(0x9fd0e4); for (const [x, z] of [[-.08, .008], [.02, -.01], [.09, .006]]) p.box(x, -.02, z, .034, .0234, .004); p.paint(0x55792f); for (const [x, z] of [[-.11, .027], [.04, -.028], [.1, .027]]) p.cone(x, 0, z, .009, 0, .03, 4) }),
 kampung: shape((p) => {
-p.paint(0x3f86a8, 'glow'); p.cone(0, -.03, 0, .2, .2, .034, 12)
-for (const [x, z] of [[-.08, -.05], [.08, -.02], [-.01, .08]]) {
-p.paint(timber); for (const dx of [-.03, .03]) for (const dz of [-.022, .022]) p.box(x + dx, 0, z + dz, .007, .044, .007)
-p.paint(wood); p.box(x, .044, z, .086, .045, .066); p.paint(thatch, 'roof'); p.cone(x, .089, z, .074, .002, .062, 4); p.paint(dark); p.box(x, .046, z + .034, .022, .03, .003)
+const post = (x, z, top) => { p.paint(0x5a3d26, 'wood'); p.box(x, -.05, z, .011, top + .05, .011); p.paint(0xdcf0f4, 'glow'); p.cone(x, -.004, z, .013, .011, .007, 6) }
+const roof = (x, z, w) => {
+const straw = [0xd2ae5e, 0xa9803c, 0xc79f50, 0x94702f, 0xb89044]
+const slope = (side) => Array.from({ length: 6 }, (_, r) => Array.from({ length: 9 }, (_, c) => { const u = c / 4 - 1, t = r / 5; return [x + u * (w * .5 + .014) * (1.04 - .04 * t), .122 + (1 - t) ** 1.5 * .058 + u * u * (.03 * (1 - t) + .004), z + side * (.004 + t * .062)] }))
+for (const side of [1, -1]) p.skin(slope(side), straw, () => [0, .7, side], 'plain')
+const front = slope(1), back = slope(-1)
+for (const c of [0, 8]) p.skin(front.map((row, r) => [row[c], back[r][c]]), Array(5).fill(0x8a5a34), () => [c ? 1 : -1, 0, 0], 'wood')
+p.paint(0x6b4a26, 'wood'); p.tube(front[0].map((at) => [...at, .0055]), 6)
 }
-p.paint(timber); p.box(.0, .034, .015, .17, .007, .02); p.tube([[.14, 0, .07, .008], [.155, .13, .08, .005]], 4)
-p.paint(0x4f8a3d); for (let i = 0; i < 5; i++) { const a = i * 1.26; p.ball(.155 + Math.cos(a) * .03, .135, .08 + Math.sin(a) * .03, .032, .006, .012, 6, 3) }
+const house = (x, z, w, wall) => {
+for (const dx of [-.5, 0, .5]) for (const dz of [-.5, .5]) post(x + dx * w, z + dz * .085, .05)
+p.paint(0x8a6238, 'wood'); p.box(x, .048, z, w + .026, .012, .11)
+p.paint(wall, 'wood'); p.box(x, .06, z, w, .072, .082)
+p.paint(0x3a2618); p.box(x - w * .18, .06, z + .042, .026, .05, .003); p.box(x + w * .24, .082, z + .042, .024, .024, .003)
+p.paint(0xe8d9a8); p.box(x + w * .24, .078, z + .043, .032, .004, .004)
+roof(x, z, w)
+}
+const walk = (from, to) => {
+const dx = to[0] - from[0], dz = to[1] - from[1], n = Math.ceil(Math.hypot(dx, dz) / .019)
+for (let i = 0; i <= n; i++) p.at(from[0] + dx * i / n, 0, from[1] + dz * i / n, Math.atan2(dx, dz), 1, () => { p.paint(i % 2 ? 0xb98c54 : 0xa47842, 'wood'); p.box(0, .05, 0, .046, .009, .016); if (!(i % 4)) for (const s of [-.019, .019]) post(s, 0, .05) })
+}
+house(-.135, -.035, .105, 0xa9713f)
+house(.04, -.125, .095, 0xc08a52)
+house(.15, .045, .1, 0x9a6438)
+walk([-.1, .03], [.02, -.005]); walk([.02, -.005], [.13, .105]); walk([.02, -.005], [.035, -.065])
+const hull = Array.from({ length: 4 }, (_, r) => Array.from({ length: 11 }, (_, c) => { const u = c / 5 - 1, wide = .03 * (1 - u * u) + .002, rim = .024 + .024 * u ** 4, side = [-1, -.55, .55, 1][r]; return [-.07 + u * .11, r === 1 || r === 2 ? .002 + .02 * u ** 4 : rim, .135 + side * wide + u * .012] }))
+p.skin(hull, [0x7a3f26, 0x5f3420, 0x7a3f26], (at) => [0, -.3, at[2] - .135], 'wood')
+p.paint(0xe0c48a, 'wood'); for (const x of [-.11, -.07, -.03]) p.box(x, .018, .135 + (x + .07) * .11, .011, .005, .046)
 }),
 salt: shape((p) => {
 for (let i = 0; i < 13; i++) { const x = (i / 12 - .5) * .96, z = .05 * Math.sin(i * 2.4), r = .045 + .04 * Math.abs(Math.sin(i * 7)); p.paint(i % 2 ? 0xf4f1e6 : 0xe6dfc8, 'stone'); p.cone(x, -.02, z, r * 1.25, r, .026 + .006 * (i % 3), 7) }

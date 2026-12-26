@@ -10,8 +10,8 @@ export const replay = async (state, sim) => {
 const orders = state.watch.orders
 if (!orders?.length || !state.nations[0].alive) return false
 const steps = plan(state, orders), fixed = steps.reduce((sum, s) => sum + (s.panel ? s.ms : 0), 0), loose = steps.reduce((sum, s) => sum + (s.panel ? 0 : s.ms), 0)
-const scale = loose ? Math.max(.35, Math.min(1.8, (Math.max(budget[0], Math.min(budget[1], fixed + loose)) - fixed) / loose)) : 1
-const alive = () => game.sim === sim && !sim.cut && sim.pace === 'follow'
+const fit = loose ? Math.max(.35, Math.min(1.8, (Math.max(budget[0], Math.min(budget[1], fixed + loose)) - fixed) / loose)) : 1
+const alive = () => game.sim === sim && !sim.cut && sim.follow
 const wait = async (ms) => {
 for (let left = ms; alive();) {
 const held = sim.paused || document.hidden || !!document.querySelector('dialog[open], #menu:popover-open')
@@ -25,17 +25,18 @@ let spent = 0
 for (const step of steps) {
 await wait(0)
 if (!alive()) break
-const began = performance.now(), rushed = spent > budget[2] - 1500, ms = rushed ? 0 : step.panel ? step.ms : step.ms * scale
-$('simline').textContent = words(step, state, shown)
-$('simline').hidden = false
+const factor = { slow: 1.6, normal: 1, fast: .5 }[sim.pace], scale = fit * factor
+const began = performance.now(), rushed = spent > (budget[2] - 1500) * factor, ms = rushed ? 0 : step.panel ? step.ms * factor : step.ms * scale
 if (!rushed) await aim(step, wait)
 if (!alive()) break
+$('simline').textContent = words(step, state, shown)
+$('simline').hidden = false
 for (const i of step.indices) played.add(i)
 const gone = apply(step, state, shown)
 draw()
 $('side').querySelector('.picked')?.classList.remove('picked')
 if (step.lit) light(step.lit)
-const moving = perform(shown, step.acts, voice(step.acts), scale < .8)
+const moving = perform(shown, step.acts, voice(step.acts), scale < .8 && !step.acts.some((act) => act.k === 'hit'))
 if (!rushed && step.acts.length) await Promise.race([moving, wait(3000)])
 await wait(ms - (performance.now() - began))
 shown.units = shown.units.filter((u) => !gone.has(u.id))
@@ -171,6 +172,7 @@ row.scrollIntoView({ block: 'center' })
 
 const words = ({ order, acts }, after, shown) => {
 const { v, a, b, hex } = order, rules = game.rules, me = nationName(0)
+const owned = (name) => `${name}${name.endsWith('s') ? "'" : "'s"}`
 const unitName = () => rules.units[(shown.units.find((u) => u.id === a) ?? after.units.find((u) => u.id === a))?.type ?? acts.find((act) => act.id === a)?.type]?.name ?? 'unit'
 const some = (name) => `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}`
 const town = (id) => (after.cities.find((c) => c.id === id) ?? shown.cities.find((c) => c.id === id))?.name ?? 'a city'
@@ -187,8 +189,8 @@ return name === 'Scout' ? `${me} scouts to the ${way}` : `${me} ${name === 'Sett
 const attack = () => {
 const hit = acts.find((act) => act.k === 'hit')
 if (!hit) return `${me} attacks with ${some(unitName())}`
-const foe = hit.foeType >= 0 ? `${nationName(hit.foe)}'s ${rules.units[hit.foeType].name}` : shown.cities.find((c) => c.hex === hit.at)?.name ?? 'a city'
-return `${me}'s ${unitName()} attacks ${foe}`
+const foe = hit.foeType >= 0 ? `${owned(nationName(hit.foe))} ${rules.units[hit.foeType].name}` : shown.cities.find((c) => c.hex === hit.at)?.name ?? 'a city'
+return `${owned(me)} ${unitName()} attacks ${foe}`
 }
 const builds = () => `${me} ${b < rules.firstBuilding ? `trains ${some(itemName(b))}` : `builds ${rules.buildings[b - rules.firstBuilding].wonder || rules.buildings[b - rules.firstBuilding].convert ? '' : 'a '}${itemName(b)}`} in ${town(a)}`
 const told = {
@@ -220,7 +222,7 @@ const told = {
 [verbs.harvest]: () => beside(`${me} harvests`),
 [verbs.plant]: () => beside(`${me} plants a forest`),
 [verbs.pave]: () => beside(`${me} lays a road`),
-[verbs.labour]: () => beside(`${me}'s ${unitName()} speeds up work`),
+[verbs.labour]: () => beside(`${owned(me)} ${unitName()} speeds up work`),
 [verbs.dedicate]: () => `${me} makes a dedication for the new age`,
 [verbs.recruit]: () => `${me} recruits a great person`,
 [verbs.patron]: () => `${me} pays for a great person`,
@@ -230,7 +232,7 @@ const told = {
 [verbs.spy]: () => `${me} sends a spy on a mission`,
 [verbs.nuke]: () => `${me} drops a nuclear bomb`,
 [verbs.fusion]: () => `${me} drops a thermonuclear bomb`,
-[verbs.use]: () => beside(`${me}'s great person acts`),
+[verbs.use]: () => beside(`${owned(me)} great person acts`),
 [verbs.patrol]: () => beside(`${me} sends an aircraft on patrol`),
 [verbs.paradrop]: () => beside(`${me} drops paratroops`),
 [verbs.airlift]: () => beside(`${me} airlifts ${some(unitName())}`),

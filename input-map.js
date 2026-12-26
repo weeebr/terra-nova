@@ -275,7 +275,7 @@ addEventListener("keydown", (e) => {
 if (!game.world || e.ctrlKey || e.metaKey || e.altKey) return;
 const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 const open = document.querySelector("dialog[open], #menu:popover-open");
-if (game.sim && key === " " && !open) {
+if (game.sim && key === " " && !open && e.target.role !== "checkbox") {
 e.preventDefault();
 return e.repeat || pauseSim();
 }

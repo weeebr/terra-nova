@@ -124,7 +124,7 @@ out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out i
 void main() {
 v_pos = animate(v_norm);
 int code = int(a_colour.a * 255. + .5);
-v_kind = code < 16 ? 1 : code == 32 ? 25 : code >= 20 && code < 23 ? code + 10 : code >= 40 && code < 64 ? (code < 44 ? 18 : code < 48 ? 20 : code < 52 ? 21 : code < 56 ? 22 : code < 60 ? 23 : 24) : code < 64 ? 2 : code < 96 ? 19 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code >= 176 && code < 204 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
+v_kind = code < 16 ? 1 : code == 36 ? 25 : code >= 20 && code < 23 ? code + 10 : code >= 40 && code < 64 ? (code < 44 ? 18 : code < 48 ? 20 : code < 52 ? 21 : code < 56 ? 22 : code < 60 ? 23 : 24) : code < 64 ? 2 : code < 96 ? 19 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code >= 176 && code < 204 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
 v_uv = v_kind == 18 || v_kind >= 20 ? a_pos.xyz : leafUv(code);
 v_second = a_pos.w;
 vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;

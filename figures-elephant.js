@@ -16,7 +16,7 @@ const far = m.level.seg > .3, lean = m.level.cut > .015
 const fine = far ? 1 : lean ? 2 : 3, round = far ? 6 : lean ? 12 : 15, limb = far ? 5 : lean ? 8 : 9
 const tone = rgb(body)
 const hide = (p) => mul(tone, (.82 + .2 * smooth(.3, 1.5, p[1])) * (.93 + .14 * noise(p[2] * 4 + p[0] * 3, p[1] * 4)))
-const skin = (dim = 1) => { m.paint(mul(tone, dim), 'coat'); m.code = 32 }
+const skin = (dim = 1) => { m.paint(mul(tone, dim), 'coat'); m.code = 36 }
 for (const [x, z, part] of legs) m.wrist(part, [[part, [[x, 1.3, z], [x, .7, z + .03], [x, .06, z]].map((p) => m.point(p))]], () => {
 const front = z > 0
 skin()

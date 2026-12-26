@@ -10,12 +10,13 @@ export const simulate = async (body) => {
 const sim = game.sim
 if (!sim) return
 if (sim.busy) {
-if (body.do === 'view') {
+if (body.do !== 'step') {
 sim.pending = body
 sim.cut = true
 }
 return
 }
+if (body.do === 'start') body.on = sim.full
 sim.busy = true
 sim.cut = false
 clearTimeout(sim.timer)
@@ -24,24 +25,26 @@ const state = await request('/sim', body)
 if (game.sim !== sim) return
 if (body.do === 'step') {
 const before = game.state
-const played = sim.pace === 'follow' && await replay(state, sim)
+const played = sim.follow && await replay(state, sim)
 if (game.sim !== sim) return
 game.news = []
 receive(state)
 draw()
-if (!played) follow(before)
+if (!played && sim.follow) follow(before)
+if (!sim.follow) endReplay()
 } else {
-const away = body.do === 'view' ? game.world.away() : narrow.matches ? 13 : 11
+const away = body.do === 'start' ? narrow.matches ? 13 : 11 : game.world.away(), held = body.do !== 'start' && (body.do === 'reveal' || !sim.follow) && game.world.view()
 await adopt(state)
 const home = game.state.cities.find((c) => c.owner === 0) ?? game.state.units.find((u) => u.owner === 0)
-if (home) game.world.jump(home.hex, away)
+if (held) game.world.restore(held)
+else if (home) game.world.jump(home.hex, away)
 }
 if (game.sim !== sim) return
 drawSim()
 if (state.ending) {
 openEnd()
 sim.timer = setTimeout(pulse, 8000)
-} else sim.timer = setTimeout(pulse, { follow: 300, fast: 600, slow: 2500 }[sim.pace])
+} else sim.timer = setTimeout(pulse, (sim.follow ? { slow: 800, normal: 300, fast: 100 } : { slow: 2500, normal: 1200, fast: 600 })[sim.pace])
 } catch (error) {
 if (game.sim !== sim) return
 game.error = error.message
@@ -56,6 +59,28 @@ sim.cut = false
 simulate(pending)
 }
 }
+}
+
+export const toggleFollow = () => {
+const sim = game.sim
+sim.follow = !sim.follow
+drawSim()
+if (!sim.follow) {
+sim.cut = true
+if (document.body.matches('.sim-order, .sim-choice')) game.sel = null
+endReplay()
+return draw()
+}
+game.world.release()
+const hex = game.state.watch.orders.findLast((o) => o.hex >= 0)?.hex ?? (game.state.cities.find((c) => c.owner === 0) ?? game.state.units.find((u) => u.owner === 0))?.hex
+if (hex !== undefined) game.world.focus(hex)
+if (!sim.busy) pulse()
+}
+
+export const toggleFull = () => {
+game.sim.full = !game.sim.full
+drawSim()
+simulate({ do: 'reveal', on: game.sim.full })
 }
 
 export const pulse = () => {
@@ -80,6 +105,7 @@ export const drawSim = () => {
 const { view, nations } = game.state.watch, paused = !!game.sim?.paused
 paint($('sim-nations'), nations.map(([type, alive], i) => fill(alive ? 'sim-nation' : 'sim-gone', { i, on: i === view, nation: fill('nation', { colour: css(game.colours[i] ?? fixedColours[game.rules.nations[type].name]) }), name: game.rules.nations[type].name })).join(''))
 for (const button of $('sim-pace').children) button.setAttribute('aria-pressed', button.dataset.b === game.sim?.pace)
+for (const [act, on] of [['simfollow', game.sim?.follow], ['simfull', game.sim?.full]]) document.querySelector(`#simbar [data-act="${act}"]`).setAttribute('aria-checked', !!on)
 const hold = $('sim-hold')
 hold.setAttribute('aria-pressed', !!paused)
 hold.setAttribute('aria-label', paused ? 'Play' : 'Pause')

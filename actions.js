@@ -15,7 +15,7 @@ import { choose, nextIdle, note, refuse, select, claim } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
 import { drawRoll, openRoll } from './roll.js'
 import { chart, confirmThen, drawNations, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner } from './screens.js'
-import { drawSim, pauseSim, pulse, simulate, stopSim } from './sim-watch.js'
+import { drawSim, pauseSim, pulse, simulate, stopSim, toggleFollow, toggleFull } from './sim-watch.js'
 import { routeSenders } from './routes.js'
 import { dealWords, drawDeal } from './deal.js'
 import './find.js'
@@ -53,18 +53,19 @@ if (game.state.ending) openEnd()
 },
 simulate: () => {
 $('home').close()
-game.sim = { timer: 0, pace: 'follow' }
+game.sim = { timer: 0, pace: 'normal', follow: true, full: false }
 document.body.classList.add('sim')
 simulate({ do: 'start' })
 },
 watch: ({ b }) => simulate({ do: 'view', seat: +b }),
 pace: ({ b }) => {
 game.sim.pace = b
-game.sim.cut = true
 drawSim()
 pulse()
 },
 simpause: () => pauseSim(),
+simfollow: () => toggleFollow(),
+simfull: () => toggleFull(),
 allnews: () => {
 game.allNews = !game.allNews
 drawNews()

@@ -478,7 +478,7 @@ live.goal.tilt = clamp(.62 + (away - 4) * .03, .62, 1.12)
 live.glide(h, away, dx, dy)
 return back
 },
-restore: (view) => { live.held = null; Object.assign(live.goal, view); live.wake() },
+view: () => ({ ...live.goal }), restore: (view) => { live.held = null; Object.assign(live.goal, view); live.wake() },
 drift: (on) => {
 if (on === !!live.drifting) return
 if (on) live.drifting = { at: performance.now(), x: live.goal.x, z: live.goal.z }

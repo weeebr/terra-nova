@@ -39,7 +39,7 @@ Missionary: [['preacherReady', .07, .12, 1.95], ['bannerman', -.11, -.13, 1.85]]
 Settler: [['wagon', -.06, 0, 1.2], ['pilgrim', .18, .24, 1.85], ['pilgrim', -.16, -.24, 1.85]],
 Builder: [['barrow', .16, -.1, 1.7], ['mason', .08, .12, 1.9], ['mason', -.08, -.13, 1.9]],
 Scout: [['ranger', -.02, .04, 1.95], ['hound', .18, -.11, 1.6]],
-Warrior: ['clubman', 3], Archer: ['archer', 3], Spearman: ['spearman', 3], Hoplite: ['hoplite', 3], Swordsman: ['swordsman', 3], Legionary: ['legionary', 3], Berserker: ['axeman', 3],
+Spy: [['spy', 0, 0, 2.05]], Warrior: ['clubman', 3], Archer: ['archer', 3], Spearman: ['spearman', 3], Hoplite: ['hoplite', 3], Swordsman: ['swordsman', 3], Legionary: ['legionary', 3], Berserker: ['axeman', 3],
 'Garde Impériale': ['gardeImperiale', 3], Janissary: ['janissary', 3], 'Pítati Archer': ['pitati', 3], Llanero: ['llanero', 2],
 'Battering Ram': [['batteringRam', .02, 0, 1.3], ['crew', -.17, .15, 1.45], ['crew', -.17, -.15, 1.45]], 'Siege Tower': [['siegeTower', .02, 0, 1.3], ['crew', -.17, .15, 1.45], ['crew', -.17, -.15, 1.45]],
 'War-Cart': [['warCart', .02, .18, 1.3], ['warCart', -.1, -.2, 1.3]], 'Eagle Warrior': ['eagleWarrior', 3], Immortal: ['immortal', 3], Samurai: ['samurai', 3], Cossack: ['cossack', 2], Impi: ['impi', 3], Redcoat: ['redcoat', 3], Hwacha: [['hwacha', .06, .1, 1.3], ['hwacha', -.14, -.16, 1.3]],
