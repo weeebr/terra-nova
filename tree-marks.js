@@ -96,7 +96,7 @@ const small = over(step[0]) || lines(rule.name, `${px(step[0])}px ${serif}`, roo
 const name = small ? lines(rule.name, `${px(phone ? '--f-s' : '--f-m')}px ${serif}`, room) * (phone ? 16 : 18) : phone ? 18 : 20
 const need = (civic ? game.state.civics?.inspirations : game.state.eurekas)?.[i]?.[1] ?? 0
 const deed = civic ? rule.deed : rule.eureka?.deed
-const boost = deed ? 15 + 15 * lines(need < 2 ? deed : `${deed} (${need}\u00a0of\u00a0${need})`, note, width - 40) : 8
+const boost = deed ? 15 + 15 * lines(need < 2 ? deed : `${deed} (${need}\u00a0of\u00a0${need})`, note, width - 40) : 8, bare = 17 + Math.max(art, name + 17)
 const gifts = [...marks.matchAll(/<span>([^<]*)/g)].map(([, gift]) => Math.max(20, 15 * lines(gift, note, width - 42)))
-return { small: tiny ? ' small tiny' : small ? ' small' : '', head: 9 + Math.max(art, name + 17) + boost, list: 20 + gifts.reduce((sum, high) => sum + high, 0) }
+return { small: tiny ? ' small tiny' : small ? ' small' : '', head: bare - 8 + boost, bare, list: 20 + gifts.reduce((sum, high) => sum + high, 0) }
 }

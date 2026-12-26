@@ -215,6 +215,7 @@ if (ancestors(t).size === techs.length - 1) return 'needs all technologies'
 const listed = names.join(', ')
 return names.length === 1 || listed.length <= (phone ? 20 : 26) ? `needs ${listed}` : `needs ${names.length} others`
 }
+const place = (deeds) => {
 const nodes = [], bands = [], bottom = []
 let y = 0
 for (const [r, row] of rows.entries()) {
@@ -222,9 +223,11 @@ if (!r || techs[row[0]].era !== techs[rows[r - 1][0]].era) {
 bands.push({ era: techs[row[0]].era, top: y })
 y += head
 }
-const top = Math.max(...row.map((t) => high[t].head)), h = top + Math.max(...row.map((t) => high[t].list + (left[t] ? 16 : 0)))
-for (const t of row) nodes[t] = { x: middle(column[t]), y, w: card.w, h, head: top, small: high[t].small, left: note(t) }
-bottom[r] = y += h; y += drop
+for (const t of row) {
+const top = deeds[t] ? high[t].head : high[t].bare
+nodes[t] = { x: middle(column[t]), y, w: card.w, h: top + high[t].list + (left[t] ? 16 : 0), head: top, small: high[t].small, left: note(t) }
+}
+bottom[r] = y += Math.max(...row.map((t) => nodes[t].h)); y += drop
 }
 const edges = routes.map(({ from, to, a, b, start, run, end, off }) => {
 const turn = (gap, x1, x2) => {
@@ -236,6 +239,8 @@ const corners = b === a + 1 ? turn(a, start, end) : [...turn(a, start, run), ...
 return { from, to, off, d: rounded([[start, nodes[from].y + nodes[from].h], ...corners, [end, nodes[to].y]]) }
 })
 return { width, height: y, edges, nodes, bands: bands.map((band, i) => ({ ...band, height: (bands[i + 1]?.top ?? y) - band.top })) }
+}
+return { width, place }
 }
 
 export const turnsToLearn = (cost, progress) => turnsFor(cost - progress - game.state.stored, game.state.science)
@@ -260,7 +265,7 @@ let step = work.next()
 while (!step.done) step = work.next()
 trees.set(rules, step.value)
 }
-return game.tree = trees.get(rules)
+return game.tree = trees.get(rules).place(rules.map((_, i) => deedOf(i, game.branch === 'civics')))
 }
 
 export const warmTrees = (branches = ['techs', 'civics']) => {
