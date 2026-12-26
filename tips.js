@@ -300,14 +300,14 @@ const rect = now.rect ?? { left: x - 14, right: x + 14, top: y - 14, bottom: y +
 const w = card.offsetWidth, h = card.offsetHeight, W = document.documentElement.clientWidth, H = innerHeight, gap = look.gap
 const fit = (v, size, max) => Math.max(gap, Math.min(max - size - gap, v))
 const mid = (rect.left + rect.right) / 2, middle = (rect.top + rect.bottom) / 2, under = fit(mid - w / 2, w, W)
-const keep = ['#main', '#side:not([hidden])'].map(name => document.querySelector(name)?.getBoundingClientRect()).filter(box => box?.height && !(mid >= box.left && mid <= box.right && middle >= box.top && middle <= box.bottom))
-const legend = document.querySelector('#legend:not([hidden])')?.getBoundingClientRect()
-if (legend?.height) keep.push(legend)
-const beside = [[rect.right + gap, fit(rect.top, h, H)], [rect.left - gap - w, fit(rect.top, h, H)]], stacked = [[under, rect.top - gap - h], [under, rect.bottom + gap]]
-let [left, top] = (matchMedia('(max-width: 700px)').matches ? [...stacked, ...beside] : [...beside, ...stacked.reverse()])
-.find(([l, t]) => l >= gap && t >= gap && l + w <= W - gap && t + h <= H - gap && !keep.some(box => l < box.right && l + w > box.left && t < box.bottom && t + h > box.top))
-?? [under, Math.max(gap, Math.min(rect.top, ...keep.map(box => box.top), H) - gap - h)]
-if (rect.top < 64 && rect.height <= 48) {
+const keep = [...document.querySelectorAll('#main, #side, #status, #open-research, #stats > .y4, #crest, nav, #lens, #lenses, #minimap, #legend, #hint, #hover, #versus, #choice, #studied, #moment, #news, #find, #simbar')]
+.filter(box => box.checkVisibility()).map(box => box.getBoundingClientRect()).filter(box => box.height && !(mid >= box.left && mid <= box.right && middle >= box.top && middle <= box.bottom))
+const level = [fit(rect.top, h, H), fit(rect.bottom - h, h, H)], shift = [under, fit(rect.left, w, W), fit(rect.right - w, w, W)]
+const beside = level.flatMap(t => [[rect.right + gap, t], [rect.left - gap - w, t]]), stacked = shift.flatMap(l => [[l, rect.top - gap - h], [l, rect.bottom + gap]])
+const covered = ([l, t]) => [rect, ...keep].reduce((all, box) => all + Math.max(0, Math.min(l + w, box.right) - Math.max(l, box.left)) * Math.max(0, Math.min(t + h, box.bottom) - Math.max(t, box.top)), 0)
+let [left, top] = (matchMedia('(max-width: 700px)').matches ? [...stacked, ...beside] : [...beside, ...stacked])
+.map(([l, t]) => [fit(l, w, W), fit(t, h, H)]).reduce((best, spot) => covered(spot) < covered(best) ? spot : best)
+if (from && rect.top < 64 && rect.height <= 48) {
 left = fit(rect.left, w, W)
 top = rect.bottom + gap
 }

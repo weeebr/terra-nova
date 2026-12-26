@@ -22,7 +22,7 @@ export const templatesMap = {
 'research-button': `<span class="yield y3">{icon}+{science}</span><span>{study}</span>`,
 'study': `<i class="dot" style="--art: url({art}); --done: {done}" data-boost="{boost}">{turns}</i><span class="word">{name}</span> <small>{time}</small>`,
 'study-civic': `<i class="dot" style="--art: url({art}); --done: {done}" data-boost="{boost}">{turns}</i><small>{name}</small>`,
-'study-civic-none': `<small>{name}</small>`,
+'study-civic-none': `<i class="dot none">{icon}</i><small>{name}</small>`,
 'study-none': `<i class="dot none">{icon}</i><span class="word">Research</span>`,
 'study-panel': `<div class="head"><span class="name"><h2>{title}</h2></span></div><div class="scroll">{rows}</div><div class="foot"><button data-act="tree" data-b="{branch}">{icon} {tree}</button></div>`,
 'minor-panel': `{head}<div class="body minor k-open"><div class="k-frame"><i style="--art: url({picture})"></i></div><p>{type} city-state</p><div class="steps">{rows}</div><p><b>{envoys}</b><small>{led}</small></p>{button}{levy}{war}</div>`,

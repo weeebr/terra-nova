@@ -420,8 +420,7 @@ else left = block.right + 10
 }
 const legend = $('legend').getBoundingClientRect()
 if (legend.width && left < legend.right && left + w > legend.left && top < legend.bottom && top + h > legend.top) top = legend.top - h - 10 >= 8 ? legend.top - h - 10 : legend.bottom + 10
-const corner = $('open-research').getBoundingClientRect()
-if (corner.width && left < corner.right && left + w > corner.left && top < corner.bottom && top + h > corner.top) top = corner.bottom + 10
+for (const corner of [$('open-research'), ...document.querySelectorAll('#stats > .y4')].map((e) => e.getBoundingClientRect())) if (corner.width && left < corner.right && left + w > corner.left && top < corner.bottom && top + h > corner.top) top = corner.bottom + 10
 el.dataset.side = aside ? 'right' : above || top < spot.top ? 'above' : 'below'
 el.style.left = `${Math.round(left)}px`
 el.style.setProperty('--at', `${Math.max(14, Math.min(w - 14, (spot.left + spot.right) / 2 - left))}px`)
