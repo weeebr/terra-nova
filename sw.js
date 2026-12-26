@@ -68,7 +68,7 @@ addEventListener('message', (event) => {
 })
 
 addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== location.origin) return
+  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== location.origin || event.request.url.includes('/gallery/')) return
   const file = new URL(event.request.url).pathname.split('/').pop()
   if (Object.hasOwn(later, file)) {
     const reply = picture(file)
