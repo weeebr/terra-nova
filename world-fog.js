@@ -12,7 +12,7 @@ if (sharper) gl.texParameterf(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT,
 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, sheet)
 gl.generateMipmap(gl.TEXTURE_2D)
 }
-const atlas = (columns, rows, size, picks, widen) => {
+const atlas = (columns, rows, size, picks, widen, fine) => {
 const sheet = document.createElement('canvas')
 sheet.width = size * columns
 sheet.height = size * rows
@@ -21,7 +21,7 @@ pen.fillStyle = '#000'
 pen.fillRect(0, 0, sheet.width, sheet.height)
 pen.strokeStyle = pen.fillStyle = '#fff'
 pen.lineCap = pen.lineJoin = 'round'
-const drawings = engravings(pen)
+const drawings = engravings(pen, fine)
 picks.forEach((pick, i) => {
 pen.save()
 pen.translate((i % columns + .5) * size, (Math.floor(i / columns) + .5) * size)
@@ -31,9 +31,9 @@ pen.restore()
 })
 return sheet
 }
-const size = localStorage.graphics === 'low' ? 256 : 512
-upload(8, atlas(5, 4, size, Array.from({ length: 20 }, (_, i) => i), .96))
-upload(10, atlas(4, 2, size * 1.5, [0, 5, 1, 20, 21, 22, 7, 14], .9))
+const size = localStorage.graphics === 'low' ? 256 : 384
+upload(8, atlas(5, 4, size, Array.from({ length: 20 }, (_, i) => i), .96, 1))
+upload(10, atlas(4, 2, size * 1.5, [0, 5, 1, 20, 21, 22, 7, 14], .9, .55))
 }
 
 export const drawFog = (gl, use, programs, array, live) => {

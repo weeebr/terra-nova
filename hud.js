@@ -188,7 +188,8 @@ const fresh = $('side').key !== key
 $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
 $('side').dataset.old = !game.state.techs.some((t) => game.rules.techs[t].era > 0)
 paint($('side'), html)
-for (const skin of ['x-panel', 'x-unit']) $('side').classList.toggle(skin, !!$('side').querySelector('.body.unit'))
+$('side').classList.toggle('x-unit', !!$('side').querySelector('.body.unit'))
+$('side').classList.toggle('x-panel', !!$('side').querySelector('.body.unit') || $('side').classList.contains('choice'))
 document.body.classList.toggle('side-city', $('side').classList.contains('city'))
 document.body.classList.toggle('side-full', $('side').classList.contains('full'))
 document.body.classList.toggle('side-row', !!$('side').querySelector('button.row'))
