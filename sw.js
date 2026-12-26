@@ -69,7 +69,8 @@ addEventListener('message', (event) => {
 
 addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== location.origin) return
-  const file = new URL(event.request.url).pathname.split('/').pop()
+  const path = new URL(event.request.url).pathname, file = path.split('/').pop()
+  if (path.includes('/gallery/')) return
   if (Object.hasOwn(later, file)) {
     const reply = picture(file)
     const done = reply.catch(() => {}).finally(() => asked.delete(done))
