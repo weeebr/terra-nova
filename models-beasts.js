@@ -1,4 +1,4 @@
-import { cow, cowPied, cowFawn, calf, bay, chestnut, dapple, black, stag, hind, hindGrazing, fawn, ewe, eweGrazing, lamb } from './figures.js'
+import { cow, cowPied, cowFawn, calf, bay, chestnut, dapple, black, stag, hind, hindGrazing, fawn, ewe, eweGrazing, lamb, camel, camelDark } from './figures.js'
 import { shape } from './models-base.js'
 import { beast, herded, sculpted } from './models-shapes.js'
 
@@ -31,7 +31,8 @@ for (const k of [1, -1]) { const top = [.122, .236, k * .036], back = [.075, .22
 p.paint(0xded5bd); for (const z of [.024, -.024]) p.tube([[.168, .158, z, .0062], [.205, .118, z * 1.3, .0045], [.238, .122, z * 1.4, .0006]], 3)
 p.move()
 }),
-camel: beast({ coat: 0xb58e58, length: .17, girth: .043, legs: .118, neck: .092, head: .025, shade: 0x8d6c42, extra: (p, b) => { p.move(); p.paint(0xa57f4c); p.tube([[-.045, b + .026, 0, .002], [0, b + .062, 0, .03, .022], [.045, b + .03, 0, .002]], 6) } }),
+camel: herded(camel),
+camelDark: herded(camelDark),
 fox: beast({ coat: 0xb4602e, length: .1, girth: .023, legs: .036, neck: .02, head: .018, shade: 0x3c2c22, extra: (p, b) => { p.move(); p.paint(0xc8b8a0); p.tube([[-.048, b + .004, 0, .007], [-.085, b - .002, 0, .013], [-.115, b - .012, 0, .001]], 5) } }),
 dog: beast({ coat: 0x86705a, length: .1, girth: .023, legs: .042, neck: .026, head: .018, shade: 0x5e4c3c, extra: (p, b) => { p.move(); p.paint(0x86705a); p.tube([[-.048, b + .006, 0, .006], [-.072, b + .028, 0, .0045], [-.07, b + .046, 0, .001]], 4) } }),
 fish: shape((p) => { p.paint(0x1f4a66); p.ball(0, .002, 0, .056, .019, .016, 7, 4); p.paint(0xe4f0f2, 'glow'); p.ball(.006, -.005, 0, .042, .014, .019, 6, 3); p.paint(0x1f4a66); p.vane([-.048, 0, 0], [-.084, .026, 0], [-.084, -.022, 0]); p.vane([.01, .016, 0], [-.022, .034, 0], [-.026, .014, 0]) }),
@@ -52,4 +53,4 @@ oyster: shape((p) => { p.paint(0x6a6460, 'stone'); p.ball(0, 0, 0, .04, .012, .0
 turtle: shape((p) => { p.paint(0x3f6a3a); p.ball(0, .006, 0, .044, .022, .036, 8, 4); p.paint(0x8a9a4a); p.ball(0, .024, 0, .022, .008, .018, 6, 3); p.paint(0x7a9a58); p.ball(.056, .006, 0, .016, .011, .012, 6, 3); for (const x of [-.028, .03]) for (const s of [-1, 1]) p.ball(x, .0, s * .038, .02, .004, .011, 5, 3) }),
 }
 
-for (const name of ['deer', 'doe', 'sheep', 'sheepGraze', 'horse', 'horseChestnut']) modelsBeasts[`${name}Wild`] = sculpted(modelsBeasts[name].draw, 'herdFar', 'herdFar', 'herdFar')
+for (const name of ['deer', 'doe', 'sheep', 'sheepGraze', 'horse', 'horseChestnut', 'camel', 'camelDark']) modelsBeasts[`${name}Wild`] = sculpted(modelsBeasts[name].draw, 'herdFar', 'herdFar', 'herdFar')

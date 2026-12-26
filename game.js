@@ -61,6 +61,8 @@ if (+slider.value === 0) localStorage.volume = former;
 }
 setInterval(listen, 600);
 
+if (location.hash.startsWith("#showroom")) await import("./showroom.js").then((m) => m.open()), await new Promise(() => {});
+addEventListener("hashchange", () => location.hash.startsWith("#showroom") && location.reload());
 beat();
 const [rules, state] = await Promise.all([
 request("/rules"),

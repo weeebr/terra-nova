@@ -3,7 +3,7 @@ import { place } from './hud.js'
 
 const pictures = new Map()
 
-export const pinned = () => localStorage.resources !== 'off'
+export const pinned = () => game.icons ?? localStorage.resources !== 'off'
 
 export const neededFor = (t) => {
 const { sea, improvement } = game.rules.resources[t.resource]

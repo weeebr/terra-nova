@@ -17,7 +17,7 @@ gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, size, size, 0, gl.DEPTH_CO
 }
 
 export const judge = (live, gpuMs, samples) => {
-if (localStorage.graphics || localStorage.graphicsAuto || (samples < 4 && live.quality > .6)) return false
+if (location.hash.startsWith('#showroom') || localStorage.graphics || localStorage.graphicsAuto || (samples < 4 && live.quality > .6)) return false
 localStorage.graphicsAuto = live.quality <= .6 || gpuMs > 24 ? 'low' : !live.phone && gpuMs !== null && gpuMs < 4 ? 'high' : 'medium'
 return true
 }
