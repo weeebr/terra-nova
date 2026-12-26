@@ -33,7 +33,7 @@ const titles = ['Gold', 'Gold a turn', '', 'Open borders', 'Friendship', 'Peace'
 const notes = ['Paid at once', `Every turn for ${game.rules.tuning.friendTurns} turns`, '', `Units may cross for ${game.rules.tuning.openTurns} turns`, `${game.rules.tuning.friendTurns} turns without war`, 'The war ends', '', 'You both declare war', 'No war between you, open borders']
 const allies = ['Research', 'Cultural', 'Economic', 'Military']
 const row = (side, kind, what, n, amount, chosen, barred = '', named = [what]) => {
-const resource = kind === 2 ? game.rules.resources[what] : null, [, town, price] = kind === 6 ? sides[side].towns.find(([k]) => k === what) : [], worth = price ?? sides[side].worth[kind]
+const resource = kind === 2 ? game.rules.resources[what] : null, [, town, price] = kind === 6 ? sides[side].towns.find(([k]) => k === what) : [], worth = price ?? (resource?.kind === 'strategic' ? n * 4 : sides[side].worth[kind])
 return fill(barred ? 'deal-row-off' : 'deal-row', { art: resource ? `--pic:url(r-${resource.name.toLowerCase().replaceAll(' ', '-')}.webp)` : '', code: side * 1000 + kind * 100 + what, n, chosen: String(chosen), icon: resource ? '' : icon(kind < 2 ? 'gold' : kind === 4 ? 'culture' : kind === 6 ? 'city' : 'nations'), name: resource ? resource.name : kind === 8 ? barred ? titles[kind] : `${allies[what]} Alliance` : kind === 7 ? `${titles[kind]} ${named.map(nationName).join(', ')}` : town || titles[kind] + (amount ? `: ${amount}` : ''), worth: worth ? `Worth ${worth}${kind === 1 ? ' each' : ''}` : '', note: barred ? `${barred}.` : chosen ? `${fine.matches ? 'Click' : 'Tap'} to take it off` : resource ? (resource.kind === 'luxury' ? 'Luxury' : 'Strategic resource') + `, ${game.rules.tuning.friendTurns} turns` : kind === 6 ? 'The town changes hands for good' : notes[kind] })
 }
 const demand = table.offer && !table.war && !!terms.length && terms.every((t) => !t[0] && !t[1])
@@ -50,7 +50,7 @@ const have = [
 const put = terms.filter((t) => t[0] === side && (t[1] < 4 || t[1] === 6)).map(([, kind, what, amount]) => {
 if (kind === 2 && game.rules.resources[what].kind === 'strategic') {
 const res = game.rules.resources[what], most = lumps[what] ?? amount
-return fill('deal-amount', { icon: `<i class="res-pic" style="background-image:url(r-${res.name.toLowerCase()}.webp)"></i>`, name: res.name, note: `From the stores, once, worth ${amount * 4}`, code: side * 1000 + kind * 100 + what, amount, less: Math.max(0, amount - 5), more: Math.min(most, amount + 5), off: amount < most ? '' : 'disabled' })
+return fill('deal-amount', { icon: `<i class="res-pic" style="background-image:url(r-${res.name.toLowerCase()}.webp)"></i>`, name: res.name, note: `Once, worth ${amount * 4}`, code: side * 1000 + kind * 100 + what, amount, less: Math.max(0, amount - 5), more: Math.min(most, amount + 5), off: amount < most ? '' : 'disabled' })
 }
 if (kind > 1) return row(side, kind, what, 0, 0, true)
 if (demand) return fill('deal-due', { icon: icon('gold'), name: titles[kind], note: notes[kind], amount })
