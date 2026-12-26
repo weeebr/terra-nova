@@ -31,9 +31,9 @@ export const marsh = 3
 export const oasis = 4
 export const animals = { Cattle: 'cow', Sheep: 'sheep', Deer: 'deer', Horses: 'horse', Furs: 'fox', Ivory: 'elephant' }
 export const twins = { cow: ['cowPied', 'cowFawn', 'calf'], horse: ['horseChestnut', 'horseGrey', 'horseBlack'], deer: ['doe', 'fawn', 'doeGraze'], sheep: ['sheepGraze', 'lamb'] }
-export const fruit = { Spices: 'spiceBush', Bananas: 'bananaPlant', Citrus: 'citrus', Cocoa: 'cocoaTree', Coffee: 'coffeeBush', Dyes: 'flower', Honey: 'flower', Incense: 'incenseTree', Olives: 'olive', Silk: 'mulberry', Tea: 'teaRows', Tobacco: 'tobaccoPlant', Truffles: 'bush' }
-export const lodes = { Iron: 'iron', Copper: 'copper', Stone: 'stone' }
-export const ores = { 'Gold ore': 'goldRock', Silver: 'silverRock', Amber: 'amberLumps', Diamonds: 'diamonds', Jade: 'jade', Marble: 'marbleBlocks', Gypsum: 'gypsum', Mercury: 'mercuryPool', Salt: 'saltPiles', Niter: 'niter', Coal: 'coalHeap', Oil: 'oilSeep', Aluminium: 'bauxite', Uranium: 'uraniumRock' }
+export const fruit = { Spices: 'spiceBush', Bananas: 'bananaPlant', Citrus: 'citrus', Cocoa: 'cocoaTree', Coffee: 'coffeeBush', Honey: 'flower', Incense: 'incenseTree', Olives: 'olive', Silk: 'mulberry', Tea: 'teaRows', Tobacco: 'tobaccoPlant', Truffles: 'bush' }
+export const lodes = { Iron: 'iron', Copper: 'copper', Stone: 'stone', 'Gold ore': 'gold', Silver: 'silver' }
+export const ores = { Amber: 'amberLumps', Diamonds: 'diamonds', Jade: 'jade', Marble: 'marbleBlocks', Gypsum: 'gypsum', Mercury: 'mercuryPool', Salt: 'saltPiles', Niter: 'niter', Coal: 'coalHeap', Oil: 'oilSeep', Aluminium: 'bauxite', Uranium: 'uraniumRock' }
 export const clamp = (x, low, high) => Math.min(high, Math.max(low, x))
 export const pack = (hex) => (255 << 24 | (hex & 255) << 16 | (hex >> 8 & 255) << 8 | hex >> 16) >>> 0
 export const white = pack(0xcccccc)

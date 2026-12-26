@@ -1,3 +1,4 @@
+import { promotionNames } from './promote.js'
 import { wonderWords } from './wonder-words.js'
 import { resourceLine } from './pins.js'
 import { drawKept, newsAct, newsOpens } from './kept.js'
@@ -90,7 +91,7 @@ const moves = u.owner === 0 ? fill('moves', { dots: most <= 4 ? Array.from({ len
 const powers = []
 if (kind.strength) powers.push([stat('strength', 'Strength'), kind.strength])
 if (kind.ranged) powers.push([stat('ranged', 'Ranged strength'), `${kind.ranged}, range ${kind.range || kind.volley}`])
-if (kind.class !== 'civil' && u.level) facts.push(['Level', u.level])
+if (u.skills) facts.push(['Promotions', fill('promo-line', { names: promotionNames(u).map((s) => s.name).join(', ') })])
 if (u.owner === 0 && ['Builder', 'Military Engineer'].includes(kind.name)) facts.push(['Jobs left', u.charges])
 if (u.owner === 0 && u.lent) facts.push(['On loan', u.lent === 1 ? '1 more turn' : `${u.lent} more turns`])
 const top = moves + fill('health', { hurt, value: u.health + '/100' }) + powers.map(([name, value]) => fill('fact', { name, value })).join(''), rest = facts.map(([name, value]) => fill('fact', { name, value })).join('')
@@ -101,6 +102,7 @@ const better = game.rules.units.find((x) => x.nation === mine && x.replaces === 
 const orders = preaching(u)
 const state = unitState(u)
 const blocked = kind.name === 'Settler' && !u.found ? unsettled(u) : ''
+if (u.owed) orders.unshift(fill('order-promote'))
 if (kind.name === 'Settler' && u.moves && !afloat(u.hex)) orders.push(u.found ? fill('order', { verb: 'found', label: 'Found city' }) : fill('order-off', { verb: 'found', label: 'Found city', why: blocked }))
 const site = u.owner === 0 ? errand(u) : -1
 if (site >= 0) {

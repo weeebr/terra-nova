@@ -1,5 +1,5 @@
 import { shape, seeded } from './models-base.js'
-import { wheat, rice, maize, cane, vine, cotton, harvestModels } from './models-cropland-plants.js'
+import { wheat, rice, maize, cane, vine, cotton, dyeRed, dyeBlue, dyeYellow, harvestModels } from './models-cropland-plants.js'
 
 const cast = [2.3, 1.3, 1, 1]
 const part = (p, count) => Math.max(1, Math.round(count * [.22, .82, 1, 1][p.step]))
@@ -50,6 +50,9 @@ export const modelsCropland = {
 ...family('cane', cane, 0x5c4018),
 ...family('vine', vine, 0x8a5c28, .06),
 ...family('cotton', cotton, 0x7a4e24),
+...family('dyeRed', dyeRed, 0x6e4a1c),
+...family('dyeBlue', dyeBlue, 0x6e4a1c),
+...family('dyeYellow', dyeYellow, 0x6e4a1c),
 ...Object.fromEntries(Object.entries(harvestModels).map(([name, draw]) => [name, shape(draw)])),
 }
 
@@ -96,16 +99,24 @@ set('cottonBales', .43, .18, 1.5, -.2)
 set('cart', .42, .34, 1.1, .5)
 roam('worker', .3, -.1, .7, .1)
 } },
+Dyes: { tones: ['dyeRed', 'dyeBlue', 'dyeYellow'], size: 1.45, wild: patches, lines, step: .27, beside: ({ set, house, tint, roam }) => {
+set(house('a'), .52, -.14, 1.1, -1.57, { tint })
+set('dyeCloths', .42, .1, 1.9, .1)
+set('dyeVats', .38, .32, 2.1, .3)
+roam('worker', .26, -.1, .7, .08)
+} },
 }
+
+const toneOf = (crop, share) => crop.tones?.[Math.min(2, Math.floor(share * 3))] ?? crop.name
 
 export const plantCrop = (crop, worked, { set, roll, house, tint, roam }) => {
 if (!worked) {
-for (const [i, [x, z, kind, size]] of crop.wild.entries()) set(`${crop.name}Stand${kind}`, x + (roll(i, 56) - .5) * .09, z + (roll(i, 58) - .5) * .09, crop.size * size * (.9 + roll(i, 55) * .2), crop.name === 'rice' || crop.name === 'vine' ? (roll(i, 57) - .5) * 1.2 : roll(i, 57) * 6)
+for (const [i, [x, z, kind, size]] of crop.wild.entries()) set(`${toneOf(crop, Math.atan2(z, x) / Math.PI / 2 + .5)}Stand${kind}`, x + (roll(i, 56) - .5) * .09, z + (roll(i, 58) - .5) * .09, crop.size * size * (.9 + roll(i, 55) * .2), crop.name === 'rice' || crop.name === 'vine' ? (roll(i, 57) - .5) * 1.2 : roll(i, 57) * 6)
 return
 }
 for (const [i, [z, from, to]] of crop.lines.entries()) {
 const count = Math.max(1, Math.round((to - from) / crop.step))
-for (let k = 0; k < count; k++) set(`${crop.name}Row${(i + k) % 2}`, from + (to - from) * (k + .5) / count, z, (to - from) / count / .27 * 1.03)
+for (let k = 0; k < count; k++) set(`${toneOf(crop, i / crop.lines.length)}Row${(i + k) % 2}`, from + (to - from) * (k + .5) / count, z, (to - from) / count / .27 * 1.03)
 }
 crop.beside({ set, house, tint, roam })
 }

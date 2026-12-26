@@ -1,3 +1,4 @@
+import { promotionNames } from './promote.js'
 import { wonderWords } from './wonder-words.js'
 import { cardNow } from './cards.js'
 import { badgeAt, badgeOf, connected, lightBadge, neededFor, resourceLine } from './pins.js'
@@ -130,7 +131,8 @@ const lines = [line(`${u.health < 100 ? bad(`${u.health} health`) + ', ' : ''}${
 if (own) lines.push(line(`${word(u)}${k.name === 'Builder' ? `, ${u.charges} ${u.charges === 1 ? 'job' : 'jobs'} left` : ''}`))
 if (u.owner === state().nations.length) lines.push(line('Raiders belong to no nation and attack anyone they meet.'))
 const more = [role(k)]
-if (k.class !== 'civil' && u.level) more.push(`Level ${u.level} (+${u.level * rules.tuning.levelStrength} strength)${own && u.level < 3 ? `, next at ${levels[u.level]} experience (has ${u.xp})` : ''}`)
+if (u.skills) more.push(`Promotions: ${promotionNames(u).map((skill) => skill.name).join(', ')}`)
+if (own && u.owed) more.push('A promotion waits to be chosen')
 if (own && u.upgrade) more.push(`Upgrade here for ${u.upgrade} gold`)
 else if (own && k.upgrade) more.push(`Later becomes ${k.upgrade}`)
 return { title: `${own ? 'Your' : nationName(u.owner)} ${k.name}`, lines, more }

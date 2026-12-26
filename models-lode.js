@@ -1,5 +1,5 @@
 import { shape, seeded } from './models-base.js'
-import { timber } from './models-shapes.js'
+import { timber, nugget } from './models-shapes.js'
 
 export const block = (p, rock, x, z, wide, deep, high, lean, turn, seed, y = 0) => {
 const rand = seeded(seed), sides = p.step ? 6 : 5, cos = Math.cos(turn), sin = Math.sin(turn)
@@ -48,12 +48,16 @@ const crags = [
 [[.0, -.02, .17, .12, .2, .1], [-.06, -.1, .07, .08, .33, .4, true], [.1, .08, .12, .05, .13, -.3, true], [-.17, .07, .08, .08, .1, .8], [.2, -.06, .07, .07, .22, -.6]],
 ]
 
+const sparks = (p, look, spots) => { if (p.step && look.glint) for (const [i, [x, y, z, size]] of spots.entries()) nugget(p, x, y, z, size, i * 2.1, look.glint[i % look.glint.length], i % 4 ? 'metal' : 'glow') }
+
 const lodeModels = (name, look) => ({
 ...Object.fromEntries(crags.map((parts, v) => [name + 'Crag' + v, shape((p) => {
 p.lean()
 earth(p, look.soil, .01, .03, .48, v + 1)
 stand(p, look, parts, v * 11 + 3)
-rubble(p, [look.host, look.ore, look.host], 18, 0, .08, .42, .26, .024, v + 2)
+sparks(p, look, parts.flatMap(([x, z, wide, deep, high], i) => [[x + wide * .22, high * .5, z + deep * .62, .03], [x - wide * .2, high * .24, z + deep * .72, .024], [x + .02, high * .7, z + .012, .019]].slice(0, 2 - i % 2)))
+if (look.glint) sparks(p, look, Array.from({ length: 5 }, (_, i) => [-.2 + (i % 5) * .11, .016, .13 + (i % 3) * .05, .025]))
+rubble(p, [look.host, look.ore, look.host], look.glint ? 15 : 18, 0, .08, .42, .26, .024, v + 2)
 })])),
 [name + 'Lumps']: shape((p) => { p.lean(); rubble(p, [look.ore, look.ore, look.host], 9, 0, 0, .14, .09, .034, 5) }),
 [name + 'Face']: shape((p) => {
@@ -76,6 +80,16 @@ export const modelsLode = {
 host: { ...band(-0x363b48), faces: [0x86543c, 0x744534, 0x946646], shade: 0x503227, edge: 0xa88566 },
 ore: { kind: 'metal', other: -0x6f4430, faces: [0x54555c, 0x45464d, 0x626369], shade: 0x2e2f34, edge: 0x86888f },
 soil: 0x8a5c42,
+}),
+...lodeModels('gold', {
+host: { ...band(0xdc7000), faces: [0xc4c2bb, 0xacaaa1, 0xd8d6cf], shade: 0x7e786a, edge: 0xf2efe6 },
+ore: { kind: 'metal', other: 0xf07800, faces: [0xf49c00, 0xd88400, 0xffb000], shade: 0x824000, edge: 0xffc030 },
+soil: 0x9a8a62, glint: [0xffa000, 0xf08800, 0xffd020],
+}),
+...lodeModels('silver', {
+host: { ...band(0xfcfeff), faces: [0x4a4d56, 0x3d4048, 0x595d67], shade: 0x282a30, edge: 0x7c808a },
+ore: { kind: 'metal', other: 0xffffff, faces: [0xcdd6e2, 0xb4bfcd, 0xe2e9f2], shade: 0x6f7885, edge: 0xffffff },
+soil: 0x6b6a68, glint: [0xe8f0fa, 0xc4d0de, 0xffffff],
 }),
 ...lodeModels('copper', {
 host: { ...band(0x3cf096), faces: [0x7e6c5c, 0x6c5c4f, 0x8e7c6a], shade: 0x473c34, edge: 0xab9a86 },

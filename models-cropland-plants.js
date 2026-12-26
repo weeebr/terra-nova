@@ -128,6 +128,23 @@ spindle(p, add(at, [0, -.012 * fat, 0]), add(at, [0, .015 * fat, 0]), .0158 * fa
 },
 }
 
+const bloomer = (mass, heads) => ({
+mass, body: .1, wild: 19, lined: 8, reach: .1, gap: .046,
+draw: (p, x, z, i, way, roll, fat) => {
+const high = .055 + roll(i + 3) * .035, neck = out(x, 0, z, way, .01 + roll(i + 9) * .014, high), tip = out(neck[0], high, neck[2], way, .008, .05)
+strap(p, [x, -.004, z], out(x, 0, z, way, .004, high * .55), neck, .0036 * fat, way, 0x35600c, 0x4c7c10)
+for (let k = 0; k < (p.step ? 3 : 1); k++) { const a = way + 1 + k * 2.1; strap(p, [x, .004, z], out(x, 0, z, a, .018, high * .5), out(x, 0, z, a, .038, high * .28), .0085 * fat, a, k % 2 ? 0x2f5a0c : 0x447410, 0x5c8c18) }
+p.paint(mass)
+spindle(p, neck, tip, .0165 * fat, heads, p.step ? 5 : 3, .38)
+if (p.step < 1) return
+for (const k of [-1, 1]) { const a = way + k * 1.5, foot = out(neck[0], high * .72, neck[2], a, .006, 0); spindle(p, foot, out(foot[0], foot[1], foot[2], a, .018, .03), .0105 * fat, heads, 3, .4) }
+},
+})
+
+export const dyeRed = bloomer(0xa00000, [0x5c0000, 0xcc0000, 0x980000, 0xee0c04])
+export const dyeBlue = bloomer(0x0c34b0, [0x061c6c, 0x1048d8, 0x0a34a8, 0x3c78f8])
+export const dyeYellow = bloomer(0xd08800, [0x9c5800, 0xffac00, 0xd08000, 0xffc800])
+
 export const harvestModels = {
 cottonBales: (p) => { bale(p, -.035, -.004, 0); bale(p, .04, -.004, .012); bale(p, .002, .042, .004) },
 cornCrib: (p) => {

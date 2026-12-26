@@ -25,13 +25,6 @@ export const versusHtml = (model, colours, foot = model.foot, keys = '') => mode
 ? fill('versus-why', { why: model.why, under: model.under, keys: model.keys ? fill('versus-keys', { text: model.keys }) : '' })
 : fill('versus', { word: model.word, tone: model.tone, own: side(model.own, colours), foe: side(model.foe, colours), foot: foot ? fill('versus-foot', { text: foot }) : '', keys: keys ? fill('versus-keys', { text: keys }) : '' })
 
-const levelsUp = (state, rules, u, hex, dealt) => {
-const town = state.cities.some((c) => c.hex === hex && c.owner)
-const gain = town ? 4 : Math.floor(dealt * .85) >= soldierAt(state, rules, hex)?.health ? 10 : 5
-const { level1 = 15, level2 = 45, level3 = 90 } = rules.tuning
-return u.level < 3 && u.xp + gain >= [level1, level2, level3][u.level]
-}
-
 const fight = (state, rules, by, [hex, dealt, taken, mine, theirs, met, walls], volley) => {
 const town = !volley && state.cities.find((c) => c.hex === hex && c.owner)
 const foe = !town && soldierAt(state, rules, hex)
@@ -55,7 +48,7 @@ const foot = patrolled ? 'A fighter patrol meets you: the target is not reached.
 : town && !walls && high(dealt) >= aim && kind.range ? 'Breaks its defence; a melee unit must take it.'
 : walls && dealt >= aim ? 'This brings the walls down.'
 : foe && !kills && high(dealt) >= aim ? 'It may die.'
-: !volley && levelsUp(state, rules, by, hex, dealt) ? 'A new level heals 25.' : ''
+: ''
 const own = { nation: by.owner, name: volley ? by.name : by.title || kind.name, pic: volley ? cityPicture : pictureOf(kind.name), power: sum(mine), before: health, after: left, max, walls: volley && by.wallMax ? [by.wall, by.wall, by.wallMax] : null, parts: counted(mine) }
 const target = patrolled ? { nation: (town || foe).owner, name: 'Fighter patrol', pic: pictureOf('Fighter'), power: sum(theirs), parts: [] } : town
 ? { nation: town.owner, name: town.name, pic: cityPicture, power: sum(theirs), before: town.health, after: walls ? town.health : Math.max(0, town.health - dealt), max: rules.tuning.cityHealth, walls: town.wallMax ? [town.wall, walls ? town.wall - harm : town.wall, town.wallMax] : null, parts: counted(theirs) }

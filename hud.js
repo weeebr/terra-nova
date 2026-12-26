@@ -21,6 +21,7 @@ import { drawDeal } from './deal.js'
 import standIns from './pictures.js'
 import signs from './signs.js'
 import { studyPanel } from './study.js'
+import { promotePanel } from './promote.js'
 import { tradePanel } from './routes.js'
 import { cardsOwed, cardsPanel, drawGovernment } from './cards.js'
 import { culture, drawResearch, turnsToLearn } from './tree.js'
@@ -177,12 +178,13 @@ paint($('war'), askPanel())
 if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
 const managing = city?.owner === 0 && game.manage === city.id
 const landed = game.sel?.kind === 'land' && ownCities().find((c) => c.id === game.sel.id)
-const html = drawDecide() || war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : game.sel?.kind === 'trade' ? tradePanel() : game.sel?.kind === 'cards' ? cardsPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : landed ? cityPanel(landed) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
+if (game.promoting !== unit?.id) game.promoting = null
+const html = drawDecide() || war ? '' : game.promoting != null && unit.tree ? promotePanel(unit) : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : game.sel?.kind === 'trade' ? tradePanel() : game.sel?.kind === 'cards' ? cardsPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : landed ? cityPanel(landed) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
 document.body.classList.toggle('selected', !!html)
 $('side').hidden = !html
 $('side').classList.toggle('city', (city?.owner === 0 || !!landed) && !managing)
 $('side').classList.toggle('full', game.full && !managing)
-$('side').classList.toggle('choice', !managing && ['research', 'civics', 'cards', 'trade', 'pick', 'offer', 'site', 'spend'].includes(game.sel?.kind))
+$('side').classList.toggle('choice', !managing && game.promoting != null || !managing && ['research', 'civics', 'cards', 'trade', 'pick', 'offer', 'site', 'spend'].includes(game.sel?.kind))
 const key = game.sel ? game.sel.kind + (game.sel.id ?? game.sel.hex) : ''
 const fresh = $('side').key !== key
 $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
@@ -290,7 +292,7 @@ const inside = Map.groupBy(units.filter((u) => cityHexes.has(u.hex) && !behind(u
 for (const [order, u] of units.entries()) {
 const kind = game.rules.units[u.type], row = inside.get(u.hex)
 const picked = game.sel?.kind === 'unit' && game.sel.id === u.id
-label('u' + u.id, u.hex, row ? town : .85, `badge${row ? ' housed' : ''}${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${behind(u) ? ' behind' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(unitIcon(kind)), meter: meter(u.health, 100) }), behind(u) ? { stack: 'u' + u.escort } : row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
+label('u' + u.id, u.hex, row ? town : .85, `badge${row ? ' housed' : ''}${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${behind(u) ? ' behind' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.owner === 0 && u.owed ? ' owed' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(unitIcon(kind)), meter: meter(u.health, 100) }), behind(u) ? { stack: 'u' + u.escort } : row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
 }
 if (picking.includes(game.sel?.kind)) {
 const land = game.sel.kind === 'land', town = ownCities().find((c) => c.id === game.sel.id), bonus = new Map(town?.sites?.[game.sel.item]?.map(([hex, ...values]) => [hex, values]))

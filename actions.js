@@ -82,6 +82,14 @@ rewind: ({ run }, button) => {
 const input = button.previousElementSibling
 if (input.reportValidity()) load('/resume', { run, turn: +input.value })
 },
+promotions: () => {
+game.promoting = game.promoting === game.sel.id ? null : game.sel.id
+drawSide()
+},
+train: ({ b }) => {
+game.promoting = null
+say([verbs.train, selectedUnit().id, +b])
+},
 grow: () => {
 game.full = !game.full
 drawSide()

@@ -1,4 +1,5 @@
 import { rulePages } from './pedia-rules.js'
+import { slotsOf } from './promote.js'
 import { sayings } from './sayings.js'
 import standIns from './pictures.js'
 import { $, eras, fill, game, narrow, nationName, paint, stat, yieldNames } from './page.js'
@@ -134,6 +135,7 @@ art: c.legacy ? slug('gov', c.legacy) : slug('card', c.name), note: `${word(c.ki
 links: [['Needs', [c.civic ?? c.legacy].filter(Boolean)], ['Replaced by', [c.next]], ['Replaces', named(r.cards, (x) => x.next === c.name)]],
 })),
 ...rulePages(r.tuning).map((x, i) => entry('Rules', x, i, { note: 'How it works', links: [['See also', x.links]] })),
+...Object.entries(r.unitPromotions.trees).map(([tree, slots], i) => entry('Rules', { name: `Promotions: ${({ light: 'light mounted', heavy: 'heavy mounted', fighter: 'fighters', bomber: 'bombers' })[tree] ?? tree}`, text: 'Two columns, taken from the first tier up. The fourth tier follows either third.' }, `p${i}`, { note: 'Promotions', facts: slotsOf(slots).flatMap((s, at) => s ? [[`${s.name} ${['I', 'II', 'III', 'I', 'II', 'III', 'IV'][at]}`, s.text]] : []) })),
 ...r.nations.map((n, i) => entry('Nations', n, i, {
 art: art(`portrait-${i}`), note: 'Nation',
 facts: [['Leader', `${n.leader.name}, ${n.leader.years}. ${n.leader.who}`], ['Cities', n.cities.slice(0, 4).join(', ')], ['Agenda', n.agenda && `${n.agenda.name}: ${n.agenda.text}`]],
