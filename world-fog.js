@@ -1,12 +1,12 @@
 import { engravings } from './world-fog-art.js'
+import { ocean, coast, lake, desert, mountains, clamp } from './world-tables.js'
 
 export const paintChart = (gl) => {
-const upload = (unit, sheet, filter) => {
+const upload = (unit, sheet) => {
 gl.activeTexture(gl.TEXTURE0 + unit)
 gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter)
-gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter === gl.NEAREST ? gl.NEAREST : gl.LINEAR)
-if (!sheet) return
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
 const sharper = gl.getExtension('EXT_texture_filter_anisotropic')
 if (sharper) gl.texParameterf(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 8)
 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, sheet)
@@ -32,38 +32,8 @@ pen.restore()
 return sheet
 }
 const size = localStorage.graphics === 'low' ? 256 : 512
-upload(8, atlas(5, 4, size, Array.from({ length: 20 }, (_, i) => i), .96), gl.LINEAR_MIPMAP_LINEAR)
-upload(10, atlas(2, 2, size * 2, [0, 4, 3, 5], .9), gl.LINEAR_MIPMAP_LINEAR)
-const span = 64, plan = new Uint8Array(span * span * 4), cells = Array.from({ length: span * span }, (_, i) => i)
-const spread = (i) => (Math.imul(i ^ i >>> 5, 2654435761) >>> 7) % 1009
-const far = (q, r) => Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r))
-const at = (q, r) => (r + span * 2) % span * span + (q + span * 2) % span
-const around = (reach) => {
-const steps = []
-for (let q = -reach; q <= reach; q++) for (let r = -reach; r <= reach; r++) if (far(q, r) <= reach) steps.push([q, r])
-return steps
-}
-cells.sort((a, b) => spread(a) - spread(b) || a - b)
-const centres = []
-for (const i of cells) {
-const q = i % span, r = (i - q) / span
-if (centres.some(([cq, cr]) => far((q - cq + span * 1.5) % span - span / 2, (r - cr + span * 1.5) % span - span / 2) < 8)) continue
-for (const [dq, dr] of around(1)) plan.set([0, 0, centres.length % 4 + 1, (dr + 1) * 3 + dq + 1], at(q + dq, r + dr) * 4)
-centres.push([q, r])
-}
-const ring = around(4), close = ring.filter(([q, r]) => far(q, r) === 1)
-let drawn = 0
-for (const i of cells) {
-const q = i % span, r = (i - q) / span, held = (dq, dr) => plan[at(q + dq, r + dr) * 4]
-if (plan[i * 4 + 2] || spread(i + 77) % 100 > 68 || close.filter(([dq, dr]) => held(dq, dr)).length > 3) continue
-const taken = new Set(ring.map(([dq, dr]) => held(dq, dr)))
-const free = Array.from({ length: 20 }, (_, k) => k + 1).filter((kind) => !taken.has(kind))
-if (!free.length) continue
-plan[i * 4] = free[(spread(i + 4099) + drawn++) % free.length]
-plan[i * 4 + 1] = spread(i + 911) % 6
-}
-upload(9, null, gl.NEAREST)
-gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, span, span, 0, gl.RGBA, gl.UNSIGNED_BYTE, plan)
+upload(8, atlas(5, 4, size, Array.from({ length: 20 }, (_, i) => i), .96))
+upload(10, atlas(4, 2, size * 1.5, [0, 5, 1, 20, 21, 22, 7, 14], .9))
 }
 
 export const drawFog = (gl, use, programs, array, live) => {
@@ -79,34 +49,121 @@ use(programs.veil); gl.drawArrays(gl.TRIANGLES, 0, 6)
 
 const paintFar = (gl, live) => {
 const { tiles, near, q, r, radius, hexes } = live, size = radius * 2 + 3
-const far = new Uint8Array(hexes).fill(12), queue = []
-for (let h = 0; h < hexes; h++) if (tiles[h]) { far[h] = 0; queue.push(h) }
-for (let i = 0; i < queue.length; i++) for (const n of near[queue[i]]) if (n >= 0 && far[n] > far[queue[i]] + 1) { far[n] = far[queue[i]] + 1; queue.push(n) }
-const fresh = !live.farData, data = fresh ? new Uint8Array(size * size * 2).fill(12) : live.farData
-for (let h = 0; h < hexes; h++) {
-const at = ((r[h] + radius + 1) * size + q[h] + radius + 1) * 2
-data[at] = fresh ? far[h] : data[at + 1]
-data[at + 1] = far[h]
+const [wet, dry] = [true, false].map((water) => {
+const steps = new Uint8Array(hexes).fill(9), queue = []
+for (let h = 0; h < hexes; h++) if (tiles[h] && tiles[h].terrain <= lake === water) { steps[h] = 0; queue.push(h) }
+for (let i = 0; i < queue.length; i++) {
+const next = steps[queue[i]] + 1
+if (next < 10) for (const n of near[queue[i]]) if (n >= 0 && steps[n] > next) { steps[n] = next; queue.push(n) }
 }
-gl.activeTexture(gl.TEXTURE11)
-gl.bindTexture(gl.TEXTURE_2D, live.farMap ??= gl.createTexture())
+return steps
+})
+let [water, land, waterNext, landNext] = [0, 1, 2, 3].map(() => new Float32Array(hexes))
+for (let h = 0; h < hexes; h++) if (tiles[h]) (tiles[h].terrain <= lake ? water : land)[h] = 1
+for (let i = 0; i < 8; i++, [water, land, waterNext, landNext] = [waterNext, landNext, water, land]) for (let h = 0; h < hexes; h++) {
+let w = water[h], l = land[h]
+for (const n of near[h]) if (n >= 0) { w += water[n]; l += land[n] }
+waterNext[h] = w / 7
+landNext[h] = l / 7
+}
+const fresh = !live.farData, data = fresh ? new Uint8Array(size * size * 2).fill(128) : live.farData
+for (let h = 0; h < hexes; h++) {
+const at = ((r[h] + radius + 1) * size + q[h] + radius + 1) * 2, closest = Math.min(wet[h], dry[h])
+const slate = clamp((water[h] / (water[h] + land[h] || 1) - .05) / .12, 0, 1)
+const tone = Math.round(128 + (1 - 2 * slate) * ([1, 1, 1, .95, .9, .8, .65, .45, .25][closest] ?? 0) * 127)
+data[at] = fresh ? tone : data[at + 1]
+data[at + 1] = tone
+}
+place(gl, 11, live.farMap ??= gl.createTexture(), gl.RG8, gl.RG, size, data)
+live.farData = data
+live.farAt = live.revealAt
+const { plan, carriers, centres } = live.layout ??= layPlan(live)
+const shown = (h) => {
+if (!live.charted) return false
+const [x, y, w] = live.project(Math.sqrt(3) * (q[h] + r[h] / 2), 1, 1.5 * r[h])
+return w > 0 && x > 0 && y > 0 && x < gl.canvas.clientWidth && y < gl.canvas.clientHeight
+}
+const signs = { Deer: 3, Furs: 3, Horses: 6, Cattle: 16, Ivory: 19, Wheat: 10, Maize: 10, Rice: 10, Grapes: 13, Fish: 4, Crabs: 17, Whales: 5, Forest: 8, Rainforest: 18, Oasis: 18 }
+const grounds = { [ocean]: [15], [coast]: [15], [lake]: [15], [desert]: [11, 12], [mountains]: [1, 9] }
+let seen = new Int32Array(hexes), wider = new Int32Array(hexes)
+for (let h = 0; h < hexes; h++) if (tiles[h]) {
+const { terrain, resource, feature, hills } = tiles[h]
+for (const sign of [signs[live.rules.resources[resource]?.name], signs[live.rules.features[feature]?.name], ...grounds[terrain] ?? [], hills && 1]) if (sign) seen[h] |= 1 << sign
+}
+for (let i = 0; i < 3; i++, [seen, wider] = [wider, seen]) for (let h = 0; h < hexes; h++) {
+let all = seen[h]
+for (const n of near[h]) if (n >= 0) all |= seen[n]
+wider[h] = all
+}
+const reach = (h) => h < 0 || Math.min(wet[h], dry[h]) > 3 ? 'far' : wet[h] < dry[h] ? 'sea' : dry[h] < wet[h] ? 'land' : h % 2 ? 'sea' : 'land'
+let drawn = !live.planMap
+for (const big of centres) {
+if (big.kind !== undefined && big.h >= 0 && shown(big.h)) continue
+const known = seen[big.h] ?? 0, shows = [[], [signs.Whales], [1], [signs.Horses], [signs.Deer, signs.Forest], [11, 12]]
+const fits = reach(big.h) === 'far' ? [0, 1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5].filter((cell) => shows[cell].some((sign) => known & 1 << sign))
+big.kind = fits.length ? fits[big.pick % fits.length] + 1 : [1, 7, 8][big.pick % 3]
+drawn ||= plan[big.parts[0][0] * 4 + 2] !== big.kind
+for (const [i, part] of big.parts) plan.set([0, 0, big.kind, big.kind ? part : 0], i * 4)
+}
+const guests = [2, 7, 14], far = [1, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19]
+const free = carriers.filter((c) => !c.kind || c.h >= 0 && !tiles[c.h] && !shown(c.h))
+for (const c of free) c.kind = 0
+for (const c of free) {
+const kind = reach(c.h), found = kind === 'far' ? far : far.filter((sign) => seen[c.h] & 1 << sign && (kind === 'sea') === [4, 5, 15, 17].includes(sign))
+const set = c.pick % 100 < 14 ? guests : found.length ? found : kind === 'sea' ? [15] : [8, 1], start = (c.pick >>> 8) % set.length
+c.kind = set[start]
+for (let k = 0; k < set.length; k++) if (!c.close.some((o) => o.kind === set[(start + k) % set.length] + 1)) { c.kind = set[(start + k) % set.length]; break }
+drawn ||= plan[c.i * 4] !== ++c.kind
+plan[c.i * 4] = c.kind
+}
+if (drawn) place(gl, 9, live.planMap ??= gl.createTexture(), gl.RGBA8, gl.RGBA, 128, plan)
+gl.activeTexture(gl.TEXTURE9)
+gl.bindTexture(gl.TEXTURE_2D, live.planMap)
+live.charted = tiles.some(Boolean)
+}
+
+const place = (gl, unit, texture, inner, format, size, data) => {
+gl.activeTexture(gl.TEXTURE0 + unit)
+gl.bindTexture(gl.TEXTURE_2D, texture)
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
 gl.pixelStorei(gl.UNPACK_ALIGNMENT, 2)
-gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, size, size, 0, gl.RG, gl.UNSIGNED_BYTE, data)
+gl.texImage2D(gl.TEXTURE_2D, 0, inner, size, size, 0, format, gl.UNSIGNED_BYTE, data)
 gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
-live.farData = data
-live.farAt = live.revealAt
 }
 
-export const pickPlate = ([x, z], eye, { hexAt, tiles, near, X, Z, camera }) => {
-const long = Math.hypot(eye[0] - camera.x, eye[2] - camera.z), toward = [(eye[0] - camera.x) / long, (eye[2] - camera.z) / long]
-const behind = (next, from) => next >= 0 && (X[next] - X[from]) * toward[0] + (Z[next] - Z[from]) * toward[1] <= -.5
-for (const y of [1.15, .95, .75, .56, .55, .36, .24, .16, .04]) {
-const share = (y - .15) / (eye[1] - .15), hex = hexAt(x + (eye[0] - x) * share, z + (eye[2] - z) * share)
-if (hex < 0 || tiles[hex]) continue
-const close = near[hex].filter((n) => behind(n, hex)), beside = close.filter((n) => tiles[n]).length
-const high = beside > 1 ? .24 : beside ? .36 : close.some((n) => near[n].some((m) => tiles[m] && behind(m, n))) ? .56 : near[hex].some((n) => tiles[n]) ? .75 : 1.15
-if (y === high || y === { 1.15: .95, .75: .55, .56: .36, .36: .16, .24: .04 }[high]) return hex
+const layPlan = ({ q, r, hexes, seed }) => {
+const span = 128, plan = new Uint8Array(span * span * 4), cells = Array.from({ length: span * span }, (_, i) => i)
+const dice = (i, salt) => { let x = Math.imul(i + 1, 374761393) ^ Math.imul(seed + salt, 668265263); x = Math.imul(x ^ x >>> 13, 1103515245); return (x ^ x >>> 16) >>> 0 }
+const at = (a, b) => (b + span) % span * span + (a + span) % span
+const step = (i, [a, b]) => at(i % span + a, Math.floor(i / span) + b)
+const around = (reach) => {
+const steps = []
+for (let a = -reach; a <= reach; a++) for (let b = -reach; b <= reach; b++) if (Math.max(Math.abs(a), Math.abs(b), Math.abs(a + b)) <= reach) steps.push([a, b])
+return steps
 }
+const inside = new Int32Array(span * span).fill(-1)
+for (let h = 0; h < hexes; h++) inside[at(q[h], r[h])] = h
+const taken = new Set(), centres = [], wide = around(14)
+for (const i of [...cells].sort((a, b) => dice(a, 5) - dice(b, 5))) {
+if (taken.has(i)) continue
+for (const by of wide) taken.add(step(i, by))
+centres.push({ h: inside[i], pick: centres.length, parts: around(1).map((by) => [step(i, by), (by[1] + 1) * 3 + by[0] + 1]) })
+}
+const held = new Set(centres.flatMap((big) => around(2).map((by) => step(big.parts[3][0], by))))
+const value = cells.map((i) => dice(i, 11) / 4294967296), ring = around(1), found = new Map()
+for (const i of cells) if (value[i] < .55 && !held.has(i) && ring.every((by) => step(i, by) === i || value[step(i, by)] > value[i])) {
+found.set(i, { i, h: inside[i], pick: dice(i, 23), close: [] })
+plan[i * 4 + 1] = dice(i, 31) % 256
+}
+const reach = around(4)
+for (const [i, c] of found) for (const by of reach) { const o = found.get(step(i, by)); if (o && o !== c) c.close.push(o) }
+return { plan, centres, carriers: [...found.values()].sort((a, b) => value[a.i] - value[b.i]) }
+}
+
+export const pickPlate = ([x, z], eye, { hexAt, tiles }) => {
+const over = hexAt(x, z)
+if (over < 0 || tiles[over]) return
+const share = -.37 / (eye[1] - .15), hex = hexAt(x + (eye[0] - x) * share, z + (eye[2] - z) * share)
+if (hex >= 0 && !tiles[hex]) return hex
 }

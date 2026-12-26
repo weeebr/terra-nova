@@ -13,7 +13,7 @@ import { actWorld } from './world-acts.js'
 import { graphics, deepen, judge } from './world-graphics.js'
 
 export const createWorld = async (canvas, { radius, seed, colours, rules, onView }) => {
-const live = {}
+const live = { seed }
 live.colours = colours
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' })
 const first = link(gl)
@@ -378,7 +378,7 @@ attribute(0, 3, gl.FLOAT, false, 24, 0); attribute(1, 4, gl.BYTE, true, 24, 12);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, triangles, gl.STATIC_DRAW); gl.bindVertexArray(null)
 texture(5, gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, riverSize, riverSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, riverData)
 digRivers()
-paintLeaves(gl); paintChart(gl); live.farMap = live.farData = live.farAt = undefined
+paintLeaves(gl); paintChart(gl); live.farMap = live.planMap = live.farData = live.farAt = undefined
 for (const name in models) {
 const k = live.kinds[name] ??= { still: 0, moving: 0, acting: 0, lacks: new Set(), starts: [new Uint32Array(blocks * blocks + 1), new Uint32Array(blocks * blocks + 1)] }
 k.steps = []; k.instances = gl.createBuffer(); k.actor = gl.createBuffer(); k.acting = 0

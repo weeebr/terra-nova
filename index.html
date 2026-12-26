@@ -32,7 +32,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <link rel="stylesheet" href="./style-26-lenses.css" /><link rel="stylesheet" href="./sheets-6.css" />
 <link rel="stylesheet" href="./style-29-site.css" /><link rel="stylesheet" href="./sheets-7.css" />
 <link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./sheets-8.css" />
-<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./style-scene.css" /><link rel="stylesheet" href="./style-51-bar.css" /><link rel="stylesheet" href="./style-52-menu.css" /><link rel="stylesheet" href="./style-53-windows.css" /><link rel="stylesheet" href="./style-54-updated.css" /><link rel="stylesheet" href="./style-55-trade.css" /><link rel="stylesheet" href="./style-57-cards-panel.css" /><link rel="stylesheet" href="./style-58-mix.css" /><link rel="stylesheet" href="./style-59-mix-unit.css" /><link rel="stylesheet" href="./style-60-mix-turn.css" /><link rel="stylesheet" href="./sheets-9.css" />
+<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./style-scene.css" /><link rel="stylesheet" href="./style-51-bar.css" /><link rel="stylesheet" href="./style-52-menu.css" /><link rel="stylesheet" href="./style-53-windows.css" /><link rel="stylesheet" href="./style-54-updated.css" /><link rel="stylesheet" href="./style-55-trade.css" /><link rel="stylesheet" href="./style-57-cards-panel.css" /><link rel="stylesheet" href="./style-58-mix.css" /><link rel="stylesheet" href="./style-59-mix-unit.css" /><link rel="stylesheet" href="./style-60-mix-turn.css" /><link rel="stylesheet" href="./style-61-mix-hud.css" /><link rel="stylesheet" href="./sheets-9.css" />
 <link rel="preload" as="image" href="bg-menu.webp" />
 <link rel="modulepreload" href="./game.js" />
 <link rel="modulepreload" href="./tips.js" />
@@ -113,11 +113,11 @@ content="Lead a nation from its first city to the stars: found cities, research,
 </div>
 </div>
 <div id="band" aria-hidden="true"></div>
-<button id="lens" class="k-frame" popovertarget="lenses" aria-label="Map lenses" title="Map lenses (4, 5, 6 or O next, Y yields)" aria-pressed="false">
+<button id="lens" class="x-tile" popovertarget="lenses" aria-label="Map lenses" title="Map lenses (4, 5, 6 or O next, Y yields)" aria-pressed="false">
 <i ><svg class="icon"><use href="#i-food" /></svg
 ></i>
 </button>
-<div id="legend" class="k-plate" hidden></div>
+<div id="legend" class="x-panel" hidden></div>
 <div id="lenses" class="panel" popover aria-label="Map lenses">
 <button id="lens-yields" data-act="yields" aria-pressed="false">Yields</button> <button id="lens-resources" data-act="resources" aria-pressed="true">Resource icons</button>
 <button data-act="lens" data-b="settle" title="Key 4">Settler</button>
@@ -134,12 +134,12 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <button id="find-next" class="square" aria-label="Next" title="Next (Enter)">›</button>
 </div>
 <canvas id="minimap" width="220" height="150" aria-label="Small map" ></canvas>
-<div id="status" class="panel">
+<div id="status" class="panel x-panel">
 <div id="stats"></div>
 <button id="open-research" data-act="research">Research</button>
 </div>
-<div id="crest"></div>
-<nav>
+<div id="crest" class="x-panel"></div>
+<nav class="x-panel">
 <div id="ribbon"></div>
 <div id="bar" popover aria-label="Screens">
 <button data-act="roll" title="Empire (P)" aria-label="Empire (P)"><svg class="icon"><use href="#i-empire" /></svg><span class="word-under">Empire</span><i class="waiting" hidden></i></button>
@@ -177,7 +177,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <div id="hint" class="panel" popover="manual" hidden role="status" style=" position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(260px, calc(100vw - 16px)); padding-right: var(--s3); pointer-events: none; " ></div>
 <div id="feed">
 <div id="moment" class="panel" hidden role="status"></div>
-<ul id="news" class="panel" hidden aria-live="polite"></ul>
+<ul id="news" class="panel x-panel" hidden aria-live="polite"></ul>
 </div>
 <aside id="side" class="panel" hidden></aside>
 <div id="hover" class="panel" hidden></div><div id="versus" class="panel" hidden></div>
@@ -185,7 +185,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <button id="main" class="act" disabled>Loading...</button>
 <button id="still" class="panel" data-act="still" title="Go to the next one. Key: N" hidden ></button>
 <p id="link" class="panel" role="status" hidden></p>
-<div id="tip" popover="manual" role="tooltip"></div>
+<div id="tip" class="x-panel" popover="manual" role="tooltip"></div>
 <dialog id="home" aria-label="Main menu">
 <div>
 <h1>Terra Nova</h1>

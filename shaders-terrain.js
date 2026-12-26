@@ -263,7 +263,7 @@ uvec4 here = hexData(k.xy);
 float px = max(fwidth(p.x), fwidth(p.z)); bool marked = (here.g & 128u) > 0u;
 vec4 edge = fogEdge(k.xy, l);
 if (marked) mask = vec2(1., max(mask.g, .75));
-else if (edge.x > .9 && edge.w < .001) discard;
+else if (edge.x > .004 && edge.w < .001) discard;
 vec4 stream = texture(u_river, p.xz / u_extent * .5 + .5);
 float bank = (stream.r - .5) * .6 + (mid.g - .5) * .022;
 vec3 c;
