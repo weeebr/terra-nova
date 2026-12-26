@@ -100,6 +100,9 @@ export const drawMain = () => {
 if (game.sim) return
 $('main').disabled = false
 document.body.classList.toggle('busy', game.busy)
+const passes = game.busy && $('main').label === 'End turn'
+$('main').classList.toggle('passes', passes)
+if (passes) $('main').style.setProperty('--share', 0)
 if (game.busy) {
 game.slow ||= setTimeout(() => {
 $('main').setAttribute('aria-disabled', true)
@@ -123,13 +126,14 @@ const { most } = game.dial, done = most - (count || 0)
 $('main').style.setProperty('--share', count ? done / most : 1)
 const dry = label === 'End turn' && !game.state.ending ? goldLeft(game.state) : Infinity
 const note = wait?.next ?? (hasEnded(1) && !hasEnded(0) ? `${otherName()} has ended the turn` : dry <= 5 ? dry ? `Gold runs out in ${inTurns(dry)}` : 'No gold to pay your units' : rush ? `${rush.name} can buy ${itemName(rush.item)}: ${rush.price} gold` : next ? `${next[2]} in ${inTurns(next[1])}` : '')
-const signs = { 'Found city': 'settler', 'Unit needs orders': 'moves', 'Choose production': 'production', 'Choose research': 'science', 'Choose civic': 'culture', 'Choose cards': 'culture', 'Choose government': 'government', 'Appoint governor': 'government', 'Choose pantheon': 'faith', 'Found religion': 'faith', 'Send envoy': 'envoy', 'Send trade route': 'route', 'Recruit great person': 'great', 'Choose a tile': 'city' }
+const signs = { 'Found city': 'settler', 'Unit needs orders': 'moves', 'Choose production': 'production', 'Choose research': 'science', 'Choose civic': 'culture', 'Choose cards': 'culture', 'Choose government': 'government', 'Appoint governor': 'government', 'Choose pantheon': 'faith', 'Found religion': 'faith', 'Send envoy': 'envoy', 'Send trade route': 'route', 'Recruit great person': 'great', 'Choose a tile': 'city', 'End turn': 'turn' }
 const stations = count && most <= 12 ? Array.from({ length: most }, (_, at) => fill('main-station', { gone: at < done ? 'gone' : '', deg: 149 + (at + 1) * 316 / most })).join('') : ''
 const html = fill('main-face', { sign: signs[label] ?? 'play', label }) + stations + (count ? fill('main-count', { count }) : '') + (note ? fill('main-next', { next: note }) : '')
 if (turned || $('main').label !== label) game.since = performance.now()
 $('main').label = label
 $('main').classList.toggle('long', label.length > 10)
 $('main').classList.toggle('whole', !count)
+$('main').classList.toggle('ready', label === 'End turn')
 paint($('main'), html)
 const still = label === 'End turn' && !game.state.ending && !hasEnded(0) ? ownUnits().filter((u) => idle(u) && !useless(u)).length : 0
 $('still').hidden = !still

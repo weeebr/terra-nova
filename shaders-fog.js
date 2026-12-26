@@ -64,22 +64,34 @@ vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f);
 return mix(mix(puffDice(i), puffDice(i + vec2(1, 0)), f.x), mix(puffDice(i + vec2(0, 1)), puffDice(i + 1.), f.x), f.y);
 }
 void main() {
-vec2 p = v_pos.xz; float open = 0.;
-for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; open += textureLod(u_maskNew, (p + vec2(cos(a), sin(a)) * .9) / u_extent * .5 + .5, 0.).r / 6.; }
+vec2 p = v_pos.xz, ground = u_eye.xz + (p - u_eye.xz) * u_eye.y / (u_eye.y + .2); float open = 0., behind = 0., wide = 0.;
+for (int i = 0; i < 6; i++) {
+float a = float(i) * 1.0472; vec2 by = vec2(cos(a), sin(a));
+open += textureLod(u_maskNew, (p + by * .9) / u_extent * .5 + .5, 0.).r / 6.;
+behind += textureLod(u_maskNew, (ground + by * .9) / u_extent * .5 + .5, 0.).r / 6.;
+wide += textureLod(u_maskNew, (p + by * 3.6) / u_extent * .5 + .5, 0.).r / 6.;
+}
+if (open >= .72 || behind >= .3) discard;
 float time = u_time * u_shimmer;
 float n = texture(u_noise, p * .16 + time * vec2(.006, .0035)).r * .65 + texture(u_noise, p * .47 - time * vec2(.009, -.005)).g * .35;
-float hidden = 1. - smoothstep(.12, .72, open), alpha = smoothstep(.34, .72, n) * hidden * mix(.05, .5, smoothstep(0., .2, open));
+float hidden = (1. - smoothstep(.12, .72, open)) * (1. - smoothstep(.02, .3, behind)), alpha = smoothstep(.34, .72, n) * hidden * mix(.05, .5, smoothstep(0., .2, open));
+float away = distance(v_pos, u_eye) / distance(u_eye, u_target), far = smoothstep(.88, 1.38, away), clear_ = 1. - smoothstep(0., .3, wide);
 vec2 g = p + time * vec2(.037, .022), bent = g + (vec2(puff(g * .9), puff(g * .9 + 19.)) - .5) * 1.3;
 float body = puff(bent * .62) * .6 + puff(bent * 1.55 + 7.) * .28 + puff(bent * 3.7) * .12;
 float group = smoothstep(.68, .82, puff(g * .13 + 3.)), lone = smoothstep(.72, .84, puff(g * .09 + 41.));
 float thick = smoothstep(.36, .72, body + group * .12 - .06) * group;
 float wisp = smoothstep(.56, .86, puff(vec2(bent.x * .35, bent.y * 1.5) + 23.)) * lone * (1. - group) * .7;
-float heap = max(thick, wisp) * hidden * .82;
-if (max(alpha, heap) < .01) discard;
+vec2 drawn = g + (vec2(puff(g * .31 + 5.), puff(g * .31 + 71.)) - .5) * 5.;
+float field = puff(drawn * vec2(.11, .17)) * .62 + puff(drawn * vec2(.27, .4) + 13.) * .26 + body * .12;
+float bank = smoothstep(mix(.66, .2, far), mix(.92, .74, far), field) * smoothstep(0., .8, far) * mix(.2, 1., clear_);
+float heap = max(thick, wisp) * hidden * .82, mist = bank * hidden * .94;
+float total = max(max(alpha, heap), mist);
+if (total < .01) discard;
 vec3 cloud = mix(vec3(.73, .69, .63), chartMist, smoothstep(.36, .7, n)) * (.92 + .16 * n);
 cloud = mix(cloud, mix(vec3(.74, .75, .77), vec3(.965, .955, .935), smoothstep(.4, .75, body)), smoothstep(0., .4, heap));
-float haze = smoothstep(.96, 1.4, distance(v_pos, u_eye) / distance(u_eye, u_target));
-o = vec4(mix(cloud, horizon, haze * .8), max(alpha, heap) * (1. - haze * .35));
+cloud = mix(cloud, mix(horizon, vec3(.93, .935, .94), smoothstep(.35, .8, field) * (1. - far * .5)), smoothstep(0., .3, mist));
+float haze = smoothstep(.96, 1.4, away);
+o = vec4(mix(cloud, horizon, haze * .75), total * (1. - haze * .3 * (1. - smoothstep(0., .3, mist))));
 }`]
 
 export const plates = [head + fog + `

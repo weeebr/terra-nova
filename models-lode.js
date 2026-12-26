@@ -107,6 +107,11 @@ host: { ...band(-0x363b48), faces: [0x86543c, 0x744534, 0x946646], shade: 0x5032
 ore: { kind: 'metal', other: -0x6f4430, faces: [0x54555c, 0x45464d, 0x626369], shade: 0x2e2f34, edge: 0x86888f },
 soil: 0x8a5c42,
 }),
+...lodeModels('copper', {
+host: { ...band(0x3cf096), faces: [0x7e6c5c, 0x6c5c4f, 0x8e7c6a], shade: 0x473c34, edge: 0xab9a86 },
+ore: { kind: 'metal', other: 0x46a878, faces: [0xf2601a, 0xc8420e, 0xff8026], shade: 0x7e2a0a, edge: 0xffb060 },
+soil: 0x77694e,
+}),
 ...stoneModels('stone', {
 host: { ...band(0), faces: [0xaea38a, 0x9e937c, 0xbaaf96], shade: 0x6e6552, edge: 0xdcd2b8 },
 ore: { ...band(0), faces: [0xc0b59c, 0xb2a78f, 0xcabfa6], shade: 0x857a65, edge: 0xeae0c6 },
