@@ -29,7 +29,7 @@ const hidden = own.length - shown.length
 const seat = c.seats[at]
 const moves = appointed ? seat.towns.filter((id) => id !== seat.city).map((id) => act(townName(id), 'assign', at, id)).join('') : ''
 return fill('governor', {
-mood: appointed ? 'on' : '', name: g.name, title: g.title, role: roles[g.name] ?? '',
+mood: appointed ? seat.left ? 'on moving' : 'on' : '', got: !appointed || seat.city < 0 ? 0 : 1 - seat.left / g.turns, initial: g.name[0], name: g.name, title: g.title, role: roles[g.name] ?? '',
 act: !appointed && c.titles ? act('Appoint', 'appoint', at, 0) : '',
 status: appointed ? seatStatus(seat) : `Takes ${inTurns(g.turns)} to settle in`,
 rows: shown.map(line).join(''),

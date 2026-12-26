@@ -5,13 +5,13 @@ export const drawGreat = () => {
 const columns = (game.state.persons ?? []).map((row) => {
 const person = game.rules.persons[row.person]
 const sources = game.rules.buildings.filter((b) => b.great?.[person.kind] && !b.wonder).map((b) => b.name)
-const bar = (mood, who, points, note) => fill('great-bar', { mood, who, points, cost: row.cost, note, share: Math.min(100, Math.round(100 * points / row.cost)) })
+const bar = (mood, who, points, note) => fill('great-bar', { mood, who, points, cost: row.cost, note, share: Math.min(1, points / row.cost) })
 const soon = row.points >= row.cost ? 'Ready' : row.rate ? `+${row.rate} a turn, ${inTurns(Math.ceil((row.cost - row.points) / row.rate))}` : 'No points a turn yet'
 const button = row.recruit
 ? fill('great-act', { verb: 'greatbuy', mood: '', at: row.kind, off: String(!!row.buy), why: row.buy, label: `Buy for ${row.price} gold` })
 : fill('great-act', { verb: 'greatrecruit', mood: 'ready', at: row.kind, off: 'false', why: '', label: 'Recruit' })
 return fill('great-column', {
-mood: row.recruit ? '' : 'ready', art: person.kind.toLowerCase(), bare: ['Engineer', 'General'].includes(person.kind) ? '' : 'bare', initial: person.name[0], kind: person.kind, era: eras[person.era], name: person.name, text: person.text, at: row.kind, button, pass: row.pass, noPass: String(!!row.pass),
+mood: row.recruit ? '' : 'ready', art: person.kind.toLowerCase(), share: Math.min(1, row.points / row.cost), bare: ['Engineer', 'General', 'Prophet'].includes(person.kind) ? '' : 'bare', initial: person.name[0], kind: person.kind, era: eras[person.era], name: person.name, text: person.text, at: row.kind, button, pass: row.pass, noPass: String(!!row.pass),
 yours: bar('you', 'You', row.points, soon),
 rival: row.best ? bar('rival', row.lead, row.best, row.best > row.points ? 'Leads you' : 'Behind you') : fill('great-alone', {}),
 need: row.need, earns: row.from.length ? `From ${Object.entries(Object.groupBy(row.from, ([city]) => city)).map(([city, list]) => `${city}: ${list.map(([, name, points]) => `${name} +${points}`).join(', ')}`).join('; ')}` : sources.length ? `Earned by ${sources.join(', ')}` : 'Earned by wonders',
