@@ -6,7 +6,8 @@ import { drawEmpire, itemArt } from './empire.js'
 import { blastAt } from './war.js'
 import { pointers } from './input.js'
 import { $, css, fill, fine, floats, game, icon, idle, inTurns, itemName, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, stat, still, tips, turnsFor, unitState, yields, unitIcon, choosable, picking } from './page.js'
-import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, naturalAt, tileText, unitPanel, drawWaits } from './panels.js'
+import { askPanel, drawHint, drawHover, drawNews, meter, naturalAt, tileText, unitPanel, drawWaits } from './panels.js'
+import { cityPanel } from './city-panel.js'
 import { envoySigns, minorAt, minorPanel, stateStyle } from './city-states.js'
 import { pinParts, pinRow } from './rename.js'
 import { drawMain, gap, goldDots, hostile, leave, plot, route } from './play.js'
@@ -175,17 +176,19 @@ paint($('war'), askPanel())
 }
 if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
 const managing = city?.owner === 0 && game.manage === city.id
-const html = drawDecide() || war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : game.sel?.kind === 'trade' ? tradePanel() : game.sel?.kind === 'cards' ? cardsPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
+const landed = game.sel?.kind === 'land' && ownCities().find((c) => c.id === game.sel.id)
+const html = drawDecide() || war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : game.sel?.kind === 'trade' ? tradePanel() : game.sel?.kind === 'cards' ? cardsPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : landed ? cityPanel(landed) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
 document.body.classList.toggle('selected', !!html)
 $('side').hidden = !html
-$('side').classList.toggle('city', city?.owner === 0 && !managing)
+$('side').classList.toggle('city', (city?.owner === 0 || !!landed) && !managing)
 $('side').classList.toggle('full', game.full && !managing)
-$('side').classList.toggle('choice', !managing && ['research', 'civics', 'cards', 'trade', 'pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind))
+$('side').classList.toggle('choice', !managing && ['research', 'civics', 'cards', 'trade', 'pick', 'offer', 'site', 'spend'].includes(game.sel?.kind))
 const key = game.sel ? game.sel.kind + (game.sel.id ?? game.sel.hex) : ''
 const fresh = $('side').key !== key
 $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
 $('side').dataset.old = !game.state.techs.some((t) => game.rules.techs[t].era > 0)
 paint($('side'), html)
+for (const skin of ['x-panel', 'x-unit']) $('side').classList.toggle(skin, !!$('side').querySelector('.body.unit'))
 document.body.classList.toggle('side-city', $('side').classList.contains('city'))
 document.body.classList.toggle('side-full', $('side').classList.contains('full'))
 document.body.classList.toggle('side-row', !!$('side').querySelector('button.row'))

@@ -107,7 +107,7 @@ shutLenses()
 $('find').showPopover()
 },
 offer: () => choose({ kind: 'offer', id: selectedCity().id }, -1),
-land: () => choose({ kind: 'land', id: selectedCity().id }, -1),
+land: () => game.sel.kind === 'land' ? choose({ kind: 'city', id: game.sel.id }, -1) : choose({ kind: 'land', id: selectedCity().id }, -1),
 befriend: ({ b }) => actions.deal({ b, lay: 400 }),
 deal: async ({ b, lay }) => {
 await say([verbs.table, +b, 0])

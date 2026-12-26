@@ -63,7 +63,7 @@ set('woodpile', -.3, .38, .9, .4)
 set('oak', -.47, .06, .46)
 if (era >= 4) { set('grainSilo', .46, -.2, .95); set('tractor', .14, .54, 1.2, 1) }
 else set('cart', .16, .54, 1.1, .3)
-if (herd) for (const [i, [kind, x, z, size]] of [['cow', -.22, -.08, .84], ['cowPied', .06, -.24, .76], ['cow', .2, .06, .8], ['calf', .28, .16, .84], ['sheep', -.3, .14, .86], ['sheep', -.17, .22, .74], ['sheep', -.25, .26, .52], ['sheep', .02, .2, .8], ['sheep', -.1, -.14, .72]].entries()) roam(kind, x + (roll(i, 53) - .5) * .08, z + (roll(i, 54) - .5) * .08, size, .07)
+if (herd) for (const [i, [kind, x, z, size]] of [['cow', -.22, -.08, .84], ['cowPied', .06, -.24, .76], ['cow', .2, .06, .8], ['calf', .28, .16, .84], ['sheep', -.3, .14, .86], ['sheepGraze', -.17, .22, .86], ['lamb', -.25, .26, .86], ['sheep', .02, .2, .8], ['sheepGraze', -.1, -.14, .8]].entries()) roam(kind, x + (roll(i, 53) - .5) * .08, z + (roll(i, 54) - .5) * .08, size, .07)
 },
 Quarry: ({ set, house, era, roam, tint }) => {
 set('quarrySteps', -.04, -.08, 1.4)
@@ -79,17 +79,17 @@ if (era >= 4) { set('headframe', .36, -.3, 1.2); set('tractor', .1, .42, 1.2, 2)
 roam('worker', -.12, .14, .72, .1)
 roam('worker', .16, .16, .72, .1)
 },
-Plantation: ({ set, roll, house, era, roam, tint }) => {
+Plantation: ({ set, roll, house, era, roam, tint, grove }) => {
 for (const [i, [x, z]] of [[-.25, -.37], [.12, -.37], [-.43, -.13], [-.06, -.13], [-.43, .11], [-.06, .11], [-.24, .35], [.13, .35]].entries()) set('fieldShrubs', x, z, 1 + (i % 2) * .04, (roll(i, 55) - .5) * .09)
-set('barn', .45, -.12, 1.2, -1.57, { tint })
-set(house('a'), .47, .18, .72, 3.14, { tint })
+set('barn', ...grove ? [-.32, -.66, .8, 0] : [.45, -.12, 1.2, -1.57], { tint })
+set(house('a'), ...grove ? [.4, -.62, .55, 0] : [.47, .18, .72, 3.14], { tint })
 set('plaza', .38, .05, .55)
 set('rack', .3, .06, 1.4, 1.57)
 set('rack', .36, .12, 1.2, .4)
 set('barrels', .53, .03, 1)
 set('cart', .29, .23, 1.1, .5)
-set('palm', .6, -.05, .6)
-set('palm', .34, -.33, .48, 2)
+if (!grove) set('palm', .6, -.05, .6)
+if (!grove) set('palm', .34, -.33, .48, 2)
 if (era >= 5) set('tractor', .22, .38, 1.2, .5)
 roam('worker', -.24, -.01, .68, .16)
 roam('worker', .1, .22, .68, .1)

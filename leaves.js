@@ -1,7 +1,7 @@
 const wide = 256
 
 export const paintLeaves = (gl) => {
-const sheet = new OffscreenCanvas(wide * 2, wide * 4), pen = sheet.getContext('2d', { willReadFrequently: true })
+const sheet = new OffscreenCanvas(wide * 4, wide * 4), pen = sheet.getContext('2d', { willReadFrequently: true })
 let seed = 7
 const roll = () => (seed = seed * 16807 % 2147483647) / 2147483647
 const leaf = (x, y, long, thin, turn, light) => {
@@ -37,10 +37,30 @@ pen.strokeStyle = `rgb(${light},${light},${light})`; pen.lineWidth = 1.8 + 2.4 *
 pen.beginPath(); pen.moveTo(...a); pen.bezierCurveTo(...b, ...c, ...d); pen.stroke()
 }
 }
-const image = pen.getImageData(0, 0, wide * 2, wide * 4), data = image.data
+for (const [cell, tears, deep] of [[0, 8, .8], [1, 13, .94]]) {
+const left = wide * (2 + cell), top = 0
+const reach = (v) => wide * .97 * Math.min(1, .16 + v * 3.2) * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - .62) / .37) ** 2.2))
+const at = (u, v) => [left + u, top + v * wide]
+const grey = (value) => `rgb(${value},${value},${value})`
+pen.save(); pen.beginPath(); pen.rect(left, top, wide, wide); pen.clip()
+pen.beginPath(); pen.moveTo(...at(0, 0))
+for (let i = 1; i <= 40; i++) pen.lineTo(...at(reach(i / 40) * (.95 + .05 * roll()), i / 40))
+pen.lineTo(...at(0, 1)); pen.closePath(); pen.fillStyle = grey(162); pen.fill(); pen.clip()
+for (let i = 0; i < 46; i++) { const v = i / 46; pen.strokeStyle = grey(Math.round(112 + 104 * roll())); pen.lineWidth = 2 + 3 * roll(); pen.beginPath(); pen.moveTo(...at(4, v - .04)); pen.quadraticCurveTo(...at(wide * .55, v + .02), ...at(wide, v + .15 + .03 * roll())); pen.stroke() }
+for (let i = 0; i < 26; i++) { pen.fillStyle = `rgba(${roll() < .5 ? '90,90,90' : '222,222,222'},.22)`; pen.beginPath(); pen.ellipse(...at(wide * (.15 + .8 * roll()), roll()), 8 + 22 * roll(), 4 + 8 * roll(), .5, 0, Math.PI * 2); pen.fill() }
+pen.strokeStyle = grey(112); pen.lineWidth = 9; pen.beginPath(); pen.moveTo(...at(reach(.04), .04)); for (let i = 2; i <= 40; i++) pen.lineTo(...at(reach(i / 40) - 3, i / 40)); pen.stroke()
+pen.fillStyle = grey(228); pen.beginPath(); pen.moveTo(...at(0, 0)); pen.lineTo(...at(21, 0)); pen.lineTo(...at(3, 1)); pen.lineTo(...at(0, 1)); pen.fill()
+pen.globalCompositeOperation = 'destination-out'
+for (let i = 0; i < tears; i++) {
+const v = .12 + .8 * (i + roll() * .8) / tears, inner = wide * (1 - deep * (.3 + .7 * roll())), gap = (.02 + .034 * roll()) * (1 + cell * .4)
+pen.beginPath(); pen.moveTo(...at(Math.max(20, inner), v)); pen.lineTo(...at(wide + 8, v + .12 - gap)); pen.lineTo(...at(wide + 8, v + .12 + gap)); pen.fill()
+}
+pen.restore()
+}
+const image = pen.getImageData(0, 0, wide * 4, wide * 4), data = image.data
 for (let i = 0; i < data.length; i += 4) if (data[i + 3] < 8) data[i] = data[i + 1] = data[i + 2] = 150
 gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, wide * 2, wide * 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer))
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, wide * 4, wide * 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer))
 gl.generateMipmap(gl.TEXTURE_2D)
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
 }

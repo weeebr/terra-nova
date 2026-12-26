@@ -44,6 +44,12 @@ const u = side.map((v, k) => (v * c + lift[k] * s) * size / 2), w = side.map((v,
 const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => at.map((v, k) => v + u[k] * i + w[k] * j))
 for (const i of [0, 1, 3, 0, 3, 2]) { const p = place(corners[i]), m = spin(normal(corners[i])), lit = tint(corners[i]); out.push(p[0], p[1], p[2], lever(p), m[0], m[1], m[2], part, Math.min(255, colour[0] * lit), Math.min(255, colour[1] * lit), Math.min(255, colour[2] * lit), 116 + variant * 4 + i) }
 },
+strip: (cell, points, spots, normals, tints) => {
+for (const i of [0, 1, 2]) { const v = place(points[i]), m = spin(normals[i]), lit = tints[i]; out.push(v[0], v[1], v[2], lever(v), m[0], m[1], m[2], part, Math.min(255, colour[0] * lit), Math.min(255, colour[1] * lit), Math.min(255, colour[2] * lit), 176 + cell * 14 + spots[i][1] * 2 + spots[i][0]) }
+},
+hued: (points, normals, hexes) => {
+for (const i of [0, 1, 2]) { const v = place(points[i]), m = spin(normals[i]), hex = hexes[i]; out.push(v[0], v[1], v[2], lever(v), m[0], m[1], m[2], part, hex >> 16, hex >> 8 & 255, hex & 255, colour[3]) }
+},
 paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, leaf: 136, roof: 160, glow: 208 }[kind] ?? 255] },
 raise: (factor) => { rise = factor },
 move: (name = 'still', at = 0) => { part = parts[name]; pivot = at },

@@ -9,9 +9,10 @@ return row.map((v, j) => .5 * (2 * v + (next[j] - before[j]) * t + (2 * before[j
 })
 })
 
-export const hull = (m, stations, { sides, colour, bulge, flat = .84, side = 0 }) => {
+export const hull = (m, stations, { sides, colour, bulge, knot, piece, flat = .84, side = 0 }) => {
 const centres = stations.map(([za, ya, zb, yb]) => [side, (ya + yb) / 2, (za + zb) / 2])
 m.begin(centres)
+m.piece = piece ?? m.piece
 centres.slice(1).forEach((c, i) => m.solid(centres[i], c, (stations[i][4] + stations[i + 1][4]) / 2 + .01))
 const rows = stations.map(([za, ya, , , wide], i) => {
 const c = centres[i]
@@ -19,7 +20,9 @@ return Array.from({ length: sides }, (_, k) => {
 const a = k / sides * Math.PI * 2, along = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** flat, across = Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** flat
 const p = [side, c[1] + (ya - c[1]) * along, c[2] + (za - c[2]) * along]
 p[0] += wide * across * (bulge ? bulge(p) : 1)
-return p
+if (!knot) return p
+const swell = knot(p)
+return p.map((v, j) => c[j] + (v - c[j]) * swell)
 })
 })
 const last = rows.length - 1, half = Math.floor(sides / 4), mid = Math.floor(last / 2)

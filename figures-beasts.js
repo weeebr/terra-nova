@@ -1,62 +1,12 @@
 import { hatted } from './figures-dress.js'
-import { rgb, add, mul, mix, noise, smooth } from './kit.js'
+import { add } from './kit.js'
 import { palette, spear } from './people.js'
 import { board, bow, quiver, sword, mail, kettle } from './gear.js'
-import { scale, man, sash } from './figures-base.js'
+import { man, sash } from './figures-base.js'
 import { mounted, riderCloak, beam, owned, wheel } from './figures-people.js'
 import { firearm } from './figures-ranks.js'
 
-const beastLegs = (m, { x, front, back, top, high, low, coat, hoof = 0x1d1712, sock }) => {
-m.pivot = top * scale
-for (const [side, z, fore] of [[1, front, true], [-1, front, true], [1, back, false], [-1, back, false]]) {
-m.wrist((side > 0) === fore ? 'left' : 'right', [], () => {
-const knee = [side * x, top * .48, z + (fore ? .02 : -.11)]
-m.paint(coat, 'leather').tube([[side * x * .82, top + high, z, high * 1.25, high * 1.6], [side * x, top * .76, z + (fore ? 0 : -.04), high, high * 1.12], [...knee, low * 1.12]], { sides: 7 })
-m.paint(sock ?? coat, 'leather').tube([[...knee, low * 1.12], [side * x, .11, z + (fore ? 0 : -.05), low * .92]], { sides: 6, caps: false })
-m.paint(hoof, 'leather').tube([[side * x, .11, z + (fore ? 0 : -.05), low * 1.02], [side * x, .02, z + (fore ? .025 : -.02), low * 1.3]], { sides: 6 })
-})
-}
-}
 export const eyes = (m, x, y, z, r = .024) => { for (const s of [1, -1]) m.paint(0x120c08, 'leather').ball([s * x, y, z], r, r, r, { sides: 5, rings: 3 }) }
-const beastHead = (m, neck, inner) => { m.graze = neck; m.wrist('graze', [], inner) }
-
-const cervid = (m, antlers) => {
-const coat = antlers ? 0x9c5f2e : 0xb5743c, c = rgb(coat), cream = rgb(0xf0e4c8)
-m.paint(coat, 'leather').tube([[0, 1.12, -.66, .1, .13], [0, 1.12, -.5, .22, .25], [0, 1.03, -.14, .21, .23], [0, 1.06, .18, .22, .25], [0, 1.12, .44, .2, .27], [0, 1.12, .6, .1, .14]], { sides: 11, colour: (p) => p[1] < .9 ? mix(c, cream, .7) : mul(c, .86 + .28 * noise(p[0] * 9, p[2] * 9)) })
-m.paint(0xf4ecd8, 'leather').ball([0, 1.16, -.66], .14, .17, .09)
-m.paint(coat, 'leather').tube([[0, 1.3, -.68, .05], [0, 1.18, -.8, .045], [0, 1.08, -.8, .012]], { sides: 5 })
-beastLegs(m, { x: .14, front: .4, back: -.46, top: .86, high: .085, low: .045, coat, sock: 0x7a4c2a })
-beastHead(m, .42, () => {
-m.paint(coat, 'leather').tube([[0, 1.16, .42, .15, .23], [0, 1.45, .66, .09, .135], [0, 1.68, .76, .085, .1]], { sides: 9 })
-m.paint(coat, 'leather').tube([[0, 1.73, .73, .11, .115], [0, 1.67, .9, .095, .095], [0, 1.58, 1.05, .055, .058]], { sides: 9, colour: (p, u) => mix(c, cream, smooth(.55, .9, u)) })
-m.paint(0x1a110c, 'leather').ball([0, 1.58, 1.09], .046, .04, .04, { sides: 6, rings: 4 })
-eyes(m, .095, 1.73, .86)
-for (const s of [1, -1]) {
-m.paint(coat, 'leather').tube([[s * .07, 1.77, .72, .03], [s * .19, 1.86, .68, .072, .025], [s * .27, 1.94, .66, .006]], { sides: 6 })
-if (!antlers) continue
-m.paint(0xe3cf9e, 'wood')
-m.tube([[s * .05, 1.8, .76, .04], [s * .17, 2.07, .66, .034], [s * .32, 2.27, .66, .028], [s * .34, 2.48, .76, .012]], { sides: 5 })
-m.tube([[s * .15, 2.02, .68, .028], [s * .2, 2.13, .86, .012]], { sides: 5 })
-m.tube([[s * .29, 2.23, .66, .027], [s * .46, 2.37, .6, .012]], { sides: 5 })
-}
-})
-}
-export const stag = (m) => cervid(m, true)
-export const hind = (m) => cervid(m, false)
-
-export const ewe = (m) => {
-const curl = (a, t) => 1 + .1 * Math.sin(a * 5 + t * 29) * Math.sin(t * 17 + a)
-m.paint(0xeee6d2, 'cloth').tube([[0, .72, -.5, .2, .22], [0, .74, -.36, .35, .33], [0, .71, 0, .37, .34], [0, .74, .28, .34, .33], [0, .78, .46, .2, .22]], { sides: 12, mod: curl })
-for (const [x, y, z, r] of [[.16, .98, -.26, .17], [-.15, .99, -.05, .18], [.12, 1.0, .2, .17], [-.12, .96, -.36, .15], [0, .86, -.52, .14]]) m.paint(0xf6f0de, 'cloth').ball([x, y, z], r, r * .8, r, { sides: 7, rings: 5 })
-beastLegs(m, { x: .18, front: .27, back: -.27, top: .46, high: .065, low: .048, coat: 0x2e2620 })
-beastHead(m, .34, () => {
-m.paint(0x342b24, 'leather').tube([[0, .84, .36, .14, .18], [0, 1.0, .56, .1, .12]], { sides: 7 })
-m.paint(0x342b24, 'leather').tube([[0, 1.08, .54, .12, .12], [0, .99, .72, .1, .09], [0, .86, .84, .06, .058]], { sides: 8 })
-m.paint(0xf6f0de, 'cloth').ball([0, 1.16, .53], .12, .085, .11, { sides: 7, rings: 5 })
-eyes(m, .105, 1.04, .68, .022)
-for (const s of [1, -1]) m.paint(0x342b24, 'leather').tube([[s * .09, 1.07, .54, .03], [s * .22, 1.04, .53, .062, .025], [s * .3, .99, .53, .008]], { sides: 6 })
-})
-}
 
 export const manAtArms = (m) => {
 const body = man(m, { hands: [[.05, 1.1, .38], [-.05, 1.24, .36]], elbows: [[1, -.6, -.2], [-1, -.5, -.2]], grips: [[0, 1, .08], [0, 1, .08]], tunic: 0x6e2a22, trim: 0x2c2420, trousers: 0x25282e, boots: 0x15161a, sleeves: 1, hem: .66, sandals: false, face: { beard: .4 } })

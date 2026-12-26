@@ -3,7 +3,7 @@ const motion = `
 layout(location=0) in vec4 a_pos; layout(location=1) in vec4 a_norm; layout(location=2) in vec4 a_colour;
 layout(location=3) in vec4 i_place; layout(location=4) in vec4 i_act; layout(location=5) in vec4 i_tint; layout(location=6) in vec4 i_from;
 float dull, flash, swing;
-vec3 leafUv(int code) { int c = code - 116, h = code - 64; if (code >= 64 && code < 96) return vec3(float(h / 8 % 2 + h % 2) * .5, .5 + (float(h / 16) + float(h / 2 % 4) / 3.) * .25, 1.); return code < 116 || code > 131 ? vec3(0.) : vec3(float(c / 4 % 2 + c % 2) * .5, float(c / 8 + c / 2 % 2) * .25, 1.); }
+vec3 leafUv(int code) { int c = code - 116, h = code - 64, l = code - 176; if (code >= 176 && code < 204) return vec3(.5 + float(l / 14 + l % 2) * .25, float(l % 14 / 2) / 24., .95); if (code >= 64 && code < 96) return vec3(float(h / 8 % 2 + h % 2) * .25, .5 + (float(h / 16) + float(h / 2 % 4) / 3.) * .25, 1.); return code < 116 || code > 131 ? vec3(0.) : vec3(float(c / 4 % 2 + c % 2) * .25, float(c / 8 + c / 2 % 2) * .25, 1.); }
 vec3 animate(out vec3 n) {
 vec3 p = a_pos.xyz, place = i_place.xyz; n = a_norm.xyz;
 int part = int(a_norm.w * 127. + .5), mode = int(i_act.z + .001);
@@ -124,7 +124,7 @@ out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out i
 void main() {
 v_pos = animate(v_norm);
 int code = int(a_colour.a * 255. + .5);
-v_kind = code < 16 ? 1 : code >= 40 && code < 56 ? (code < 44 ? 18 : code < 48 ? 20 : code < 52 ? 21 : 22) : code < 64 ? 2 : code < 96 ? 19 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
+v_kind = code < 16 ? 1 : code >= 40 && code < 64 ? (code < 44 ? 18 : code < 48 ? 20 : code < 52 ? 21 : code < 56 ? 22 : code < 60 ? 23 : 24) : code < 64 ? 2 : code < 96 ? 19 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code >= 176 && code < 204 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
 v_uv = v_kind == 18 || v_kind >= 20 ? a_pos.xyz : leafUv(code);
 vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
 c = mix(mix(c, vec3(dot(c, vec3(.3, .59, .11))), .7 * dull) * (1. - .22 * dull), vec3(1., .95, .85), flash);
@@ -141,7 +141,7 @@ float speck(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f)
 void main() {
 vec2 card = texture(u_leaves, v_uv.xy).ra;
 bool furred = v_kind == 18 || v_kind >= 20;
-float cover = v_uv.z > .5 && !furred ? clamp((card.y - .4) / max(fwidth(card.y), .02) + .5, 0., 1.) * smoothstep(.08, .34, abs(dot(normalize(cross(dFdx(v_pos), dFdy(v_pos))), normalize(u_eye - v_pos)))) : 1.;
+float cover = v_uv.z > .5 && !furred ? clamp((card.y - .4) / max(fwidth(card.y), .02) + .5, 0., 1.) * (v_uv.z > .97 ? smoothstep(.08, .34, abs(dot(normalize(cross(dFdx(v_pos), dFdy(v_pos))), normalize(u_eye - v_pos)))) : 1.) : 1.;
 vec3 g = texture(u_noise, v_pos.xz * 1.9 + v_pos.y * vec2(1.3, 2.1)).rgb, n = normalize(v_norm), colour = v_colour;
 float away = distance(u_eye, v_pos), close = smoothstep(13., 6., away), leaf = v_kind == 4 ? 1. : 0.;
 colour *= 1. + (g.r - .5) * (.3 + leaf * .9 * (1. - v_uv.z));
@@ -149,19 +149,30 @@ if (v_uv.z > .5 && !furred) colour *= pow(card.x * 1.5, 2.2);
 if (furred) {
 vec2 spot = v_uv.xy;
 float slant = spot.y - spot.x * .3 + abs(v_uv.z) * .9 + (speck(spot * 45.) - .5) * .006;
-bool cattle = v_kind >= 21;
+bool cattle = v_kind == 21 || v_kind == 22;
 vec2 fore = spot - (cattle ? vec2(.056, .098) : vec2(.064, .106)), hind = spot - (cattle ? vec2(-.068, .11) : vec2(-.062, .116));
 float shoulder = exp(-dot(fore, fore) / .0011), haunch = exp(-dot(hind, hind) / .0015);
 float flow = mix(mix(slant, length(fore * vec2(1., .72)) + abs(v_uv.z) * .5, shoulder), length(hind * vec2(.8, 1.)) + abs(v_uv.z) * .5, haunch);
 vec2 along = vec2((spot.x + spot.y * .4) * 190., flow * 520.);
 float thin = 1. - smoothstep(.8, 2., fwidth(spot.y) * 520.), blot = speck(spot * 34. + v_uv.z * 17.);
-colour *= (1. + (speck(along) - .5) * .26 * thin + (speck(spot * 150. + 3.7) - .5) * .08 * thin) * (.93 + .14 * blot);
+if (v_kind != 23) colour *= (1. + (speck(along) - .5) * .26 * thin + (speck(spot * 150. + 3.7) - .5) * .08 * thin) * (.93 + .14 * blot);
 colour *= mix(.68, 1.07, smoothstep(-.75, .65, v_norm.y));
 if (cattle) colour *= (.85 + .3 * speck(spot * 75. + v_uv.z * 47.)) * (1. + (speck(vec2((spot.x + spot.y * .4) * 110., slant * 210.)) - .5) * .42 * (1. - smoothstep(.8, 2., fwidth(spot.y) * 180.)));
 if (v_kind == 22) {
 vec2 at = spot + v_uv.z * vec2(.8, -.55);
 float ragged = speck(at * 27. + 5.3) + .3 * speck(at * 75.) + .14 * speck(spot * 210. + v_uv.z * 90.);
 colour = mix(colour, vec3(.66, .62, .52) * (.93 + .14 * blot) * mix(.68, 1.07, smoothstep(-.75, .65, v_norm.y)), smoothstep(.73, .79, ragged + .25 * smoothstep(.085, .05, spot.y)));
+}
+if (v_kind == 23 || v_kind == 24) {
+vec2 at = (spot + v_uv.z * vec2(.7, .45)) * (v_kind == 23 ? 150. : 120.) + (vec2(speck(spot * 80.), speck(spot * 80. + 31.)) - .5) * .8, home = floor(at);
+float near = 2.;
+for (int i = 0; i < 9; i++) {
+vec2 cell = home + vec2(i % 3 - 1, i / 3 - 1), seed = fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453);
+near = min(near, length(at - cell - seed));
+}
+float fine = 1. - smoothstep(.3, .8, fwidth(spot.x) * 135.);
+if (v_kind == 23) colour *= mix(1., mix(1.14, .68, smoothstep(.2, .8, near)), fine);
+else colour = mix(colour, vec3(.62, .55, .42), smoothstep(.34, .2, near) * smoothstep(.055, .07, spot.y) * fine * .8);
 }
 if (v_kind == 20) {
 vec2 at = (spot + abs(v_uv.z) * vec2(.31, .17)) * 135. + (vec2(speck(spot * 90.), speck(spot * 90. + 31.)) - .5) * .9, home = floor(at);

@@ -12,11 +12,11 @@ const [got, asked] = city.grid ?? [], dark = got < asked && city.built.filter((b
 return lines.filter(Boolean).map((text) => fill('small', { text })).join('') + (dark ? fill('unpowered', { text: `Unpowered, base yield only: ${dark.join(', ')}` }) : '')
 }
 
-export const rises = (city, item, row) => {
+export const rises = (city, item) => {
 const [district, hex] = city.plots?.[item] ?? []
-if (district === undefined) return row
-const { good, great, gives } = game.rules.buildings[district - game.rules.firstBuilding], tiles = city.sites[district] ?? []
+if (district === undefined) return null
+const { good, gives } = game.rules.buildings[district - game.rules.firstBuilding], tiles = city.sites[district] ?? []
 const gain = good ? tiles.find(([h]) => h === hex)?.[gives + 1] ?? 0 : 0
-const words = gain ? `${itemName(district)} ${gain >= 4 ? great : good}: +${gain} ${yieldNames[gives]}` : district === item ? `${game.rules.buildings[district - game.rules.firstBuilding].housing ? `+${game.rules.buildings[district - game.rules.firstBuilding].housing} housing, on` : 'On'} a tile picked for you` : `A new ${itemName(district)} rises with it`
-return fill('rises', { row, words, hex, other: tiles.length > 1 ? fill('other-tile', { item }) : '' })
+const words = gain ? `${itemName(district)}: +${gain} ${yieldNames[gives]}` : district === item ? 'On a tile picked for you' : `New ${itemName(district)}`
+return { hex, words, tip: gain ? `${itemName(district)} ${good}` : words, choice: tiles.length > 1 }
 }

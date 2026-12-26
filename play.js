@@ -43,17 +43,26 @@ drawHint()
 for (const button of $('side').querySelectorAll('.orders button')) button.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 450, iterations: 2 })
 return
 }
-if (!narrow.matches && step.label === 'Choose production' && game.sel?.kind === 'city' && game.sel.id === step.sel.id) return $('side').querySelector('[data-act=produce][data-advised=true]:not(:disabled), [data-act=produce]:not(:disabled)')?.focus()
-const open = narrow.matches && step.label === 'Choose production' && game.sel?.kind === 'city' && game.sel.id === step.sel.id
-step.run()
-if (keyed && step.label === 'Choose production') $('side').querySelector('[data-act=produce][data-advised=true]:not(:disabled), [data-act=produce]:not(:disabled)')?.focus()
+if (step.label === 'Choose production' && game.folded.size) {
+game.folded.clear()
+draw()
+}
+const production = step.label === 'Choose production', open = production && game.sel?.kind === 'city' && game.sel.id === step.sel.id
+if (!open) step.run()
+else if (narrow.matches) {
+game.full = true
+draw()
+}
+if (production) {
+const row = $('side').querySelector('[data-act=produce][data-advised=true]:not(:disabled), [data-act=produce]:not(:disabled)')
+$('side').querySelector('.scroll')?.scrollTo(0, 0)
+if (keyed || open) row?.focus({ preventScroll: true })
+if (open) row?.animate([{ boxShadow: 'inset 0 0 0 0 #e0b64c' }, { boxShadow: 'inset 0 0 0 3px #e0b64c' }, { boxShadow: 'inset 0 0 0 0 #e0b64c' }], 700)
+}
 if (keyed && step.label === 'Send envoy') $('side').querySelector('[data-act=envoy]')?.focus()
 if (keyed && step.label === 'Send trade route') $('side').querySelector('[data-act=route]')?.focus()
 if (keyed && step.sel?.kind === 'pick') document.querySelector('#decide[open] [data-act=answer], #side [data-act=answer]')?.focus()
 if (keyed && step.label === 'Choose dedication') $('moment').querySelector('.picks button')?.focus()
-if (!open) return
-game.full = true
-draw()
 }
 
 export const hostile = (u) => u.owner !== 0 && game.rules.units[u.type].class !== 'civil' && atWar(u.owner)
@@ -96,7 +105,7 @@ document.body.classList.toggle('busy', game.busy)
 if (game.busy) {
 game.slow ||= setTimeout(() => {
 $('main').setAttribute('aria-disabled', true)
-paint($('main'), 'Working...')
+paint($('main'), fill('main-face', { sign: 'play', label: 'Working...' }))
 }, 1000)
 return
 }
@@ -112,12 +121,15 @@ const count = !game.state.ending && !wait && label !== 'End turn' && waitingCoun
 $('main').style.setProperty('--waiting', count || 0)
 const turned = game.dial?.turn !== game.state.turn
 if (turned || count > game.dial.most) game.dial = { turn: game.state.turn, most: count || 0 }
-$('main').style.setProperty('--share', game.dial.most ? (count || 0) / game.dial.most : 0)
-const counted = count ? fill('main-count', { label, count }) : label
+const share = game.dial.most ? (count || 0) / game.dial.most : 0
+$('main').style.setProperty('--share', share)
 const dry = label === 'End turn' && !game.state.ending ? goldLeft(game.state) : Infinity
-const html = wait?.next ? fill('main-next', wait) : hasEnded(1) && !hasEnded(0) ? fill('main-next', { label: counted, next: `${otherName()} has ended the turn` }) : dry <= 5 ? fill('main-next', { label, next: dry ? `Gold runs out in ${inTurns(dry)}` : 'No gold to pay your units' }) : rush ? fill('main-next', { label, next: `${rush.name} can buy ${itemName(rush.item)}: ${rush.price} gold` }) : next ? fill('main-next', { label, next: `${next[2]} in ${inTurns(next[1])}` }) : counted
+const note = wait?.next ?? (hasEnded(1) && !hasEnded(0) ? `${otherName()} has ended the turn` : dry <= 5 ? dry ? `Gold runs out in ${inTurns(dry)}` : 'No gold to pay your units' : rush ? `${rush.name} can buy ${itemName(rush.item)}: ${rush.price} gold` : next ? `${next[2]} in ${inTurns(next[1])}` : '')
+const signs = { 'Found city': 'settler', 'Unit needs orders': 'moves', 'Choose production': 'production', 'Choose research': 'science', 'Choose civic': 'culture', 'Choose cards': 'culture', 'Choose government': 'government', 'Appoint governor': 'government', 'Choose pantheon': 'faith', 'Found religion': 'faith', 'Send envoy': 'envoy', 'Send trade route': 'route', 'Recruit great person': 'great', 'Choose a tile': 'city' }
+const stations = count && game.dial.most <= 12 ? Array.from({ length: game.dial.most + 1 }, (_, at) => fill('main-station', { gone: at / game.dial.most > share ? 'gone' : '', deg: at * 156 / game.dial.most - 78 })).join('') : ''
+const html = fill('main-face', { sign: signs[label] ?? 'play', label }) + stations + (count ? fill('main-count', { count }) : '') + (note ? fill('main-next', { next: note }) : '')
 if (turned || $('main').shown !== html) game.since = performance.now()
-$('main').classList.toggle('long', /\S{10}/.test(label))
+$('main').classList.toggle('long', label.length > 10)
 $('main').classList.toggle('turn-end', label === 'End turn')
 paint($('main'), html)
 const still = label === 'End turn' && !game.state.ending && !hasEnded(0) ? ownUnits().filter((u) => idle(u) && !useless(u)).length : 0
