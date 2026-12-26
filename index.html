@@ -32,7 +32,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <link rel="stylesheet" href="./style-26-lenses.css" /><link rel="stylesheet" href="./sheets-6.css" />
 <link rel="stylesheet" href="./style-29-site.css" /><link rel="stylesheet" href="./sheets-7.css" />
 <link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./sheets-8.css" />
-<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./style-scene.css" /><link rel="stylesheet" href="./style-51-bar.css" /><link rel="stylesheet" href="./style-52-menu.css" /><link rel="stylesheet" href="./style-53-windows.css" /><link rel="stylesheet" href="./style-54-updated.css" /><link rel="stylesheet" href="./style-55-trade.css" /><link rel="stylesheet" href="./style-57-cards-panel.css" /><link rel="stylesheet" href="./style-58-mix.css" /><link rel="stylesheet" href="./style-59-mix-unit.css" /><link rel="stylesheet" href="./style-60-mix-turn.css" /><link rel="stylesheet" href="./style-61-mix-hud.css" /><link rel="stylesheet" href="./sheets-9.css" />
+<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./style-scene.css" /><link rel="stylesheet" href="./style-51-bar.css" /><link rel="stylesheet" href="./style-52-menu.css" /><link rel="stylesheet" href="./style-53-windows.css" /><link rel="stylesheet" href="./style-54-updated.css" /><link rel="stylesheet" href="./style-55-trade.css" /><link rel="stylesheet" href="./style-57-cards-panel.css" /><link rel="stylesheet" href="./style-58-mix.css" /><link rel="stylesheet" href="./style-59-mix-unit.css" /><link rel="stylesheet" href="./style-60-mix-turn.css" /><link rel="stylesheet" href="./style-61-mix-hud.css" /><link rel="stylesheet" href="./style-60-city.css" /><link rel="stylesheet" href="./sheets-9.css" />
 <link rel="preload" as="image" href="bg-menu.webp" />
 <link rel="modulepreload" href="./game.js" />
 <link rel="modulepreload" href="./tips.js" />
@@ -118,7 +118,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 ></i>
 </button>
 <div id="legend" class="x-panel" hidden></div>
-<div id="lenses" class="panel" popover aria-label="Map lenses">
+<div id="lenses" class="panel x-panel" popover aria-label="Map lenses">
 <button id="lens-yields" data-act="yields" aria-pressed="false">Yields</button> <button id="lens-resources" data-act="resources" aria-pressed="true">Resource icons</button>
 <button data-act="lens" data-b="settle" title="Key 4">Settler</button>
 <button data-act="lens" data-b="political" title="Key 6" data-rule="Map lenses">Owners</button>
@@ -155,7 +155,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <button class="square" popovertarget="menu" aria-label="Menu" title="Menu (Esc)"><svg class="icon"><use href="#i-menu" /></svg></button>
 </nav>
 <div id="volume" class="panel loud" popover="manual"><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
-<div id="menu" class="panel" popover aria-label="Game menu">
+<div id="menu" class="panel x-panel" popover aria-label="Game menu">
 <button class="first" popovertarget="menu" popovertargetaction="hide" autofocus>Continue</button>
 <button data-act="saves">Save or load</button>
 <button data-act="options">Options</button>
@@ -174,13 +174,13 @@ content="Lead a nation from its first city to the stars: found cities, research,
 </div>
 <button data-act="home">Main menu</button>
 </div>
-<div id="hint" class="panel" popover="manual" hidden role="status" style=" position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(260px, calc(100vw - 16px)); padding-right: var(--s3); pointer-events: none; " ></div>
+<div id="hint" class="panel x-panel" popover="manual" hidden role="status" style=" position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(260px, calc(100vw - 16px)); padding-right: var(--s3); pointer-events: none; " ></div>
 <div id="feed">
 <div id="moment" class="panel" hidden role="status"></div>
 <ul id="news" class="panel x-panel" hidden aria-live="polite"></ul>
 </div>
 <aside id="side" class="panel" hidden></aside>
-<div id="hover" class="panel" hidden></div><div id="versus" class="panel" hidden></div>
+<div id="hover" class="panel x-panel" hidden></div><div id="versus" class="panel" hidden></div>
 <div id="choice" class="panel" hidden></div>
 <button id="main" class="act" disabled>Loading...</button>
 <button id="still" class="panel" data-act="still" title="Go to the next one. Key: N" hidden ></button>

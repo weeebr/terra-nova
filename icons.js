@@ -235,7 +235,6 @@ d="M3.500 9h4L13 4.500v15L7.500 15h-4z"
 <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
-<symbol id="i-turn" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" d="M5.5 2.8h13M5.5 21.2h13M7.2 2.8v2.7c0 3.3 4.2 4.2 4.2 6.5s-4.2 3.2-4.2 6.5v2.7M16.8 2.8v2.7c0 3.3-4.2 4.2-4.2 6.5s4.2 3.2 4.2 6.5v2.7"/><path fill="currentColor" d="M8.9 6.7h6.2c-.7 1.7-2.6 2.6-3.1 4-.5-1.4-2.4-2.3-3.1-4zM8.3 20.3c.2-2.5 2.2-3.6 3.7-4.3 1.5.7 3.5 1.8 3.7 4.3z"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l13 8-13 8z"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24">
 <path d="M6 6l12 12M18 6L6 18" />

@@ -6,6 +6,7 @@ import { modelsPlants } from './models-plants.js'
 import { modelsBeasts } from './models-beasts.js'
 import { modelsGoods } from './models-goods.js'
 import { modelsLode } from './models-lode.js'
+import { modelsStone } from './models-stone.js'
 import { modelsCrops } from './models-crops.js'
 
 export const modelsWild = {
@@ -15,6 +16,7 @@ export const modelsWild = {
 ...modelsBeasts,
 ...modelsGoods,
 ...modelsLode,
+...modelsStone,
 ...modelsCrops,
 hut: shape((p) => thatched(p, .092, .056, .074, .064, 0x80683e, 0xd8c7a2)),
 villa: lot((p) => { p.raise(2); yard(p, .09, .05, .06, .09); p.paint(0xf0e3c8); p.box(0, -.06, 0, .13, .14, .08); p.box(-.048, -.06, .06, .034, .12, .05); p.paint(0xb8553a, 'roof'); p.gable(0, .08, 0, .15, .05, .104); p.gable(-.048, .06, .062, .05, .03, .06); courses(p, .08, .151, .05, .104, 0x8a3c29); p.paint(0xf6efe0); columns(p, .07, .03, 0, .06, 3, 2); p.box(.025, .06, .05, .09, .008, .045); windows(p, [[.025, .022, .04, 0, 1], [-.03, .026, -.04, 0, -1], [.03, .026, -.04, 0, -1], [.065, .026, 0, 1, 0], [-.065, .026, 0, -1, 0]], .018, .03) }),
