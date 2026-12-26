@@ -48,6 +48,7 @@ export const templatesScreens = {
 'node-ring': `<svg class="node-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" pathLength="100" stroke-dasharray="{done} 100"/></svg><i class="node-bar"><i style="width:{done}%"></i></i>`,
 'tip-gift': `<div class="tip-gift"><i class="gift-{kind}" data-name="{key}" style="{pic}"></i><span><b>{name}</b><small>{what}</small></span></div>`,
 'node-gift': `<i class="gift" data-kind="{kind}" data-card="{more}" title="{title}"><svg viewBox="0 0 16 16"><path d="{shape}"/><path d="{glyph}"/></svg><span>{name}</span></i>`,
+'study-done': `<button data-name="{name}" class="row finished" data-act="{act}" data-b="{id}" style="{style}" disabled><span><b>{name}</b><small>✓ Just finished</small></span><em>{unlocks}</em></button>`,
 'study-row': `<button data-name="{name}" class="row" data-act="{act}" data-b="{id}" data-advised="{advised}" data-state="open" aria-pressed="{chosen}" style="{style}"><span><b>{name}</b><small>{note}</small>{deed}</span><em>{unlocks}</em></button>`,
 'side': `<span class="side {kind}"><small>{head}</small><span>{text}</span>{meter}</span>`,
 'way': `<button class="way{alert}" data-act="way" data-b="{key}" aria-expanded="{open}"><span class="what"><b>{name}</b><small>{short}</small></span>{you}{rival}</button>{why}`,

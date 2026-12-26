@@ -9,6 +9,12 @@ export const studied = (state, before) => [
 ...(state.civics?.known ?? []).filter((i) => before.civics && !before.civics.known.includes(i)).map((i) => ({ kind: 'Civic', attr: 'civic', thing: game.rules.civics[i], id: i, branch: 'civics' })),
 ]
 
+export const keepStudied = (state, before) => {
+if (state.run !== before?.run || state.turn < before.turn) return game.finished = []
+const chosen = { techs: before.research >= 0, civics: before.civics?.current >= 0 }
+game.finished = [...(game.finished ?? []).filter((d) => state.turn === before.turn || !chosen[d.branch]), ...studied(state, before)]
+}
+
 export const markStudied = (done) => {
 for (const { branch, id } of done) document.querySelector(`#research[data-branch="${branch}"] .node[data-b="${id}"]`)?.classList.add('fresh')
 }

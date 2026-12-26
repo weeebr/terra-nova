@@ -1,7 +1,7 @@
 import { agree, $, actor, css, cues, eras, fill, game, narrow, article, nationName, noUnlocks, ownCities, sound, touched, leaderOf, unitName, inTurns, yieldNames } from './page.js'
 import { drawHint, drawNews, effect, newsFolded } from './panels.js'
 import { pointers } from './input.js'
-import { closeStudied, markStudied, showStudied, studied } from './done-card.js'
+import { closeStudied, keepStudied, markStudied, showStudied, studied } from './done-card.js'
 import { openLeader } from './leader.js'
 import { capitalsHeld, openEnd, openNations } from './screens.js'
 import { openResearch, unlocks } from './tree.js'
@@ -16,6 +16,7 @@ export const goldLeft = (s) => s.income < 0 ? Math.max(0, Math.floor(s.gold / -s
 
 export const showMoment = (state, before, asked) => {
 if (!game.sim) askAhead(state)
+keepStudied(state, before)
 if (game.sim || before?.run !== state.run || state.turn < before.turn || state.ending) return state.ending && game.moment?.id === 20 || clearMoments()
 const gold = goldLeft(state)
 if (gold <= 5 && goldLeft(before) > 5 || gold === 0 && goldLeft(before) > 0) {
@@ -110,6 +111,7 @@ const present = (moment) => {
 if (!moment) return
 const lasting = (text) => !moment.picks && !moment.post && moment.id !== 20 && (localStorage.quick === '1' || [2, 7].includes(moment.id)) ? Math.max(moment.time ?? 0, 4000 + 50 * text.length) : Infinity
 const since = performance.now()
+if (moment.done?.some((d) => d.branch === { research: 'techs', civics: 'civics' }[game.sel?.kind])) return
 if (moment.done) {
 const card = showStudied(moment.done, endMoment)
 game.moment = { ...moment, since, left: lasting(card.innerText) }

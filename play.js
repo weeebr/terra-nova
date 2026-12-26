@@ -261,6 +261,7 @@ game.due = !sel && ['offer', 'land', 'site', 'spend', 'pick', 'research', 'civic
 game.full = full
 game.back = ['offer', 'land', 'site', 'spend', 'pick'].includes(sel?.kind) && (sel.kind !== game.sel?.kind || sel.id !== game.sel.id) ? game.sel : null
 game.sel = sel
+if (game.moment?.done && game.finished?.some((d) => d.branch === { research: 'techs', civics: 'civics' }[sel?.kind])) endMoment()
 game.armed = game.aim = -1, game.drop = null
 game.error = ''
 if (hex >= 0) game.world.focus(hex)

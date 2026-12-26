@@ -44,7 +44,7 @@ const u = side.map((v, k) => (v * c + lift[k] * s) * size / 2), w = side.map((v,
 const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => at.map((v, k) => v + u[k] * i + w[k] * j))
 for (const i of [0, 1, 3, 0, 3, 2]) { const p = place(corners[i]), m = spin(normal(corners[i])), lit = tint(corners[i]); out.push(p[0], p[1], p[2], lever(p), m[0], m[1], m[2], part, Math.min(255, colour[0] * lit), Math.min(255, colour[1] * lit), Math.min(255, colour[2] * lit), 116 + variant * 4 + i) }
 },
-paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, leaf: 136, roof: 160, glow: 208 }[kind]] },
+paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, leaf: 136, roof: 160, glow: 208 }[kind] ?? 255] },
 raise: (factor) => { rise = factor },
 move: (name = 'still', at = 0) => { part = parts[name]; pivot = at },
 at: (x, y, z, turn, size, inner) => { const before = frame, [ox, oy, oz] = place([x, y, z]); frame = [ox, oy, oz, before[3] + turn, before[4] * size]; inner(); frame = before },
