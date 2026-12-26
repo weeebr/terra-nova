@@ -13,32 +13,29 @@
   img { display: block }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
   nav { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; justify-content: safe center; padding: 12px 20px; overflow-x: auto; scrollbar-width: none; background: #1a130ff2; border-bottom: 1px solid var(--line) }
-  nav a, nav button { flex: none; width: 52px; height: 52px; padding: 5px; border-radius: 50%; background: conic-gradient(var(--gold) calc(var(--done, 0) * 1turn), #3a2f22 0); opacity: .72; transition: opacity .15s, transform .15s }
-  nav :is(a, button):is(:hover, [aria-pressed=true]) { opacity: 1 }
+  nav button { flex: none; width: 52px; height: 52px; padding: 5px; border-radius: 50%; background: conic-gradient(var(--gold) calc(var(--done, 0) * 1turn), #3a2f22 0); opacity: .72; transition: opacity .15s, transform .15s }
+  nav button:is(:hover, [aria-pressed=true]) { opacity: 1 }
   nav [aria-pressed=true] { transform: scale(1.14); box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--gold) }
   nav img, nav svg { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #2a2119 }
   svg { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; padding: 9px }
   main { max-width: 1960px; margin: auto; padding: 8px 20px 80px }
-  h2 { grid-column: 1 / -1; margin: 20px 0 0; font: 600 18px/1.2 Georgia, serif; color: var(--soft) }
-  .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 26px 18px }
+  h2 { margin: 26px 0 10px; font: 600 18px/1.2 Georgia, serif; color: var(--soft) }
+  .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 26px 18px; grid-auto-flow: dense }
   .feed:has(.two) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   article { display: grid; gap: 8px; align-content: start; min-width: 0 }
   article.two { grid-column: span 2 }
   header { display: flex; align-items: center; gap: 10px; min-height: 44px }
   header img { width: 44px; height: 44px; object-fit: contain }
   h3 { margin: 0; font: 600 21px/1.2 Georgia, serif; color: var(--gold) }
-  time { margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums }
   .shots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px 10px }
   figure { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0 }
-  .photo { overflow: hidden; border-radius: 10px; background: #2b241c; cursor: zoom-in }
-  .photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .25s }
-  .photo:hover img { transform: scale(1.03) }
-  .picture { grid-template-columns: repeat(auto-fill, minmax(min(46%, 230px), 1fr)) }
-  .picture .photo img { aspect-ratio: 1; object-fit: contain; padding: 6% }
-  .picture header { min-height: 0; gap: 8px }
-  .picture h3 { font-size: 16px }
+  .photo { position: relative; overflow: hidden; border-radius: 10px; background: #2b241c; cursor: zoom-in }
+  .photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover }
+  .photo span { position: absolute; left: 10px; top: 10px; padding: 3px 11px; border-radius: 20px; background: #0d0a08b8; font-size: 14px; font-variant-numeric: tabular-nums }
+  .photo span.old { background: var(--gold); color: #1a130f; font-weight: 600 }
+  .photo span:empty, .past:empty { display: none }
+  .picture .photo img { object-fit: scale-down; padding: 4% }
   .past { display: flex; gap: 6px; min-height: 52px; overflow-x: auto; scrollbar-width: none; padding: 2px }
-  .past:empty { display: none }
   .past button { flex: none; display: grid; justify-items: center; gap: 1px; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums }
   .past img { width: 64px; height: 46px; object-fit: cover; border-radius: 6px; opacity: .7; box-shadow: 0 0 0 1px var(--line) }
   .past button:hover img, .past [aria-pressed=true] img { opacity: 1; box-shadow: 0 0 0 2px var(--gold) }
@@ -66,7 +63,7 @@
   #back { left: 12px; top: 42% } #next { right: 12px; top: 42% } #shut { right: 12px; top: 8px }
   @media (min-width: 1720px) { .feed:has(.two) { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
   @media (max-width: 900px) { .feed:has(.two) { grid-template-columns: minmax(0, 1fr) } article.two { grid-column: auto } .shots { grid-auto-flow: row } }
-  @media (max-width: 700px) { nav { justify-content: start; gap: 8px; padding: 10px 12px } main { padding: 4px 12px 60px } #back, #next { top: auto; bottom: 150px } .picture { gap: 18px 12px } }
+  @media (max-width: 700px) { nav { justify-content: start; gap: 8px; padding: 10px 12px } main { padding: 4px 12px 60px } #back, #next { top: auto; bottom: 150px } }
 </style>
 </head>
 <body>
@@ -77,41 +74,44 @@
 const at = (id) => document.getElementById(id), make = (tag, set = {}, ...inside) => { const one = Object.assign(document.createElement(tag), set); one.append(...inside); return one }
 const { items } = await (await fetch('items.json', { cache: 'no-cache' })).json()
 const drawn = (path) => `<svg viewBox="0 0 24 24">${path}</svg>`
-const families = { latest: ['Latest', drawn('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')], Resources: ['Resources', 'icons/r-grapes.webp'], Improvements: ['Improvements', 'icons/i-farm.webp'], 'Camps and villages': ['Camps and villages', 'photos/sites-tribal-village-small.webp'], Units: ['Units', 'icons/unit-knight.webp'], Buildings: ['Buildings', 'icons/b-library.webp'], Districts: ['Districts', 'photos/districts-campus-small.webp'], Towns: ['Towns', 'photos/towns-nile-era-2-small.webp'], Wonders: ['Wonders', 'icons/b-colosseum.webp'], 'Natural wonders': ['Natural wonders', 'icons/nw-matterhorn.webp'], pictures: ['Painted pictures', 'icons/portrait-1.webp'] }
+const families = { all: ['Everything, newest first', drawn('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')], Resources: ['Resources', 'icons/r-grapes.webp'], Improvements: ['Improvements', 'icons/i-farm.webp'], 'Camps and villages': ['Camps and villages', 'photos/sites-tribal-village-small.webp'], Units: ['Units', 'icons/unit-knight.webp'], Buildings: ['Buildings', 'icons/b-library.webp'], Districts: ['Districts', 'photos/districts-campus-small.webp'], Towns: ['Towns', 'photos/towns-nile-era-2-small.webp'], Wonders: ['Wonders', 'icons/b-colosseum.webp'], 'Natural wonders': ['Natural wonders', 'icons/nw-matterhorn.webp'], pictures: ['Painted pictures', 'icons/portrait-1.webp'] }
 const day = (time) => new Date(time * 1000).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), short = (time) => { if (!time) return ''; const date = new Date(time * 1000), clock = date.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }); return date.toDateString() === new Date().toDateString() ? clock : `${date.getDate()}.${date.getMonth() + 1}. ${clock}` }
 const badges = new Map(items.filter((item) => item.kind === 'icon').map((item) => [`${item.group} ${item.name}`.toLowerCase(), item]))
 const entries = new Map()
 for (const item of items) {
-  item.all = [{ at: item.at, src: item.src, small: item.small }, ...item.versions ?? []]
+  item.all = [{ at: item.at, src: item.src, small: item.small }, ...(item.versions ?? []).sort((a, b) => b.at - a.at)]
   const key = `${item.kind} ${item.group} ${item.name}${item.note && item.kind === 'icon' ? item.note : ''}`, one = entries.get(key) ?? { name: item.name, group: item.kind === 'icon' ? 'pictures' : item.group, shots: [], at: 0, badge: item.kind === 'model' ? badges.get(`${item.group} ${item.name}`.toLowerCase()) : undefined }
   one.shots.push(item)
   one.at = Math.max(one.at, item.at)
   one.grown = one.shots.some((shot) => shot.all.length > 1)
   entries.set(key, one)
 }
-const sorted = [...entries.values()].sort((a, b) => b.grown - a.grown || b.at - a.at)
+const sorted = [...entries.values()].sort((a, b) => b.at - a.at)
 let want = decodeURIComponent(location.hash.slice(1)), shown = [], open = 0, older = 1
-if (!families[want]) want = 'latest'
+if (!families[want]) want = 'all'
 
 const source = (version) => `${version.src}?${version.at}`
-const strip = (shot, chosen, press) => shot.all.length < 2 ? [] : shot.all.map((version, i) => { const one = make('button', { title: new Date(version.at * 1000).toLocaleString('de-CH'), onclick: () => press(i, one) }, make('img', { loading: 'lazy', alt: '', src: source(version.small ? { ...version, src: version.small } : version) }), short(version.at)); one.setAttribute('aria-pressed', i === chosen); return one })
+const strip = (shot, chosen, press, look) => shot.all.length < 2 ? [] : shot.all.map((version, i) => { const one = make('button', { title: new Date(version.at * 1000).toLocaleString('de-CH'), onclick: () => press(i), onpointerenter: () => look?.(i), onpointerleave: () => look?.(0) }, make('img', { loading: 'lazy', alt: '', src: source(version.small ? { ...version, src: version.small } : version) }), short(version.at)); one.setAttribute('aria-pressed', i === chosen); return one })
 const figure = (shot, name) => {
   const place = shown.push({ shot, name }) - 1, image = make('img', { loading: 'lazy', decoding: 'async', alt: name, src: `${shot.small ?? shot.src}?${shot.at}` })
-  let now = 0
-  const pick = (i, button) => { now = i; image.src = i ? source(shot.all[i]) : `${shot.small ?? shot.src}?${shot.at}`; for (const one of button.parentElement.children) one.setAttribute('aria-pressed', one === button) }
-  return make('figure', {}, make('button', { className: 'photo', onclick: () => { older = now || 1; show(place) } }, image), make('div', { className: 'past' }, ...strip(shot, 0, pick)))
+  const stamp = make('span', { textContent: short(shot.at) }), past = make('div', { className: 'past' })
+  const look = (i) => { image.src = i ? source(shot.all[i]) : `${shot.small ?? shot.src}?${shot.at}`; stamp.textContent = short(shot.all[i].at); stamp.className = i ? 'old' : ''; [...past.children].forEach((one, k) => one.setAttribute('aria-pressed', k === i)) }
+  const hover = (i) => (event) => event.pointerType === 'mouse' && look(i), photo = make('button', { className: 'photo', onclick: () => { older = 1; show(place) } }, image, stamp)
+  if (shot.all.length > 1) photo.onpointerenter = hover(1), photo.onpointerleave = hover(0)
+  past.append(...strip(shot, 0, (i) => { if (matchMedia('(hover: none)').matches) return look(i); older = i || 1; show(place) }, (i) => matchMedia('(hover: hover)').matches && look(i)))
+  return make('figure', {}, photo, past)
 }
-const card = (one) => make('article', { className: one.shots.length > 1 ? 'two' : '' }, make('header', {}, ...one.badge ? [make('img', { alt: '', src: source(one.badge) })] : [], make('h3', { textContent: one.name }), make('time', { textContent: short(one.at) })), make('div', { className: 'shots' }, ...one.shots.map((shot) => figure(shot, one.name))))
+const card = (one) => make('article', { className: one.shots.length > 1 ? 'two' : one.group === 'pictures' ? 'picture' : '' }, make('header', {}, ...one.badge ? [make('img', { alt: '', src: source(one.badge) })] : [], make('h3', { textContent: one.name })), make('div', { className: 'shots' }, ...one.shots.map((shot) => figure(shot, one.name))))
 const draw = () => {
   shown = []
-  const some = sorted.filter((one) => want === 'latest' ? one.group !== 'pictures' && one.grown : one.group === want), feed = make('div', { className: `feed ${want === 'pictures' ? 'picture' : ''}` })
+  const some = sorted.filter((one) => want === 'all' || one.group === want), days = []
   let last
   for (const one of some) {
-    const title = one.grown ? day(one.at) : 'First version'
-    if (title !== last) feed.append(make('h2', { textContent: last = title }))
-    feed.append(card(one))
+    const title = one.at ? day(one.at) : 'Earlier'
+    if (title !== last) days.push(make('h2', { textContent: last = title }), make('div', { className: 'feed' }))
+    days.at(-1).append(card(one))
   }
-  at('list').replaceChildren(feed)
+  at('list').replaceChildren(...days)
   at('families').replaceChildren(...Object.entries(families).map(([family, [title, look]]) => {
     const all = sorted.filter((one) => one.group === family), done = all.filter((one) => one.grown).length, button = make('button', { title: all.length ? `${title}: ${done} of ${all.length} renewed` : title, onclick: () => { want = family; history.replaceState(null, '', `#${encodeURIComponent(family)}`); scrollTo(0, 0); draw() } })
     button.setAttribute('aria-label', button.title)
@@ -120,7 +120,7 @@ const draw = () => {
     if (look.startsWith('<')) button.innerHTML = look
     else button.append(make('img', { alt: '', src: look }))
     return button
-  }), make('a', { href: 'all.html', title: 'Reference of everything', innerHTML: drawn('<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>') }))
+  }))
 }
 const show = (place) => {
   open = (place + shown.length) % shown.length
