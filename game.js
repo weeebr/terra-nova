@@ -23,7 +23,6 @@ import { versusAt } from "./versus-view.js";
 import { choose, coming } from "./play.js";
 import { wayTo } from "./way.js";
 import {
-drawSound,
 drawSwitches,
 openEnd,
 openHome,
@@ -34,6 +33,7 @@ openSaves,
 pairing,
 } from "./screens.js";
 import { openResearch } from "./tree.js";
+import { drawSound } from "./theme.js";
 import "./input.js";
 import "./options.js";
 import "./new-rivals.js";
@@ -54,7 +54,9 @@ if (back) wake();
 drawSound();
 });
 slider.addEventListener("change", () => {
-if (+slider.value === 0) localStorage.volume = former;
+if (+slider.value > 0) return;
+localStorage.volume = former;
+slider.blur();
 });
 }
 setInterval(listen, 600);

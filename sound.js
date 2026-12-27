@@ -168,7 +168,7 @@ piece.kind = kind
 piece.dry.gain.value = 0
 piece.dry.gain.setValueAtTime(0, at)
 piece.dry.gain.linearRampToValueAtTime(.8, at + 1)
-piece.file = stream(ctx, piece.dry, file.number, Math.max(0, at - ctx.currentTime))
+piece.file = stream(ctx, piece.dry, file.number, Math.max(0, at - ctx.currentTime), kind === 'bed menu')
 const mine = piece, { played } = piece.file
 if (played) {
 piece.dry.gain.cancelScheduledValues(0)
@@ -176,7 +176,7 @@ piece.dry.gain.value = .8
 }
 piece.file.failed(() => piece === mine && (musicAt = ctx.currentTime + 2))
 queue = []
-musicAt = at + file.seconds - played + (kind === 'war' ? 2 : 20 + Math.random() * 40)
+musicAt = kind === 'bed menu' ? Infinity : at + file.seconds - played + (kind === 'war' ? 2 : 20 + Math.random() * 40)
 return
 }
 const calm = kind === 'opening' || kind === 'growth' || kind.startsWith('tune ')

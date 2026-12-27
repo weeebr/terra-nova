@@ -7,8 +7,8 @@ import { $, game, sound, tips } from './page.js'
 import { pinned } from './pins.js'
 import { drawHint } from './panels.js'
 import { chosen } from './world-graphics.js'
-import { theme } from './theme.js'
-import { drawSound, drawSwitches, load, openSaves } from './screens.js'
+import { drawSound, theme } from './theme.js'
+import { drawSwitches, load, openSaves } from './screens.js'
 
 $('keep').insertAdjacentHTML('afterbegin', '<div class="actions" id="named"><input maxlength="40" placeholder="Name this save" aria-label="Name of the save"><button data-act="namesave">Save game</button></div>')
 

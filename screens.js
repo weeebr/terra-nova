@@ -4,7 +4,7 @@ import { endTurns } from './story.js'
 import { words } from './nation-words.js'
 import { draw } from './hud.js'
 import { adopt, request } from './link.js'
-import { soundOn } from './moments.js'
+import { drawSound } from './theme.js'
 import { agree, $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, article, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor, leaderOf } from './page.js'
 import { whyNoWar } from './leader.js'
 import { drawWaits, meter } from './panels.js'
@@ -390,15 +390,6 @@ const on = localStorage.hintsOff !== '1'
 $('hints').setAttribute('aria-pressed', on)
 $('follow').setAttribute('aria-pressed', localStorage.follow !== 'off')
 drawSound()
-}
-
-export const drawSound = () => {
-const level = +(localStorage.volume ?? 0.8), on = soundOn() && level > 0
-for (const button of document.querySelectorAll('[data-act=sound]')) {
-button.setAttribute('aria-pressed', on)
-button.querySelector('use').setAttribute('href', on ? '#i-sound' : '#i-mute')
-}
-for (const slider of document.querySelectorAll('.loud input')) if (slider !== document.activeElement) slider.value = on ? level : 0
 }
 
 export const openHome = async () => {

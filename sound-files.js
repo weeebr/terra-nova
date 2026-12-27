@@ -34,8 +34,9 @@ const pool = turn.length ? turn : around
 return take(pool[Math.floor(Math.random() * pool.length)])
 }
 
-export const stream = (context, into, number, wait) => {
+export const stream = (context, into, number, wait, loop) => {
 const early = number === 1 && theme.take(), audio = early || new Audio(`music-${String(number).padStart(2, '0')}.ogg`)
+audio.loop = loop
 context.createMediaElementSource(audio).connect(into)
 const late = early ? 0 : setTimeout(() => audio.play().catch(() => {}), wait * 1000)
 return {
