@@ -30,6 +30,7 @@ if (leg) p.x += (hip - p.y) * (part == 2 ? .55 : -.55);
 else p.x += (p.y - hip) * .24;
 }
 p.y *= 1. + sin(t * mix(1.9, 1.1, sleeps)) * .012 - .05 * done * (1. - max(rest, sleeps));
+if (max(done, max(rest, sleeps)) < .5) { p.z += sin(t * 1.1) * max(p.y - hip, 0.) * .14; if (part == 10) swing = .5 * max(0., sin(t * .7)); }
 }
 else if (mode == 11) {
 float leg = mod(floor(r / 2.), 32.), legs = mod(floor(r / 64.), 32.), old = mod(floor(r / 2048.), 256.), waits = floor(r / 524288.);
