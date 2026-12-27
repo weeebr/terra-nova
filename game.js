@@ -136,9 +136,11 @@ await begin(state);
 arrived();
 if (joining) joinByLink();
 else if (location.hash.startsWith("#sim=")) actions.simulate({ b: location.hash.slice(5) });
+else if (location.hash.startsWith("#case=")) import("./case.js").then(({ openCase }) => openCase(location.hash.slice(6)));
 else if (fresh) {
 game.hint = null;
 await new Promise((done) => setTimeout(done));
 draw();
 }
+addEventListener("hashchange", () => /^#(case|sim)=/.test(location.hash) && location.reload());
 navigator.serviceWorker?.register("sw.js").catch(() => {});

@@ -110,14 +110,16 @@ const { engine, opening } = await launch(setup)
 setup.name = table.nations[opening.nations[0].type].name
 setup.start = opening.hash
 setup.turns = opening.turns
-await change({ id: await freeId(), setup, commands: [], engine })
+const old = setup.scene && await store.get('runs', 'scene')
+if (old) await drop(old)
+await change({ id: setup.scene ? 'scene' : await freeId(), setup, commands: [], engine })
 return opening
 }
 
 const randomSeed = () => 1 + Math.floor(Math.random() * 99999)
 
 const resumeLast = async (alone) => {
-const last = await store.get('files', 'last'), saved = (await runs()).filter(({ setup }) => !setup.left && !setup.label && !(alone && setup.two))
+const last = await store.get('files', 'last'), saved = (await runs()).filter(({ setup }) => !setup.left && !setup.label && !setup.scene && !(alone && setup.two))
 const run = await hydrate(saved.find((entry) => entry.id === last) ?? saved[0])
 if (run) {
 await replay(run)
@@ -156,10 +158,10 @@ await hall.put('files', 'finished', [...await hall.get('files', 'finished') ?? [
 
 const play = async (body) => {
 const say = body.say
-const naming = say?.[0] === 'name'
+const naming = say?.[0] === 'name', arranged = ['scene', 'watch', 'step'].includes(say?.[0]) && !!current?.setup.scene
 if (!Array.isArray(say) || !say.length || say.length > (naming ? 4 : 3)) throw new RangeError('say needs one to three values')
-const words = naming ? ['name', ['c', 'p'].includes(say[1]) ? say[1] : 'u', Math.trunc(+say[2]), ...String(say[3] ?? '').split(/\s+/).filter(Boolean)] : [...say.map((word, i) => !i && word === 'go' ? word : Math.trunc(+word)), 0, 0].slice(0, 3)
-if (!naming && words.some((word) => word !== 'go' && !(Math.abs(word) <= 100000))) throw new RangeError('number out of range')
+const words = arranged ? [say[0], ...String(say[1] ?? '').split(/\s+/).filter(Boolean)] : naming ? ['name', ['c', 'p'].includes(say[1]) ? say[1] : 'u', Math.trunc(+say[2]), ...String(say[3] ?? '').split(/\s+/).filter(Boolean)] : [...say.map((word, i) => !i && word === 'go' ? word : Math.trunc(+word)), 0, 0].slice(0, 3)
+if (!naming && !arranged && words.some((word) => word !== 'go' && !(Math.abs(word) <= 100000))) throw new RangeError('number out of range')
 await recover()
 const command = current.setup.two ? [`@${current.setup.seat}`, ...words].join(' ') : words.join(' ')
 if (body.again && body.run === current.id && current.commands.length && revOf({ setup: current.setup, commands: current.commands.slice(0, -1) }) === body.rev && current.commands.at(-1).split(' ').slice(0, -4).join(' ') === command) {
@@ -288,7 +290,7 @@ body = { nation: setup.nation, world: setup.world, rivals: setup.rivals, level: 
 }
 const number = (key, fallback) => clamp(+(body[key] ?? fallback) || 0, 0, 100)
 try {
-const opening = await newRun(clamp(+body.seed || randomSeed(), 1, 2 ** 31 - 1), number('nation', 0), number('world', 0), number('rivals', 2), 'level' in body ? clamp(+body.level || 0, 0, 1) : undefined, 'speed' in body ? clamp(+body.speed || 0, 0, 4) : undefined, { options: clamp(+body.options || 0, 0, 8388607), ...Array.isArray(body.picks) && body.picks.some((pick) => pick >= 0) && { picks: body.picks.slice(0, 16).map((pick) => clamp(Math.trunc(pick), -1, 255)) } })
+const opening = await newRun(clamp(+body.seed || randomSeed(), 1, 2 ** 31 - 1), number('nation', 0), number('world', 0), number('rivals', 2), 'level' in body ? clamp(+body.level || 0, 0, 1) : undefined, 'speed' in body ? clamp(+body.speed || 0, 0, 4) : undefined, { options: clamp(+body.options || 0, 0, 8388607), ...body.scene && { scene: true }, ...Array.isArray(body.picks) && body.picks.some((pick) => pick >= 0) && { picks: body.picks.slice(0, 16).map((pick) => clamp(Math.trunc(pick), -1, 255)) } })
 return answer(opening)
 } catch (error) {
 console.warn(error.message)
@@ -302,7 +304,7 @@ const list = async () => {
 const rows = []
 let games = 0
 for (const run of await runs()) {
-if (!run.setup.label && (games === 10 || !lastOf(run) && run.setup.idle) || run.setup.two && !taken(await hydrate(run))) continue
+if (run.setup.scene || !run.setup.label && (games === 10 || !lastOf(run) && run.setup.idle) || run.setup.two && !taken(await hydrate(run))) continue
 if (!run.setup.label) games++
 rows.push(run)
 }
