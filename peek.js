@@ -55,7 +55,7 @@ for (const list of lists) trim(list, list)
 const trim = (list, keeper) => {
 if (!list.scrollTop) {
 list.style.setProperty('--peek', '0px')
-keeper.less = narrow.matches && list.clientWidth > innerWidth * .6 && list.clientHeight > 240 && !list.closest('#research') ? Math.round(shrunk(list)) : 0
+keeper.less = narrow.matches && list.clientWidth > innerWidth * .6 && list.clientHeight > 240 ? Math.round(shrunk(list)) : 0
 }
 list.style.setProperty('--peek', `${keeper.less ?? 0}px`)
 list.classList.toggle('peeks', !!keeper.less)
@@ -67,8 +67,8 @@ if (changes.some((c) => c.target.closest?.('#side'))) peekSide()
 for (const screen of new Set(changes.map((c) => c.target.closest?.('dialog[open]')))) if (screen) peekScreen(screen)
 })
 watch.observe($('side'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] })
-for (const screen of document.querySelectorAll('dialog')) watch.observe(screen, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] })
+for (const screen of document.querySelectorAll('dialog:not(#research)')) watch.observe(screen, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] })
 addEventListener('resize', () => {
 peekSide()
-for (const screen of document.querySelectorAll('dialog[open]')) peekScreen(screen)
+for (const screen of document.querySelectorAll('dialog[open]:not(#research)')) peekScreen(screen)
 })
