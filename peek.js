@@ -4,7 +4,7 @@ const share = (row) => row.height < 120 ? .55 : .75
 
 const rowsOf = (list) => {
 const width = list.clientWidth * .3
-return [...list.querySelectorAll('*')].map((e) => e.getBoundingClientRect()).filter((r) => r.height >= 36 && r.height < 180 && r.width > width)
+return [...list.querySelectorAll('*')].map((e) => e.getBoundingClientRect()).filter((r) => r.height >= 36 && r.height < 260 && r.width > width)
 }
 
 const cutAt = (rows, y) => rows.filter((r) => r.top < y - 1 && r.bottom > y + 1).sort((a, b) => b.height - a.height)[0]
@@ -27,9 +27,10 @@ const shrunk = (list) => {
 const y = list.getBoundingClientRect().bottom
 if (list.scrollHeight - list.clientHeight < 3) return 0
 const rows = rowsOf(list), cut = cutAt(rows, y)
-if (good(cut, y)) return 0
+if (good(cut, y) || (cut && cut.height < 120 && seen(cut, y) > .4 && seen(cut, y) < .92)) return 0
 const last = cut && seen(cut, y) >= .8 ? cut : rows.filter((r) => r.bottom <= y + 1 && (!cut || r.bottom <= cut.top + 1)).sort((a, b) => b.bottom - a.bottom || b.height - a.height)[0]
-return last ? Math.min(64, y - last.top - last.height * share(last)) : 0
+const less = last ? y - last.top - last.height * (last.height < 120 ? .8 : .75) : 0
+return less > (last?.height < 120 ? 32 : 64) ? 0 : less
 }
 
 const scrolls = (e) => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY)
@@ -54,7 +55,7 @@ for (const list of lists) trim(list, list)
 const trim = (list, keeper) => {
 if (!list.scrollTop) {
 list.style.setProperty('--peek', '0px')
-keeper.less = narrow.matches && list.clientWidth > innerWidth * .6 && !list.closest('#research') ? Math.round(shrunk(list)) : 0
+keeper.less = narrow.matches && list.clientWidth > innerWidth * .6 && list.clientHeight > 240 && !list.closest('#research') ? Math.round(shrunk(list)) : 0
 }
 list.style.setProperty('--peek', `${keeper.less ?? 0}px`)
 list.classList.toggle('peeks', !!keeper.less)
