@@ -292,6 +292,8 @@ drawSide()
 })
 if (!game.state.ending && game.tiles[hex]?.city === game.sel.id && selectedCity()?.hex !== hex) return say([verbs.citizen, game.sel.id, hex])
 game.manage = -1
+const town = game.state.cities.find((c) => c.hex === hex && !c.owner && c.id !== game.sel.id)
+if (town) return choose({ kind: 'city', id: town.id, owner: 0 }, -1)
 draw()
 }
 
