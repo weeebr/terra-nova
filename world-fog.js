@@ -108,10 +108,14 @@ for (const c of free) c.kind = 0
 for (const c of free) {
 const kind = reach(c.h), found = far.filter((sign) => (deep(c.h) || seen[c.h] & 1 << sign) && (kind === 'far' || (kind === 'sea') === [4, 5, 15, 17].includes(sign)))
 const set = c.pick % 100 < 14 ? guests : found.length ? found : kind === 'sea' ? [15] : [8, 1], start = (c.pick >>> 8) % set.length
-c.kind = set[start]
-for (let k = 0; k < set.length; k++) if (!c.close.some((o) => o.kind === set[(start + k) % set.length] + 1)) { c.kind = set[(start + k) % set.length]; break }
-drawn ||= plan[c.i * 4] !== ++c.kind
-plan[c.i * 4] = c.kind
+let apart = 3
+c.kind = -1
+for (let k = 0; k < set.length && apart < 7; k++) {
+const mark = set[(start + k) % set.length] + 1, nearest = Math.min(7, ...c.close.filter(([o]) => o.kind === mark).map(([, far]) => far))
+if (nearest > apart) { apart = nearest; c.kind = mark }
+}
+drawn ||= plan[c.i * 4] !== Math.max(0, c.kind)
+plan[c.i * 4] = Math.max(0, c.kind)
 }
 if (drawn) place(gl, 9, live.planMap ??= gl.createTexture(), gl.RGBA8, gl.RGBA, 128, plan)
 gl.activeTexture(gl.TEXTURE9)
@@ -129,12 +133,16 @@ gl.texImage2D(gl.TEXTURE_2D, 0, inner, size, size, 0, format, gl.UNSIGNED_BYTE, 
 gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
 }
 
-const layPatches = (size, seed) => {
+const noise = (seed) => {
 const dice = (a, b) => { let x = Math.imul(a + 101, 374761393) ^ Math.imul(b + 103, 668265263) ^ Math.imul(seed + 41, 1274126177); x = Math.imul(x ^ x >>> 13, 1103515245); return ((x ^ x >>> 16) >>> 0) / 4294967296 }
-const smooth = (x, z) => {
+return (x, z) => {
 const a = Math.floor(x), b = Math.floor(z), u = (x - a) ** 2 * (3 - 2 * (x - a)), v = (z - b) ** 2 * (3 - 2 * (z - b))
 return (dice(a, b) * (1 - u) + dice(a + 1, b) * u) * (1 - v) + (dice(a, b + 1) * (1 - u) + dice(a + 1, b + 1) * u) * v
 }
+}
+
+const layPatches = (size, seed) => {
+const smooth = noise(seed)
 const patches = Int8Array.from({ length: size * size }, (_, i) => {
 const r = Math.floor(i / size) - (size - 1) / 2, x = Math.sqrt(3) * (i % size - (size - 1) / 2 + r / 2), z = 1.5 * r, level = smooth(x / 4.4, z / 4.4) * .74 + smooth(x / 1.9 + 57, z / 1.9) * .26
 return level > .69 ? 1 : level < .31 ? -1 : 0
@@ -168,16 +176,17 @@ const taken = new Set(), centres = [], wide = around(9)
 for (const i of [...cells].sort((a, b) => dice(a, 5) - dice(b, 5))) {
 if (taken.has(i)) continue
 for (const by of wide) taken.add(step(i, by))
-centres.push({ h: inside[i], pick: centres.length, parts: around(1).map((by) => [step(i, by), (by[1] + 1) * 3 + by[0] + 1]) })
+if (dice(i, 41) % 5) centres.push({ h: inside[i], pick: centres.length, parts: around(1).map((by) => [step(i, by), (by[1] + 1) * 3 + by[0] + 1]) })
 }
 const held = new Set(centres.flatMap((big) => around(2).map((by) => step(big.parts[3][0], by))))
-const value = cells.map((i) => dice(i, 11)), ring = around(1), found = new Map()
-for (const i of [...cells].sort((a, b) => value[a] - value[b])) if (!held.has(i) && !ring.some((by) => found.has(step(i, by)))) {
+const value = cells.map((i) => dice(i, 11)), ring = around(1), found = new Map(), smooth = noise(seed + 7)
+const chance = (i) => .08 + 1.15 * smooth((i % span + Math.floor(i / span) / 2) / 3.7, Math.floor(i / span) * .866 / 3.7) ** 2
+for (const i of [...cells].sort((a, b) => value[a] - value[b])) if (!held.has(i) && dice(i, 47) / 4294967296 < chance(i) && !ring.some((by) => found.has(step(i, by)))) {
 found.set(i, { i, h: inside[i], pick: dice(i, 23), close: [] })
 plan[i * 4 + 1] = dice(i, 31) % 256
 }
-const reach = around(4)
-for (const [i, c] of found) for (const by of reach) { const o = found.get(step(i, by)); if (o && o !== c) c.close.push(o) }
+const reach = around(6)
+for (const [i, c] of found) for (const by of reach) { const o = found.get(step(i, by)); if (o && o !== c) c.close.push([o, Math.max(Math.abs(by[0]), Math.abs(by[1]), Math.abs(by[0] + by[1]))]) }
 return { plan, centres, carriers: [...found.values()].sort((a, b) => value[a.i] - value[b.i]) }
 }
 
