@@ -121,7 +121,7 @@ const status = [held && (held[0] || held[1] || held[2]) ? `Stock ${held[0]} of $
 const spare = res.kind === 'luxury' && worked > 1 ? `${worked - 1} to spare for a deal` : ''
 return fill('empire-resource', { art: `--pic:url(r-${slug(res.name)}.webp)`, name: res.name, status: [status, spare].filter(Boolean).join('. '), use: need.length ? `For ${need.slice(0, 3).join(', ')}` : '', off: have.has(r) ? '' : ' off' })
 }
-const all = [...new Set([...have, ...seen, ...traded.map((p) => p[3])])].sort((a, b) => a - b)
+const all = [...new Set([...have, ...seen, ...traded.map((p) => p[3])])].sort((a, b) => have.has(b) - have.has(a) || owned.has(b) - owned.has(a) || a - b)
 const groups = [['luxury', 'Luxuries', `Each kind gives 1 amenity to the ${game.rules.tuning.luxuryReach} cities that need it most; a second of the same kind gives nothing`], ['strategic', 'Strategic', 'Needed for some units'], ['bonus', 'Bonus', 'Better tiles']]
 .map(([kind, title, note]) => fill('empire-group', { title, note, tiles: all.filter((r) => game.rules.resources[r].kind === kind).map(tile).join('') || fill('empire-none', { text: 'None found yet.' }) }))
 const world = s.condition ? fill('empire-none', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : ''

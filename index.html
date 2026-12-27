@@ -32,7 +32,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <link rel="stylesheet" href="./style-26-lenses.css" /><link rel="stylesheet" href="./sheets-6.css" />
 <link rel="stylesheet" href="./style-29-site.css" /><link rel="stylesheet" href="./sheets-7.css" />
 <link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./sheets-8.css" />
-<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./style-scene.css" /><link rel="stylesheet" href="./style-51-bar.css" /><link rel="stylesheet" href="./style-52-menu.css" /><link rel="stylesheet" href="./style-53-windows.css" /><link rel="stylesheet" href="./style-54-updated.css" /><link rel="stylesheet" href="./style-55-trade.css" /><link rel="stylesheet" href="./style-57-cards-panel.css" /><link rel="stylesheet" href="./style-58-mix.css" /><link rel="stylesheet" href="./style-59-mix-unit.css" /><link rel="stylesheet" href="./style-60-mix-turn.css" /><link rel="stylesheet" href="./style-61-mix-hud.css" /><link rel="stylesheet" href="./style-60-city.css" /><link rel="stylesheet" href="./style-62-mix-float.css" /><link rel="stylesheet" href="./style-63-promote.css" /><link rel="stylesheet" href="./style-63-mix-tree.css" /><link rel="stylesheet" href="./sheets-9.css" />
+<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./style-scene.css" /><link rel="stylesheet" href="./style-51-bar.css" /><link rel="stylesheet" href="./style-52-menu.css" /><link rel="stylesheet" href="./style-53-windows.css" /><link rel="stylesheet" href="./style-54-updated.css" /><link rel="stylesheet" href="./style-55-trade.css" /><link rel="stylesheet" href="./style-57-cards-panel.css" /><link rel="stylesheet" href="./style-58-mix.css" /><link rel="stylesheet" href="./style-59-mix-unit.css" /><link rel="stylesheet" href="./style-60-mix-turn.css" /><link rel="stylesheet" href="./style-61-mix-hud.css" /><link rel="stylesheet" href="./style-60-city.css" /><link rel="stylesheet" href="./style-62-mix-float.css" /><link rel="stylesheet" href="./style-63-promote.css" /><link rel="stylesheet" href="./style-63-mix-tree.css" /><link rel="stylesheet" href="./style-64-follow.css" /><link rel="stylesheet" href="./sheets-9.css" />
 <link rel="preload" as="image" href="bg-menu.webp" />
 <link rel="modulepreload" href="./game.js" />
 <link rel="modulepreload" href="./tips.js" />
@@ -161,8 +161,8 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <button data-act="options">Options</button>
 <hr />
 <button data-act="new" title="Same settings, new world">New game</button>
-<button data-act="retire" id="retire-menu" hidden>Retire</button>
 <button data-act="home">Main menu</button>
+<button data-act="retire" id="retire-menu" hidden>Retire</button>
 <p id="menu-foot"></p>
 </div>
 <div id="simbar" class="panel" hidden>
@@ -434,10 +434,10 @@ them.
 <div id="end-body"></div>
 <footer>
 <small id="end-world"></small
-><button class="quiet" data-act="home">Main menu</button
-><button class="quiet" data-act="dismiss">Look at the map</button
-><button id="end-onward" data-act="onward">One more turn</button
 ><button data-act="again" data-b="same">Same world again</button
+><button data-act="dismiss">Look at the map</button
+><button id="end-onward" data-act="onward">One more turn</button
+><button data-act="home">Main menu</button
 ><button class="act" autofocus data-act="again" data-b="new"> New world </button>
 </footer>
 </dialog>

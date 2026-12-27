@@ -6,7 +6,7 @@ import { drawEmpire, itemArt } from './empire.js'
 import { blastAt } from './war.js'
 import { pointers } from './input.js'
 import { $, css, fill, fine, floats, game, icon, idle, inTurns, itemName, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, stat, still, tips, turnsFor, unitState, yields, unitIcon, choosable, picking } from './page.js'
-import { askPanel, drawHint, drawHover, drawNews, meter, naturalAt, tileText, unitPanel, drawWaits } from './panels.js'
+import { askPanel, drawHint, drawHover, drawNews, meter, naturalAt, tileName, tileText, unitPanel, drawWaits } from './panels.js'
 import { cityPanel } from './city-panel.js'
 import { envoySigns, minorAt, minorPanel, stateStyle } from './city-states.js'
 import { pinParts, pinRow } from './rename.js'
@@ -179,7 +179,7 @@ if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
 const managing = city?.owner === 0 && game.manage === city.id
 const landed = game.sel?.kind === 'land' && ownCities().find((c) => c.id === game.sel.id)
 if (game.promoting !== unit?.id) game.promoting = null
-const html = drawDecide() || war ? '' : game.promoting != null && unit.tree ? promotePanel(unit) : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : game.sel?.kind === 'trade' ? tradePanel() : game.sel?.kind === 'cards' ? cardsPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : landed ? cityPanel(landed) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
+const html = drawDecide() || war ? '' : game.promoting != null && unit.tree ? promotePanel(unit) : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : game.sel?.kind === 'trade' ? tradePanel() : game.sel?.kind === 'cards' ? cardsPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : landed ? cityPanel(landed) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? tileName(tile) }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
 document.body.classList.toggle('selected', !!html)
 $('side').hidden = !html
 $('side').classList.toggle('city', (city?.owner === 0 || !!landed) && !managing)
@@ -191,7 +191,7 @@ $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp
 $('side').dataset.old = !game.state.techs.some((t) => game.rules.techs[t].era > 0)
 paint($('side'), html)
 $('side').classList.toggle('x-unit', !!$('side').querySelector('.body.unit'))
-$('side').classList.toggle('x-panel', !!$('side').querySelector('.body.unit') || $('side').classList.contains('choice'))
+$('side').classList.toggle('x-panel', !$('side').classList.contains('city'))
 document.body.classList.toggle('side-city', $('side').classList.contains('city'))
 document.body.classList.toggle('side-full', $('side').classList.contains('full'))
 document.body.classList.toggle('side-row', !!$('side').querySelector('button.row'))

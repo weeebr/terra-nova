@@ -291,8 +291,9 @@ const rows = [
 ]
 const who = (i) => `${s.nations[i].type < 0 ? dotOf(i) : fill('end-face', { nation: nationStyle(i), type: s.nations[i].type })}${i || game.sim ? nationName(i) : 'You'}${s.nations[i].alive ? '' : ', wiped out'}`
 const head = (text) => fill('th', { text }), cell = (text) => fill('td', { text })
+const columns = order.toSorted((a, b) => !!a - !!b)
 return narrow.matches
-? fill('turned-sheet', { heads: order.map((i) => head(who(i))).join(''), rows: rows.map(([name, of]) => fill('tr', { first: name, cells: order.map((i) => cell(of(i))).join('') })).join('') })
+? fill('turned-sheet', { heads: columns.map((i) => head(who(i))).join(''), rows: [rows.at(-1), ...rows.slice(0, -1)].map(([name, of]) => fill('tr', { first: name, cells: columns.map((i) => cell(of(i))).join('') })).join('') })
 : fill('sheet', { heads: rows.map(([name]) => head(name)).join(''), rows: order.map((i) => fill('tr', { first: who(i), cells: rows.map(([, of]) => cell(of(i))).join('') })).join('') })
 }
 

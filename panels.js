@@ -284,7 +284,7 @@ const r = game.rules, wonder = naturalAt(t.hex)
 const gives = (list) => list.map((n, i) => n && `+${n} ${yieldNames[i]}`).filter(Boolean).join(', ')
 const marvel = wonder ? `. Natural wonder${wonder.own ? `: ${gives(wonder.own)} on it` : ''}${wonder.beside ? `${wonder.own ? ',' : ':'} ${gives(wonder.beside)} beside it` : ''}` : ''
 const site = (t.site ? t.site === 1 ? ', Tribal village' : ', Raider camp' : '') + marvel
-return (t.resource >= 0 ? resourceLine(t, 'card-resource') : '') + fill('tile', { name: wonder && !headed ? `${wonder.name}, ${tileName(t)}` : tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
+return (t.resource >= 0 ? resourceLine(t, 'card-resource') : '') + fill('tile', { name: headed && !wonder ? '' : wonder && !headed ? `${wonder.name}, ${tileName(t)}` : tileName(t), site: headed && !wonder ? site.replace(/^[,.] /, '') : site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
 }
 
 export const drawHover = () => {
