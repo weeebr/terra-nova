@@ -1,11 +1,10 @@
 let audio, level = .8, woken = -1e9
 
 const types = ['pointerdown', 'pointerup', 'keydown', 'visibilitychange']
-const tell = () => dispatchEvent(new Event('theme'))
 const press = (event) => {
 if (document.hidden) return audio.pause()
 if (/down/.test(event?.type)) woken = audio.paused ? performance.now() : -1e9
-audio.play().then(tell, tell)
+audio.play().catch(() => {})
 }
 const release = () => {
 const old = audio
@@ -22,7 +21,6 @@ theme.volume(level)
 for (const type of types) document.addEventListener(type, press, true)
 press()
 },
-blocked: () => !!audio?.paused,
 woke: () => {
 const now = performance.now() - woken < 2000
 woken = -1e9

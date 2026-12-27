@@ -5,12 +5,11 @@ import { words } from './nation-words.js'
 import { draw } from './hud.js'
 import { adopt, request } from './link.js'
 import { soundOn } from './moments.js'
-import { theme } from './theme.js'
 import { agree, $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, article, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor, leaderOf } from './page.js'
 import { whyNoWar } from './leader.js'
 import { drawWaits, meter } from './panels.js'
 import { drawMain, gap } from './play.js'
-import { fillNewForm, keptSetup } from './new-setup.js'
+import { fillNewForm, keptSetup, worldChoices } from './new-setup.js'
 import { stopSim } from './sim-watch.js'
 
 export const otherName = () => game.rules.nations[game.pair.nations[1 - game.pair.me]]?.name ?? 'the other player'
@@ -56,7 +55,7 @@ asked: () => fill('pair-asked', { name: person(asked) }),
 lobby: () => fill('pair-lobby', {
 nations: game.rules.nations.map((n) => n.name).map(option(wish.nation)).join(''),
 text: game.rules.nations[wish.nation].text,
-worlds: game.rules.worlds.map((w) => w.name).map(option(wish.world)).join(''),
+worlds: worldChoices().map(({ i, name }) => option(wish.world)(name, i)).join(''),
 levels: levelNames.map(option(wish.level)).reverse().join(''),
 list: here.length ? here.map((p) => fill(p.open ? 'pair-open' : 'pair-person', { ...p, level: levelNames[levels[p.id]] ?? '' })).join('') : down ? fill('pair-down') : open ? '' : fill('pair-empty'),
 name,
@@ -69,7 +68,7 @@ paint($('pair-view'), views[error ? 'failed' : ask ? 'asking' : asked ? 'asked' 
 
 export const pairWish = () => {
 const nation = +(localStorage.pairNation ||= Math.floor(Math.random() * game.rules.nations.length))
-const world = +(localStorage.pairWorld ?? 0)
+const world = +(localStorage.pairWorld ?? worldChoices()[0].i)
 return { nation: game.rules.nations[nation] ? nation : 0, world: game.rules.worlds[world] ? world : 0, level: keptSetup().level === '0' ? 0 : 1, of: game.rules.nations.length }
 }
 
@@ -183,9 +182,8 @@ drawWaits()
 }
 
 export const openNew = (suggested) => {
-const mine = (game.state ?? game.arriving).nations[0].type
-$('pick-nation').innerHTML = fill('pick-nation', { i: -1, name: 'Random', ruler: 'Any nation', text: 'You are dealt one of the nations when the game starts.' }) + game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, ruler: n.leader.name, text: fill('nation-gift', { title: `${n.leader.name}, ${n.leader.years}`, line: n.leader.who }) + (words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text) })).join('')
-$('pick-world').innerHTML = game.rules.worlds.map((w, i) => fill(i === (game.state ?? game.arriving).world ? 'pick-world-on' : 'pick-world', { i, name: w.name })).join('')
+$('pick-nation').innerHTML = fill('pick-nation-on', { i: -1, name: 'Random', ruler: 'Any nation', text: 'You are dealt one of the nations when the game starts.' }) + game.rules.nations.map((n, i) => fill('pick-nation', { i, name: n.name, ruler: n.leader.name, text: fill('nation-gift', { title: `${n.leader.name}, ${n.leader.years}`, line: n.leader.who }) + (words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text) })).join('')
+$('pick-world').innerHTML = worldChoices().map((world, at) => fill(at ? 'pick-world' : 'pick-world-on', world)).join('')
 for (const land of $('pick-world').querySelectorAll('.land[data-world="9"]')) land.style.background = 'url(w-8.webp) center / cover'
 $('new-ways').textContent = "Three ways to win: reach another star first, hold every nation's capital, or have the most points when the last turn ends."
 fillNewForm(suggested)
@@ -395,10 +393,10 @@ drawSound()
 }
 
 export const drawSound = () => {
-const level = +(localStorage.volume ?? 0.8), on = soundOn() && level > 0, heard = on && !theme.blocked()
+const level = +(localStorage.volume ?? 0.8), on = soundOn() && level > 0
 for (const button of document.querySelectorAll('[data-act=sound]')) {
-button.setAttribute('aria-pressed', heard)
-button.querySelector('use').setAttribute('href', heard ? '#i-sound' : '#i-mute')
+button.setAttribute('aria-pressed', on)
+button.querySelector('use').setAttribute('href', on ? '#i-sound' : '#i-mute')
 }
 for (const slider of document.querySelectorAll('.loud input')) if (slider !== document.activeElement) slider.value = on ? level : 0
 }
@@ -435,7 +433,6 @@ $('home').addEventListener('close', () => {
 if (!$('new').open) sound.bed()
 })
 $('new').addEventListener('close', () => $('home').open || sound.bed())
-addEventListener('theme', () => drawSound())
 document.addEventListener('visibilitychange', () => document.hidden && game.state && !game.sim && drawHome())
 
 export const drawHome = async () => {

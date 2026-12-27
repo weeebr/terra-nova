@@ -1,13 +1,18 @@
 import { draw } from './new-rivals.js'
-import { $ } from './page.js'
+import { $, game } from './page.js'
 
 const radios = ['nation', 'world', 'rivals', 'speed', 'level']
 const selects = ['era', 'age', 'temperature', 'rainfall', 'sea', 'resources', 'towns']
 
-export const keptSetup = () => JSON.parse(localStorage.setup ?? '{}')
+export const keptSetup = () => JSON.parse(localStorage.newGame ?? '{}')
+
+export const worldChoices = () => {
+const all = game.rules.worlds.map((world, i) => ({ i, name: world.name }))
+return all.sort((a, b) => (b.name === 'Great continent') - (a.name === 'Great continent'))
+}
 
 export const keepSetup = (part) => {
-localStorage.setup = JSON.stringify({ ...keptSetup(), ...part })
+localStorage.newGame = JSON.stringify({ ...keptSetup(), ...part })
 }
 
 export const keepNewForm = () => {
