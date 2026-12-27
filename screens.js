@@ -182,7 +182,7 @@ drawWaits()
 }
 
 export const openNew = (suggested) => {
-$('pick-nation').innerHTML = fill('pick-nation-on', { i: -1, name: 'Random', ruler: 'Any nation', text: 'You are dealt one of the nations when the game starts.' }) + game.rules.nations.map((n, i) => fill('pick-nation', { i, name: n.name, ruler: n.leader.name, text: fill('nation-gift', { title: `${n.leader.name}, ${n.leader.years}`, line: n.leader.who }) + (words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text) })).join('')
+$('pick-nation').innerHTML = fill('pick-nation-on', { i: -1, name: 'Random', ruler: 'Any nation', text: fill('nation-gift', { title: `One of ${game.rules.nations.length}`, line: 'You are dealt a nation when the game starts, and its leader is yours.' }) + fill('nation-gift', { title: 'Its own gifts', line: 'No two nations play alike: each has an ability and units or buildings that no other has.' }) }) + game.rules.nations.map((n, i) => fill('pick-nation', { i, name: n.name, ruler: n.leader.name, text: fill('nation-gift', { title: `${n.leader.name}, ${n.leader.years}`, line: n.leader.who }) + (words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text) })).join('')
 $('pick-world').innerHTML = worldChoices().map((world, at) => fill(at ? 'pick-world' : 'pick-world-on', world)).join('')
 for (const land of $('pick-world').querySelectorAll('.land[data-world="9"]')) land.style.background = 'url(w-8.webp) center / cover'
 $('new-ways').textContent = "Three ways to win: reach another star first, hold every nation's capital, or have the most points when the last turn ends."
