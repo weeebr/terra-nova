@@ -1,7 +1,7 @@
 import { boot } from './engine.js'
 import { createHost } from './host.js'
 
-const build = 'faa6e819c654'
+const build = '789033978576'
 
 const openStore = (name) => new Promise((done, fail) => {
 const request = indexedDB.open(name, 1)
@@ -21,7 +21,6 @@ transaction.oncomplete = () => resolve(operation.result)
 transaction.onabort = () => reject(transaction.error)
 })
 done({
-close: () => database.close(),
 get: (kind, key) => ask(kind, 'readonly', (table) => table.get(key)),
 put: (kind, key, value) => ask(kind, 'readwrite', (table) => table.put(value, key)),
 del: (kind, ...keys) => ask(kind, 'readwrite', (table) => keys.map((key) => table.delete(key)).at(-1) ?? {}),
@@ -55,20 +54,14 @@ const [data, rules] = await Promise.all([fetched('terra-nova.wasm').then((r) => 
 const [program, digest, module] = await Promise.all([fingerprint(data), fingerprint(new TextEncoder().encode(rules)), WebAssembly.compile(data)])
 const own = `terra-nova-3-${program}-${digest}`
 const store = await openStore(own)
-let older = false
 try {
 for (const { name } of await indexedDB.databases?.() ?? []) {
-if (name.startsWith('strata-')) indexedDB.deleteDatabase(name)
-if (!name.startsWith('terra-nova-3-') || name === own) continue
-const past = await openStore(name)
-older ||= (await past.all('runs')).some((run) => run.count)
-past.close()
-indexedDB.deleteDatabase(name)
+if (name.startsWith('strata-') || name.startsWith('terra-nova-3-') && name !== own) indexedDB.deleteDatabase(name)
 }
 } catch (error) {
-console.warn('Old games were not looked at:', error.message)
+console.warn('Old games were not removed:', error.message)
 }
-return { handle: createHost({ store, hall: await openStore('terra-nova-hall'), open: () => boot(module), program, rules, digest, older }), from: [build, program, digest] }
+return { handle: createHost({ store, hall: await openStore('terra-nova-hall'), open: () => boot(module), program, rules, digest }), from: [build, program, digest] }
 })()
 
 onmessage = async ({ data: { id, path, body } }) => {

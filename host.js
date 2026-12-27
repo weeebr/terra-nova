@@ -15,10 +15,10 @@ const clamp = (value, low, high) => Math.min(Math.max(Math.trunc(value), low), h
 
 class Unstartable extends Error {}
 
-export const createHost = ({ store, hall, open, program, rules, digest, older }) => {
+export const createHost = ({ store, hall, open, program, rules, digest }) => {
 const boot = String(Date.now()), missed = []
 const table = JSON.parse(rules.replace(/^\uFEFF/, ''))
-let current = null, unheard = []
+let current = null, unheard = [], lost = false
 const snapshots = createSnapshots(store, async (setup) => (await launch(setup, true)).engine)
 const written = async (way, ...row) => {
 try {
@@ -30,7 +30,11 @@ return store[way](...row)
 }
 const places = (run) => Array.from({ length: countOf(run) }, (_, i) => `${run.id}:${i}`)
 const compatible = (setup) => setup?.format === format && setup.program === program && setup.rules === digest
-const runs = async () => (await store.all('runs')).filter((run) => compatible(run.setup)).sort((a, b) => b.used - a.used)
+const runs = async () => {
+const rows = await store.all('runs')
+for (const run of rows) if (!compatible(run.setup)) await drop(run)
+return rows.filter((run) => compatible(run.setup)).sort((a, b) => b.used - a.used)
+}
 const hydrate = async (run) => {
 if (!run) return run
 const commands = await store.many('commands', places(run))
@@ -41,6 +45,13 @@ const drop = async (run) => {
 await store.del('commands', ...places(run))
 await store.del('runs', run.id)
 snapshots.drop(run.id)
+}
+const lose = async (run, error) => {
+if (!(error instanceof Unstartable)) throw error
+console.warn('A saved game was removed:', error.message)
+if (current?.id === run.id) current = null
+await drop(run)
+lost = true
 }
 
 const launch = async (setup, bare) => {
@@ -120,10 +131,14 @@ const randomSeed = () => 1 + Math.floor(Math.random() * 99999)
 
 const resumeLast = async (alone) => {
 const last = await store.get('files', 'last'), saved = (await runs()).filter(({ setup }) => !setup.left && !setup.label && !setup.scene && !(alone && setup.two))
-const run = await hydrate(saved.find((entry) => entry.id === last) ?? saved[0])
-if (run) {
+for (const row of saved.sort((a, b) => (b.id === last) - (a.id === last))) {
+try {
+const run = await hydrate(row)
 await replay(run)
-return change(run)
+return await change(run)
+} catch (error) {
+await lose(row, error)
+}
 }
 const seeds = table.worlds[0].first
 return newRun(seeds?.length ? seeds[Math.floor(Math.random() * seeds.length)] : randomSeed(), 0, 0, 2, undefined, undefined, { idle: true })
@@ -132,17 +147,23 @@ return newRun(seeds?.length ? seeds[Math.floor(Math.random() * seeds.length)] : 
 const recover = async () => {
 if (!current) return resumeLast()
 const saved = await store.get('runs', current.id)
-if (!saved) throw new Unstartable('This game is no longer saved. Start a new game.')
-if (!current.engine || revOf(saved) !== revOf(current)) {
+if (saved && current.engine && revOf(saved) === revOf(current)) return
+try {
+if (!saved) throw new Unstartable('It is no longer stored.')
 const run = await hydrate(saved)
 await replay(run)
 current = run
+} catch (error) {
+await lose(current, error)
+return resumeLast()
 }
 }
 
 const answer = (state) => {
 state.news = [...missed.splice(0), ...state.news]
-return Object.assign(state, { run: current.id, rev: revOf(current), level: current.setup.level, idle: !!current.setup.idle && !current.commands.length, older })
+const home = lost
+lost = false
+return Object.assign(state, { run: current.id, rev: revOf(current), level: current.setup.level, idle: !!current.setup.idle && !current.commands.length, home })
 }
 
 const look = async () => {
@@ -171,7 +192,7 @@ return state
 }
 unheard = []
 if ((body.run ?? current.id) !== current.id) {
-missed.push([16, -1, 0, 'Another window switched to a different run. Your command was not applied.'])
+if (!lost) missed.push([16, -1, 0, 'Another window switched to a different run. Your command was not applied.'])
 return look()
 }
 if (body.rev != null && body.rev !== revOf(current)) {
@@ -265,8 +286,18 @@ return { saved: label }
 const resume = async (body) => {
 const mark = body.quick && await store.get('files', 'quick')
 if (body.quick && !mark) throw new RangeError('There is no quick save yet. F5 makes one.')
-let source = await hydrate(await store.get('runs', String(mark ? mark.run : body.run)))
-if (!compatible(source?.setup)) throw new RangeError('there is no such run')
+const row = await store.get('runs', String(mark ? mark.run : body.run))
+if (!compatible(row?.setup)) throw new RangeError('there is no such run')
+try {
+await reopen(row, body, mark)
+} catch (error) {
+await lose(row, error)
+}
+return look()
+}
+
+const reopen = async (row, body, mark) => {
+let source = await hydrate(row)
 const turn = body.turn == null ? null : Math.trunc(+body.turn)
 if (turn !== null) {
 if (!(turn >= 1 && turn <= (source.commands.length ? turnOf(source.commands.at(-1)) : 1))) throw new RangeError('that run has no such turn')
@@ -276,11 +307,10 @@ source = { id: await freeId(), setup: { ...source.setup, from: { run: source.id,
 source = { id: await freeId(), setup: { ...source.setup, from: { run: source.id, turn: mark.count ? turnOf(source.commands[mark.count - 1]) : 1 } }, commands: source.commands.slice(0, mark.count) }
 } else if (source.setup.label) {
 source = { id: await freeId(), setup: { ...source.setup, label: undefined, from: { run: source.id, turn: source.commands.length ? turnOf(source.commands.at(-1)) : 1 } }, commands: source.commands }
-} else if (current?.id === source.id) return look()
+} else if (current?.id === source.id) return
 if (source.setup.two) source.setup = { ...source.setup, left: false, two: { ...source.setup.two, gone: true } }
 await replay(source)
 await change(source)
-return look()
 }
 
 const start = async (body) => {

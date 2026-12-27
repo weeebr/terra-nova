@@ -9,7 +9,7 @@ import { endMoment, hear, showEnding, showMoment } from './moments.js'
 import { $, bad, fill, floats, game, idle, keep, labels, logged, minorColours, narrow, nationColours, ownCities, ownUnits, paint, raiderColour, selectedCity, selectedUnit, sound, tips, verbs, choosable, picking } from './page.js'
 import { hideHint, learn } from './panels.js'
 import { drawMain, order, refuse } from './play.js'
-import { hasEnded, otherName, pairing } from './screens.js'
+import { hasEnded, openHome, otherName, pairing } from './screens.js'
 import { rewards } from './reward.js'
 import { retire } from './kept.js'
 
@@ -42,7 +42,7 @@ if (alive?.files) {
 link.files ??= alive.files
 if (alive.stale || alive.files !== link.files) link.update ??= { turn: game.state?.turn, server: alive.stale }
 }
-const update = !!alive && !!link.update && !link.pending.size && !game.moment && game.sel?.kind !== 'pick' && !document.querySelector('dialog[open], #menu:popover-open') && game.state?.turn !== link.update.turn && !game.news.some((line) => line[3]?.startsWith('The game was updated.'))
+const update = !!alive && !!link.update && !link.pending.size && !game.moment && game.sel?.kind !== 'pick' && !document.querySelector('dialog[open], #menu:popover-open') && game.state?.turn !== link.update.turn
 $('link').hidden = !!alive && !late && !lost && !update
 $('link').classList.toggle('update', update && !late && !lost)
 paint($('link'), lost ? fill(game.pair.elsewhere ? 'link-elsewhere' : game.pair.left ? 'link-left' : 'link-lost', { name: otherName() }) : !alive ? 'The game\u2019s server is not answering. Trying again; your game is saved.' : late ? 'The game is still working on it.' : update ? fill(link.update.server ? 'link-server' : 'link-update') : '')
@@ -204,6 +204,7 @@ Object.assign(game.rules, await request('/rules'))
 const left = [...document.querySelectorAll('dialog[open]')]
 await begin(state)
 for (const dialog of left) if (dialog.id !== 'intro') dialog.close()
+if (state.home) await openHome()
 }
 
 export const say = async (words, carried) => {

@@ -140,7 +140,7 @@ pairing(alive.pair);
 if (!sessionStorage.playing || fresh) {
 await openHome();
 $("home").onclick = null;
-$("home").early?.click();
+if (!state.home && !$("home").early?.hidden) $("home").early?.click();
 await new Promise((done) => setTimeout(done, 30));
 }
 }

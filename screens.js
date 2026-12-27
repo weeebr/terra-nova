@@ -447,5 +447,4 @@ $('home-continue').textContent = own ? `Continue: ${own.nation}, turn ${own.turn
 $('home-continue').classList.toggle('act', !paired)
 $('home-new').classList.toggle('act', !!fresh && !paired)
 keepMenu({ own: fresh || paired ? '' : $('home-continue').textContent })
-$('home-new').parentElement.querySelector('p').textContent = s.older && s.idle ? 'The game was updated. Games saved in an older version cannot be continued.' : 'You against the computer.'
 }
