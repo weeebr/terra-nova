@@ -135,6 +135,7 @@ await new Promise((done) => setTimeout(done, 30));
 await begin(state);
 arrived();
 if (joining) joinByLink();
+else if (location.hash.startsWith("#sim=")) actions.simulate({ b: location.hash.slice(5) });
 else if (fresh) {
 game.hint = null;
 await new Promise((done) => setTimeout(done));

@@ -51,11 +51,11 @@ if (game.state.ending) openEnd()
 $('home').close()
 if (game.state.ending) openEnd()
 },
-simulate: () => {
+simulate: ({ b }) => {
 $('home').close()
 game.sim = { timer: 0, pace: 'normal', follow: true, full: false }
 document.body.classList.add('sim')
-simulate({ do: 'start' })
+simulate({ do: 'start', at: b?.split(',').map(Number) })
 },
 watch: ({ b }) => simulate({ do: 'view', seat: +b }),
 pace: ({ b }) => {

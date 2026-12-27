@@ -389,11 +389,12 @@ let sim = null
 
 const watch = async (body) => {
 if (body.do === 'start' || !sim) {
-const seed = randomSeed()
-const setup = { seed, nation: Math.floor(Math.random() * table.nations.length), world: Math.floor(Math.random() * table.worlds.length), rivals: 2, level: 1, rules: digest }
+const [seed = randomSeed(), nation = Math.floor(Math.random() * table.nations.length), world = Math.floor(Math.random() * table.worlds.length), turn = 1] = body.at ?? []
+const setup = { seed, nation, world, rivals: 2, level: 1, rules: digest }
 const { engine } = await launch(setup)
 await engine.line('watch')
 await engine.line(`reveal ${+!!body.on}`)
+for (let i = 1; i < turn; i++) await engine.line('step')
 sim = { engine, run: `sim-${seed}-${Date.now()}` }
 }
 const word = body.do === 'step' ? 'step' : body.do === 'view' ? `view ${Math.trunc(+body.seat) || 0}` : body.do === 'reveal' ? `reveal ${+!!body.on}` : 'full'
