@@ -23,6 +23,7 @@ export const showStudied = (done, dismiss) => {
 flash(done)
 card = document.body.appendChild(document.createElement('aside'))
 card.id = 'studied'
+document.body.classList.add('studied-up')
 card.className = 'x-panel'
 card.setAttribute('role', 'status')
 card.addEventListener('click', dismiss)
@@ -34,6 +35,7 @@ return card
 export const closeStudied = () => {
 const gone = card
 card = null
+document.body.classList.remove('studied-up')
 if (!gone) return
 if (still.matches) return gone.remove()
 gone.style.pointerEvents = 'none'

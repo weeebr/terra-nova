@@ -1,4 +1,4 @@
-import { agree, $, actor, css, cues, eras, fill, game, narrow, article, nationName, noUnlocks, ownCities, sound, touched, leaderOf, unitName, inTurns, yieldNames } from './page.js'
+import { agree, $, actor, css, cues, eras, fill, fine, game, narrow, article, nationName, noUnlocks, ownCities, sound, touched, leaderOf, unitName, inTurns, yieldNames } from './page.js'
 import { drawHint, drawNews, effect, newsFolded } from './panels.js'
 import { pointers } from './input.js'
 import { closeStudied, keepStudied, markStudied, showStudied, studied } from './done-card.js'
@@ -7,6 +7,7 @@ import { capitalsHeld, openEnd, openNations } from './screens.js'
 import { openResearch, unlocks } from './tree.js'
 import { emergencyMoments } from './emergency.js'
 import { gap } from './play.js'
+import { toStudy } from './hud.js'
 import standIns from './pictures.js'
 import { sayings, sights } from './sayings.js'
 import { askAhead } from './ahead.js'
@@ -109,7 +110,7 @@ pump()
 
 const present = (moment) => {
 if (!moment) return
-const lasting = (text) => !moment.picks && !moment.post && moment.id !== 20 && (localStorage.quick === '1' || [2, 7].includes(moment.id)) ? Math.max(moment.time ?? 0, 4000 + 50 * text.length) : Infinity
+const lasting = (text, waits) => !waits || !moment.picks && !moment.post && moment.id !== 20 && localStorage.quick === '1' ? Math.min(narrow.matches ? 6000 : 8000, 3000 + 40 * text.length) : Infinity
 const since = performance.now()
 if (moment.done?.some((d) => d.branch === { research: 'techs', civics: 'civics' }[game.sel?.kind])) return
 if (moment.done) {
@@ -125,7 +126,7 @@ const wonder = !narrow.matches && moment.id === 17, painted = !!moment.scene && 
 const stage = !wonder && !!(moment.picks || moment.id === 16 || moment.stage && !short && (moment.stays || game.staged !== game.state.turn))
 if (stage) game.staged = game.state.turn
 localStorage.momentsSeen = JSON.stringify({ ...seen, [moment.id]: (seen[moment.id] ?? 0) + 1 })
-game.moment = { ...moment, since, left: lasting(`${moment.headline} ${moment.sentence} ${moment.numbers}`) }
+game.moment = { ...moment, since, left: lasting(`${moment.headline} ${moment.sentence} ${moment.numbers}`, stage || moment.picks || moment.post) }
 const el = $('moment')
 el.innerHTML = fill('moment')
 Object.assign(el.dataset, { id: moment.id, owner: moment.owner, age: moment.age ?? '' })
@@ -172,10 +173,13 @@ drawNews()
 
 const held = () => !game.state || game.sim || game.busy || game.walking || game.allNews || game.error || game.armed >= 0 || pointers.size || game.world.fighting?.() || !$('choice').hidden || document.querySelector('dialog[open], #menu:popover-open') || narrow.matches && $('side').classList.contains('full')
 
+const choosing = () => narrow.matches && (!!toStudy() || $('side').classList.contains('choice'))
+
 export const pump = () => {
 if (game.moment || !game.waiting.length) return
 if (!dedicationDue()) game.waiting = game.waiting.filter((m) => m.id !== 16)
-if (!held()) present(game.waiting.shift())
+const [next] = game.waiting, calm = next && next.id !== 16 && !next.stage && !next.picks && !next.done?.some((d) => d.branch === { research: 'techs', civics: 'civics' }[game.sel?.kind])
+if (!held() && !(calm && choosing())) present(game.waiting.shift())
 }
 
 setInterval(() => {
@@ -183,7 +187,7 @@ if (game.state && $('news').classList.contains('folded') !== newsFolded()) drawN
 if (!game.moment) return pump()
 if (game.moment.done) markStudied(game.moment.done)
 if ($('moment').querySelector('.picks [data-act=vow]') && !dedicationDue()) return endMoment()
-const waits = document.hidden || document.querySelector('#moment:hover, #studied:hover, dialog[open]') || narrow.matches && $('side').classList.contains('full')
+const waits = document.hidden || fine.matches && document.querySelector('#moment:hover, #studied:hover') || document.querySelector('dialog[open]') || narrow.matches && $('side').classList.contains('full')
 if (!waits && (game.moment.left -= 100) <= 0) endMoment()
 }, 100)
 

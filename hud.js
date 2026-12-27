@@ -143,7 +143,7 @@ const at = hex >= 0 ? hex : narrow.matches ? game.at : -1
 if (at >= 0) game.world.focus(at, undefined, 0, narrow.matches ? ($('side').getBoundingClientRect().top + 56 - innerHeight) / 2 : 0)
 }
 
-const toStudy = () => {
+export const toStudy = () => {
 const s = game.state, c = culture()
 if (!(s.research < 0 && s.studies.length) && !(c?.current < 0 && c.open.length) && !cardsOwed() || game.moment && $('moment').classList.contains('stage') || game.sel?.kind === 'city' && !game.due) return
 const step = nextStep()
