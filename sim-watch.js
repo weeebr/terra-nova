@@ -33,11 +33,12 @@ draw()
 if (!played && sim.follow) follow(before)
 if (!sim.follow) endReplay()
 } else {
-const away = body.do === 'start' ? narrow.matches ? 13 : 11 : game.world.away(), held = body.do !== 'start' && (body.do === 'reveal' || !sim.follow) && game.world.view()
+const view = sim.begun && game.world.view(), stay = body.do !== 'start' && (body.do === 'reveal' || !sim.follow)
+sim.begun = true
 await adopt(state)
 const home = game.state.cities.find((c) => c.owner === 0) ?? game.state.units.find((u) => u.owner === 0)
-if (held) game.world.restore(held)
-else if (home) game.world.jump(home.hex, away)
+if (view) game.world.restore(view)
+if (home && !(view && stay)) game.world.jump(home.hex, view ? view.away : narrow.matches ? 13 : 11)
 }
 if (game.sim !== sim) return
 drawSim()

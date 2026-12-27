@@ -3,6 +3,7 @@ import { gap } from './play.js'
 import { adviser } from './sites.js'
 
 export const frameTiles = () => {
+if (game.sim) return void Object.assign(game, { framed: null, sited: null })
 frameSites()
 const sel = game.sel, managing = sel?.kind === 'city' && game.manage === sel.id
 const city = (managing || picking.includes(sel?.kind)) && ownCities().find((c) => c.id === sel.id)
