@@ -4,7 +4,7 @@ import { $, css, fill, fixedColours, game, narrow, paint } from './page.js'
 import { drawNews } from './panels.js'
 import { gap } from './play.js'
 import { openEnd } from './screens.js'
-import { endReplay, replay } from './sim-follow.js'
+import { centre, endReplay, replay } from './sim-follow.js'
 
 export const simulate = async (body) => {
 const sim = game.sim
@@ -74,7 +74,7 @@ return draw()
 }
 game.world.release()
 const hex = game.state.watch.orders.findLast((o) => o.hex >= 0)?.hex ?? (game.state.cities.find((c) => c.owner === 0) ?? game.state.units.find((u) => u.owner === 0))?.hex
-if (hex !== undefined) game.world.focus(hex)
+if (hex !== undefined) centre(hex)
 if (!sim.busy) pulse()
 }
 
@@ -127,12 +127,8 @@ return true
 }
 
 const follow = (before) => {
-if (game.world.steered()) return
 const hex = happened(before, game.state)
-if (hex === undefined) return
-const spare = game.sim.pace === 'slow' ? .2 : 0, [x, y] = game.world.place(hex)
-if (x > innerWidth * spare && x < innerWidth * (1 - spare) && y > innerHeight * spare && y < innerHeight * (1 - spare) - $('simbar').offsetHeight) return
-game.world.focus(hex)
+if (hex !== undefined) centre(hex)
 }
 
 const happened = (before, state) => {

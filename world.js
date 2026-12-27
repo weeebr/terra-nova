@@ -486,10 +486,10 @@ if (on) live.drifting = { at: performance.now(), x: live.goal.x, z: live.goal.z 
 else { Object.assign(live.goal, { x: live.drifting.x, z: live.drifting.z }); Object.assign(live.camera, live.goal); live.drifting = null }
 live.wake()
 },
-arrive: (h, away = live.goal.away) => { live.held = null; live.steered = false; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); tour = still ? null : performance.now(); live.wake() },
-jump: (h, away) => { live.held = null; live.steered = false; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); live.wake() },
-steered: () => !!live.steered, release: () => { live.steered = false }, away: () => live.camera.away,
-pan: (dx, dy) => { live.held = null; live.steered ||= !!(dx || dy); slide(dx, dy) },
+arrive: (h, away = live.goal.away) => { live.held = null; live.steered = 0; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); tour = still ? null : performance.now(); live.wake() },
+jump: (h, away) => { live.held = null; live.steered = 0; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); live.wake() },
+steered: () => performance.now() < live.steered, release: () => { live.steered = 0 }, away: () => live.camera.away,
+pan: (dx, dy) => { live.held = null; if (dx || dy) live.steered = performance.now() + 4000; slide(dx, dy) },
 zoom: (factor) => { live.held = null; live.goal.away = clamp(live.goal.away * factor, 4, 45); live.goal.tilt = clamp(.62 + (live.goal.away - 4) * .03, .62, 1.12); live.wake() },
 spin: (angle) => { live.held = null; live.goal.turn += angle; live.wake() },
 rest: (on) => { live.resting = on },

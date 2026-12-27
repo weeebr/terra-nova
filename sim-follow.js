@@ -98,15 +98,16 @@ return order.hex >= 0 ? [order.hex] : []
 
 const aim = async (step, wait) => {
 const hexes = spot(step)
-if (!hexes.length || game.world.steered()) return
-const side = $('side').hidden ? 0 : narrow.matches ? 0 : $('side').offsetWidth
-const inside = (hex) => {
-const [x, y, depth] = game.world.place(hex)
-return depth > 0 && x > innerWidth * .15 && x < innerWidth - Math.max(innerWidth * .15, side + 40) && y > innerHeight * .18 && y < innerHeight * (narrow.matches ? .55 : .75)
+if (hexes.length && centre(hexes.at(-1), step.panel)) await wait(450)
 }
-if (hexes.every(inside)) return
-game.world.focus(hexes.at(-1))
-await wait(450)
+
+export const centre = (hex, panel) => {
+if (game.world.steered()) return false
+const left = panel && !narrow.matches ? $('side').getBoundingClientRect().right : 0, low = panel && narrow.matches ? innerHeight * .55 : innerHeight - $('simbar').offsetHeight
+const [x, y, depth] = game.world.place(hex), across = x - (innerWidth + left) / 2, down = y - low / 2
+if (depth > 0 && Math.abs(across) < (innerWidth - left) * .15 && Math.abs(down) < low * .15) return false
+game.world.focus(hex, undefined, left / 2, (low - innerHeight) / 2)
+return true
 }
 
 const apply = ({ order, acts, panel }, after, shown) => {
