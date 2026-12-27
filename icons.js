@@ -209,6 +209,12 @@ d="M10 21v-3a2 2 0 014 0v3"
 />
 <path d="M2 21.2h20" />
 </symbol>
+<symbol id="i-lens" viewBox="0 0 24 24">
+<path d="M12 3l9 5-9 5-9-5zM3 12.500l9 5 9-5M3 16.500l9 5 9-5" />
+</symbol>
+<symbol id="i-search" viewBox="0 0 24 24">
+<path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5" />
+</symbol>
 <symbol id="i-menu" viewBox="0 0 24 24">
 <path d="M4 6.500h16M4 12h16M4 17.500h16" />
 </symbol>

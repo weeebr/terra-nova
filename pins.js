@@ -51,8 +51,8 @@ for (const _ of game.badge === t.hex ? [1, 2, 3] : [1]) drawBadge(pen, x, y, rad
 pen.shadowBlur = 0
 }
 
-export const drawPin = (pen, x, y, radius, t, shown) => {
-pen.globalAlpha = t.owner === 0 && connected(t) ? .9 * shown : shown
+export const drawPin = (pen, x, y, radius, t) => {
+pen.globalAlpha = t.owner === 0 && connected(t) ? .9 : 1
 pinBadge(pen, x, y, radius, t, 'overlay')
 pen.globalAlpha = 1
 }

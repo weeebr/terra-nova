@@ -314,7 +314,7 @@ const rect = now.rect ?? { left: x - 14, right: x + 14, top: y - 14, bottom: y +
 const w = card.offsetWidth, h = card.offsetHeight, W = document.documentElement.clientWidth, H = innerHeight, gap = look.gap
 const fit = (v, size, max) => Math.max(gap, Math.min(max - size - gap, v))
 const mid = (rect.left + rect.right) / 2, middle = (rect.top + rect.bottom) / 2, under = fit(mid - w / 2, w, W)
-const keep = [...document.querySelectorAll('#main, #side, #status, #open-research, #stats > .y4, #crest, nav, #lens, #lenses, #minimap, #legend, #hint, #hover, #versus, #choice, #studied, #moment, #news, #find, #simbar')]
+const keep = [...document.querySelectorAll('#main, #side, #status, #open-research, #stats > .y4, #crest, nav, #lens, #seek, #lenses, #minimap, #legend, #hint, #hover, #versus, #choice, #studied, #moment, #news, #find, #simbar')]
 .filter(box => box.checkVisibility()).map(box => box.getBoundingClientRect()).filter(box => box.height && !(mid >= box.left && mid <= box.right && middle >= box.top && middle <= box.bottom))
 const level = [fit(rect.top, h, H), fit(rect.bottom - h, h, H)], shift = [under, fit(rect.left, w, W), fit(rect.right - w, w, W)]
 const beside = level.flatMap(t => [[rect.right + gap, t], [rect.left - gap - w, t]]), stacked = shift.flatMap(l => [[l, rect.top - gap - h], [l, rect.bottom + gap]])

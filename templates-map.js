@@ -148,6 +148,7 @@ export const templatesMap = {
 'versus-part': `<li><b class="{tone}">{sign}{value}</b> {part}</li>`,
 'versus-foot': `<p>{text}</p>`,
 'versus-keys': `<small class="keys">{text}</small>`,
+'versus-attack': `<button class="act">Attack</button>`,
 'versus-why': `<p class="why">{why}</p><small>{under}</small>{keys}`,
 'damage': `<b>−{value}</b>`,
 'damage-own': `<b class="own">−{value}</b>`,

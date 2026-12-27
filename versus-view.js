@@ -1,5 +1,5 @@
-import { $, game, paint, selectedCity, selectedUnit } from './page.js'
-import { neighbours } from './play.js'
+import { $, fill, game, paint, selectedCity, selectedUnit } from './page.js'
+import { neighbours, tap } from './play.js'
 import { versusHtml, versusOf } from './versus.js'
 import { wayTo } from './way.js'
 
@@ -18,8 +18,8 @@ const aimed = game.aim >= 0 && game.aim === hex, armed = game.armed === hex
 const shown = !game.busy && !game.walking && (armed || aimed || matchMedia('(hover: hover)').matches) ? versusAt(hex) : null
 el.hidden = !shown
 if (!shown) return false
-const foot = [shown.foot, armed && 'Tap again to attack.'].filter(Boolean).join(' ')
-paint(el, versusHtml(shown, game.colours, foot, aimed ? 'Enter attacks. M next target, Esc stops.' : ''))
+paint(el, versusHtml(shown, game.colours, shown.foot, aimed ? 'Enter attacks. M next target, Esc stops.' : '') + (armed ? fill('versus-attack') : ''))
+el.onclick = (e) => e.target.closest('button') && tap(game.armed)
 place(el, hex, (selectedCity() ?? selectedUnit()).hex)
 return true
 }
