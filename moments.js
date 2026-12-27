@@ -290,6 +290,8 @@ endMoment()
 
 export const soundOn = () => localStorage.audio !== 'off'
 
+export const soundLevel = () => soundOn() ? +(localStorage.volume ?? 0.8) : 0
+
 export const wake = () => {
 const s = game.state
 game.heard = false

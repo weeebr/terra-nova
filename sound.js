@@ -11,7 +11,7 @@ import { choose, stream } from './sound-files.js'
 export const createSound = () => {
 let ctx = null, out = null, convolver = null, ready = null, hall = null, music = null, stage = null, land = null, piece = null, timer = 0, offline = false
 const parts = { music: 2.2, moments: .7, land: 1 }, share = { music: 1, moments: 1, land: 1 }
-let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0, nation = 0, era = 0, turn = 0, form = 0, told = false, quiet = false, warred = false
+let mix = null, level = .8, rounds = {}, asked = false, seed = 0, nation = 0, era = 0, turn = 0, form = 0, told = false, quiet = false, warred = false
 let queue = [], musicAt = 0, bigAt = 0, noticeAt = 0, ending = null, live = [], foe = null, racing = 0, held = null
 const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
 const buffers = new Map(), own = new Map(), running = {}, recent = {}
@@ -333,8 +333,7 @@ ending = foe = null
 warred = false
 if (!held && (!piece || piece.kind === 'bed menu')) musicAt = ctx.currentTime + .3
 }
-if (context) muted = false
-if (!ctx && !muted) {
+if (!ctx) {
 try {
 build(context)
 } catch {
@@ -346,7 +345,7 @@ if (ctx && ctx.state !== 'running') rest()
 return ready
 },
 prepare,
-warm: () => { if (!ctx && !muted) build() },
+warm: () => { if (!ctx) build() },
 volume: (v, part) => {
 const to = Math.max(0, Math.min(1, v))
 if (part) {
@@ -356,17 +355,6 @@ if (mix) fade(mix[part], parts[part] * to, ctx.currentTime, .06)
 level = to
 theme.volume(to)
 loud()
-}
-},
-mute: (on) => {
-muted = !!on
-if (muted) release()
-else if (!ctx && asked) {
-try {
-build()
-} catch {
-release()
-}
 }
 },
 scene: (seen) => {
@@ -486,10 +474,5 @@ move,
 acts,
 sample: (key, buffer) => own.set(key, buffer),
 memory: () => [...buffers.values()].reduce((sum, b) => sum + b.length * b.numberOfChannels * 4, 0),
-stop: () => {
-theme.stop()
-release()
-asked = told = false
-},
 }
 }

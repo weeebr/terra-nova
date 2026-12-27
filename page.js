@@ -30,7 +30,7 @@ export const game = { quiet: 0, rules: null, state: null, world: null, tiles: []
 export const labels = new Map()
 export let tips = null
 export const bindTips = (next) => { tips = next }
-export let sound = { acts: () => ({ stop: () => {}, hit: () => {} }), play: () => {}, start: () => document.getElementById('home').open && theme.play(), stop: theme.stop, scene: () => {}, bed: (name) => name === 'menu' ? theme.play() : theme.stop(), volume: (to, part) => part || theme.volume(to) }
+export let sound = { acts: () => ({ stop: () => {}, hit: () => {} }), play: () => {}, start: () => document.getElementById('home').open && theme.play(), scene: () => {}, bed: (name) => name === 'menu' ? theme.play() : theme.stop(), volume: (to, part) => part || theme.volume(to) }
 export const bindSound = (next) => { sound = next }
 export let touched = false
 export const markTouched = () => { touched = true }

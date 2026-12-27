@@ -28,11 +28,11 @@ return now
 },
 volume: (to) => {
 level = to
-if (audio) audio.volume = Math.min(1, to * .82)
+if (audio) Object.assign(audio, { volume: Math.min(1, to * .82), muted: !to })
 },
 take: () => {
 const old = audio?.paused === false ? release() : theme.stop()
-if (old) old.volume = 1
+if (old) Object.assign(old, { volume: 1, muted: false })
 return old
 },
 stop: () => {

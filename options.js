@@ -2,7 +2,7 @@ import { actions } from './actions.js'
 import { openEmpire } from './empire.js'
 import { place } from './hud.js'
 import { request } from './link.js'
-import { endMoment, soundOn, wake } from './moments.js'
+import { endMoment, soundLevel, soundOn, wake } from './moments.js'
 import { $, game, sound, tips } from './page.js'
 import { pinned } from './pins.js'
 import { drawHint } from './panels.js'
@@ -24,9 +24,8 @@ const on = soundOn() && localStorage.volume !== '0'
 if (theme.woke() && on) return drawSound()
 if (!on && localStorage.volume === '0') localStorage.volume = 0.8
 localStorage.audio = on ? 'off' : 'on'
-sound.volume(+(localStorage.volume ?? 0.8))
-if (on) sound.stop()
-else wake()
+sound.volume(soundLevel())
+if (!on) wake()
 drawSound()
 tips?.hide()
 },

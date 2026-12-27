@@ -4,7 +4,7 @@ import { draw } from "./hud.js";
 import "./fade.js";
 import { joinByLink } from "./input.js";
 import { beat, begin, request, say } from "./link.js";
-import { listen, showMoment, soundOn, wake } from "./moments.js";
+import { listen, showMoment, soundLevel, soundOn, wake } from "./moments.js";
 import { dropTip } from "./war.js";
 import {
 $,
@@ -40,19 +40,17 @@ import "./new-rivals.js";
 import "./bar.js";
 
 drawSwitches();
-sound.volume(+(localStorage.volume ?? 0.8));
+sound.volume(soundLevel());
 let former = localStorage.volume ?? 0.8;
 for (const slider of document.querySelectorAll(".loud input")) {
 for (const type of ["focus", "pointerdown"])
 slider.addEventListener(type, () => (former = +localStorage.volume || former));
 slider.addEventListener("input", () => {
-const level = +slider.value;
-if (level > 0) sound.volume((localStorage.volume = level));
-if (level > 0 !== soundOn()) {
+const level = +slider.value, back = level > 0 && !soundOn();
+if (level > 0) localStorage.volume = level;
 localStorage.audio = level > 0 ? "on" : "off";
-if (level > 0) wake();
-else sound.stop();
-}
+sound.volume(level);
+if (back) wake();
 drawSound();
 });
 slider.addEventListener("change", () => {
@@ -126,7 +124,7 @@ await free;
 await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
 bindSound(made);
 if (soundOn() && !navigator.webdriver) made.warm();
-sound.volume(+(localStorage.volume ?? 0.8));
+sound.volume(soundLevel());
 if ($("home").open) sound.bed("menu");
 wake();
 }, 1500);
