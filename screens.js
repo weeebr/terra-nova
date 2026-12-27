@@ -403,7 +403,6 @@ for (const slider of document.querySelectorAll('.loud input')) if (slider !== do
 }
 
 export const openHome = async () => {
-delete sessionStorage.playing
 if (window.browserOnly) {
 $('home-multi').hidden = false
 await pairAsk({ do: 'peek' })
@@ -432,7 +431,6 @@ box.tabIndex = rows.length ? 0 : -1
 }
 
 $('home').addEventListener('close', () => {
-sessionStorage.playing = 1
 if (!$('new').open) sound.bed()
 })
 $('new').addEventListener('close', () => $('home').open || sound.bed())

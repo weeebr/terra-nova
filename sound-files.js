@@ -1,4 +1,5 @@
 import { recorded } from './sound-list.js'
+import { theme } from './theme.js'
 
 const pieces = {
 2: [0], 4: [0], 5: [1], 6: [.5, true], 7: [2], 8: [2], 9: [3], 10: [3, true], 11: [4], 12: [4],
@@ -34,10 +35,11 @@ return take(pool[Math.floor(Math.random() * pool.length)])
 }
 
 export const stream = (context, into, number, wait) => {
-const audio = new Audio(`music-${String(number).padStart(2, '0')}.ogg`)
+const early = number === 1 && theme.take(), audio = early || new Audio(`music-${String(number).padStart(2, '0')}.ogg`)
 context.createMediaElementSource(audio).connect(into)
-const late = setTimeout(() => audio.play().catch(() => {}), wait * 1000)
+const late = early ? 0 : setTimeout(() => audio.play().catch(() => {}), wait * 1000)
 return {
+played: early ? audio.currentTime : 0,
 hold: (hidden) => audio.currentTime && !audio.ended && (hidden ? audio.pause() : audio.play().catch(() => {})),
 stop: () => {
 clearTimeout(late)

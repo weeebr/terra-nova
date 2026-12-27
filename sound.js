@@ -1,3 +1,4 @@
+import { theme } from './theme.js'
 import { createLand } from './sound-land.js'
 import { createField } from './sound-field.js'
 import { cueFor } from './sound-cues.js'
@@ -168,10 +169,14 @@ piece.dry.gain.value = 0
 piece.dry.gain.setValueAtTime(0, at)
 piece.dry.gain.linearRampToValueAtTime(.8, at + 1)
 piece.file = stream(ctx, piece.dry, file.number, Math.max(0, at - ctx.currentTime))
-const mine = piece
+const mine = piece, { played } = piece.file
+if (played) {
+piece.dry.gain.cancelScheduledValues(0)
+piece.dry.gain.value = .8
+}
 piece.file.failed(() => piece === mine && (musicAt = ctx.currentTime + 2))
 queue = []
-musicAt = at + file.seconds + (kind === 'war' ? 2 : 20 + Math.random() * 40)
+musicAt = at + file.seconds - played + (kind === 'war' ? 2 : 20 + Math.random() * 40)
 return
 }
 const calm = kind === 'opening' || kind === 'growth' || kind.startsWith('tune ')
@@ -349,6 +354,7 @@ share[part] = to
 if (mix) fade(mix[part], parts[part] * to, ctx.currentTime, .06)
 } else {
 level = to
+theme.volume(to)
 loud()
 }
 },
@@ -456,6 +462,7 @@ const painted = name === 'capital lost' ? 'city lost' : name
 if (big && !held && !quiet && !ending && scenes[painted]) begin(`bed ${painted}`, t + lead + length - .5)
 },
 bed: (name) => {
+if (name !== 'menu') theme.stop()
 const next = scenes[name] || name?.startsWith('leader ') ? name : null
 if (next === held) return
 held = next
@@ -480,6 +487,7 @@ acts,
 sample: (key, buffer) => own.set(key, buffer),
 memory: () => [...buffers.values()].reduce((sum, b) => sum + b.length * b.numberOfChannels * 4, 0),
 stop: () => {
+theme.stop()
 release()
 asked = told = false
 },

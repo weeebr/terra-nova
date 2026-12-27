@@ -8,7 +8,8 @@ import { float, draw, drawMarks, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
 import { pinicon, rename, unpin } from './rename.js'
-import { endMoment, showMoment, takeVow } from './moments.js'
+import { endMoment, takeVow } from './moments.js'
+import { openAges } from './ages.js'
 import { $, beside, game, inTurns, minorOf, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warPick, warQuestion, warReasons, narrow } from './page.js'
 import { drawHint, drawNews, waitingAsk } from './panels.js'
 import { choose, nextIdle, note, refuse, select, claim } from './play.js'
@@ -296,7 +297,7 @@ keys: () => {
 $('menu').hidePopover()
 $('keys').showModal()
 },
-ages: () => showMoment(game.state, game.state, true),
+ages: (data, button) => openAges(button),
 vow: (d, button) => {
 takeVow(button)
 $('moment').querySelector('.vow').focus()

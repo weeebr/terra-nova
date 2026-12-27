@@ -42,6 +42,7 @@ import "./bar.js";
 drawSwitches();
 sound.volume(+(localStorage.volume ?? 0.8));
 let former = localStorage.volume ?? 0.8;
+if (!sessionStorage.playing && !/^#(join|sim|case|showroom)/.test(location.hash)) sound.bed("menu");
 for (const slider of document.querySelectorAll(".loud input")) {
 for (const type of ["focus", "pointerdown"])
 slider.addEventListener(type, () => (former = +localStorage.volume || former));

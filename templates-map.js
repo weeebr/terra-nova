@@ -9,7 +9,14 @@ export const templatesMap = {
 'stats': `<span>{turn}</span><button class="yield y2{dry}" data-act="empire" title="{goldTitle}" aria-haspopup="dialog">{goldIcon}{gold} <small>{income}</small></button>{faith}{tally}{culture}`,
 'faith-stat': `<button class="yield y5" data-act="religion" title="{title}" aria-haspopup="dialog">{icon}{have} <small>+{rate}</small></button>`,
 'turn': `<b><span class="word">Turn </span>{turn}</b><span class="word"> / {turns}</span><small class="word year">{year}</small>{age}`,
-'age-mark': `<button class="age-mark" data-act="ages" data-age="{age}" aria-label="{name}, deeds {score}">{icon}<span>{name}</span><b>{score}</b></button>`,
+'age-mark': `<button class="age-mark" data-act="ages" popovertarget="ages" data-age="{age}" aria-label="{name}, deeds {score}">{icon}<span>{name}</span><b>{score}</b></button>`,
+'ages': `<header>{icon}<h2>{name}</h2><small><b>{turns}</b> turns left</small></header>
+<div class="course"><div class="ring" data-next="{next}" style="--done:{done};--mark:{mark}"><b>{deeds}</b><small>{goal}</small></div><ol aria-label="Next age"><small>Next age</small>{paths}</ol></div>
+<h3>Earn deeds</h3>
+<div class="ways">{ways}</div>{vows}`,
+'ages-path': `<li data-now="{now}">{icon}<b>{name}</b><span>{range}</span></li>`,
+'ages-deed': `<span><i style="--art:url({art}.webp);--art-t:var(--t-{art}, none)"></i><b>+{worth}</b>{name}</span>`,
+'ages-vow': `<div class="vowed"><i style="--art:url({art}.webp);--art-t:var(--t-{art}, none)"></i><b>{name}</b><small>{gift}</small></div>`,
 'dedication': `<button class="k-plate" data-act="vow" data-b="{i}" data-name="{name}" aria-pressed="{picked}"><i class="k-art" style="--art:url({art}.webp);--art-t:var(--t-{art}, none)"></i><b>{name}</b><small>{gift}</small></button>`,
 'turn-on': `<b><span class="word">Turn </span>{turn}</b><small class="word year">{year}</small>{age}`,
 'swap': `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13l-4-4M19 15H6l4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
