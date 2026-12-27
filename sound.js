@@ -144,7 +144,7 @@ const begin = (kind, at) => {
 if (piece) {
 const old = piece
 for (const event of queue) if (event[0] < at) note(event, old)
-fade(old, 0, kind === 'relief' ? at - 3 : at, 1.6)
+fade(old, 0, kind === 'relief' ? at - 3 : at, held ? .3 : 1.6)
 setTimeout(() => {
 old.file?.stop()
 old.dry.disconnect()
@@ -166,7 +166,7 @@ piece = bus(music, 1)
 piece.kind = kind
 piece.dry.gain.value = 0
 piece.dry.gain.setValueAtTime(0, at)
-piece.dry.gain.linearRampToValueAtTime(.8, at + 3)
+piece.dry.gain.linearRampToValueAtTime(.8, at + 1)
 piece.file = stream(ctx, piece.dry, file.number, Math.max(0, at - ctx.currentTime))
 const mine = piece
 piece.file.failed(() => piece === mine && (musicAt = ctx.currentTime + 2))
@@ -278,7 +278,7 @@ sides.connect(out)
 mix = Object.fromEntries(Object.entries(parts).map(([name, gain]) => [name, bus(null, gain * share[name])]))
 music = bus(mix.music, .75)
 stage = bus(mix.moments, 1)
-land = bus(mix.land, .85)
+land = bus(mix.land, held === 'menu' ? 0 : .85)
 ready = prepare(ctx.sampleRate, !offline)
 reverb()
 loud()
@@ -321,12 +321,12 @@ era = Math.max(0, Math.min(8, age))
 quiet = !wanted
 if (ctx && ending && over === false) {
 ending = null
-musicAt = ctx.currentTime + 1
+musicAt = ctx.currentTime + .3
 }
 if (ctx && changed) {
 ending = foe = null
 warred = false
-if (!held && (!piece || piece.kind === 'bed menu')) musicAt = ctx.currentTime + 1
+if (!held && (!piece || piece.kind === 'bed menu')) musicAt = ctx.currentTime + .3
 }
 if (context) muted = false
 if (!ctx && !muted) {
@@ -461,11 +461,16 @@ if (next === held) return
 held = next
 if (held === 'menu') told = true
 if (!ctx) return
-if (held) begin(`bed ${held}`, ctx.currentTime + .3)
+fade(land, held === 'menu' ? 0 : .85, ctx.currentTime, .5)
+if (held === 'menu') {
+fade(stage, 0, ctx.currentTime, .4)
+stage = bus(mix.moments, 1)
+}
+if (held) begin(`bed ${held}`, ctx.currentTime + .1)
 else if (piece?.kind === 'bed menu' || piece?.kind.startsWith('bed leader ')) {
 queue = []
-fade(piece, 0, ctx.currentTime, .6)
-musicAt = ctx.currentTime + 1.5
+fade(piece, 0, ctx.currentTime, .25)
+musicAt = ctx.currentTime + .3
 }
 if (offline) for (const event of queue.splice(0)) note(event, piece)
 },

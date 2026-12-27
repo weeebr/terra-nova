@@ -19,7 +19,7 @@ const oldest = (numbers) => held(numbers).sort((a, b) => (heard[a] ?? 0) - (hear
 if (kind === 'bed menu') return take(held([1])[0])
 if (kind === 'bed won' || kind === 'bed lost') return take(held([20, 14])[0])
 if (kind === 'war') return take(oldest([3, 18, 19]))
-if (kind !== 'opening' && kind !== 'growth' && kind !== 'theme') return
+if (!['opening', 'growth', 'theme', 'rivalry', 'race', 'relief'].includes(kind)) return
 const several = held(Object.keys(pieces)).length >= 3
 if (kind === 'theme' && !several) return
 const free = held(Object.keys(pieces)).filter(fresh).map(Number)
