@@ -394,7 +394,7 @@ export: async () => {
 const response = await fetch('/export')
 if (!response.ok) return note('Export failed. Your games are still here.')
 const blob = await response.blob()
-Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'strata-games.json' }).click()
+Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'terra-nova-games.json' }).click()
 note('Games exported. This file works only with this build.')
 },
 import: () => $('import-file').click(),

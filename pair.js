@@ -1,4 +1,4 @@
-const meet = ['localhost', '127.0.0.1'].includes(location.hostname) ? `ws://${location.hostname}:8787` : 'wss://strata-meet.chchch.workers.dev'
+const meet = ['localhost', '127.0.0.1'].includes(location.hostname) ? `ws://${location.hostname}:8787` : 'wss://terra-nova-meet.chchch.workers.dev'
 const moods = ['Calm', 'Bright', 'Quiet', 'Swift', 'Bold', 'Kind', 'Green', 'Amber']
 const animals = ['Otter', 'Falcon', 'Lynx', 'Heron', 'Badger', 'Ibex', 'Fox', 'Stork']
 const piece = 60000
@@ -74,7 +74,7 @@ if (state) state = { ...state, error }
 }
 
 const claim = () => release || !navigator.locks ? true : new Promise((done) => {
-navigator.locks.request('strata-two', { ifAvailable: true }, (lock) => {
+navigator.locks.request('terra-nova-two', { ifAvailable: true }, (lock) => {
 done(!!lock)
 return lock && new Promise((free) => release = free)
 }).catch(() => done(true))

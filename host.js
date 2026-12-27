@@ -331,13 +331,13 @@ const kept = await snapshots.pack(run, run.id === current.id && current.engine, 
 room -= kept?.size ?? 0
 saved.push({ id: run.id, setup: run.setup, commands: run.commands, used: run.used, state: kept?.state, marks: kept?.marks })
 }
-return { strata: format, runs: saved }
+return { terraNova: format, runs: saved }
 }
 
 const unpack = async ({ file }) => {
 let data
 try { data = JSON.parse(file) } catch { throw new RangeError('Invalid save file.') }
-if (data?.strata !== format || !Array.isArray(data.runs) || Object.keys(data).length !== 2) throw new RangeError('Unsupported save format.')
+if (data?.terraNova !== format || !Array.isArray(data.runs) || Object.keys(data).length !== 2) throw new RangeError('Unsupported save format.')
 const found = []
 for (const { id, setup, commands, used, state, marks = [] } of data.runs) {
 if (!compatible(setup)) throw new Unstartable('This file is from another version of the game and cannot be opened here.')
@@ -382,7 +382,7 @@ return { added, text: added ? `Games imported: ${added}.` : 'These games are alr
 
 let last = Promise.resolve()
 const exclusive = (work) => {
-const mine = last.then(() => navigator.locks.request('strata', work))
+const mine = last.then(() => navigator.locks.request('terra-nova', work))
 last = mine.catch(() => {})
 return mine
 }

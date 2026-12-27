@@ -1,7 +1,7 @@
 import { boot } from './engine.js'
 import { createHost } from './host.js'
 
-const build = 'c11f787fb017'
+const build = '76efe751977a'
 
 const openStore = (name) => new Promise((done, fail) => {
 const request = indexedDB.open(name, 1)
@@ -51,14 +51,15 @@ return response
 }
 
 const host = (async () => {
-const [data, rules] = await Promise.all([fetched('strata.wasm').then((r) => r.arrayBuffer()), fetched('rules.json').then((r) => r.text())])
+const [data, rules] = await Promise.all([fetched('terra-nova.wasm').then((r) => r.arrayBuffer()), fetched('rules.json').then((r) => r.text())])
 const [program, digest, module] = await Promise.all([fingerprint(data), fingerprint(new TextEncoder().encode(rules)), WebAssembly.compile(data)])
-const own = `strata-3-${program}-${digest}`
+const own = `terra-nova-3-${program}-${digest}`
 const store = await openStore(own)
 let older = false
 try {
 for (const { name } of await indexedDB.databases?.() ?? []) {
-if (!name.startsWith('strata-3-') || name === own) continue
+if (name.startsWith('strata-')) indexedDB.deleteDatabase(name)
+if (!name.startsWith('terra-nova-3-') || name === own) continue
 const past = await openStore(name)
 older ||= (await past.all('runs')).some((run) => run.count)
 past.close()
@@ -67,7 +68,7 @@ indexedDB.deleteDatabase(name)
 } catch (error) {
 console.warn('Old games were not looked at:', error.message)
 }
-return { handle: createHost({ store, hall: await openStore('strata-hall'), open: () => boot(module), program, rules, digest, older }), from: [build, program, digest] }
+return { handle: createHost({ store, hall: await openStore('terra-nova-hall'), open: () => boot(module), program, rules, digest, older }), from: [build, program, digest] }
 })()
 
 onmessage = async ({ data: { id, path, body } }) => {

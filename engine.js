@@ -35,7 +35,7 @@ memory = exports.memory
 exports._initialize?.()
 const send = (text) => {
 const data = encoder.encode(text)
-const at = exports.strata_room(data.length)
+const at = exports.terra_nova_room(data.length)
 new Uint8Array(memory.buffer, at, data.length).set(data)
 }
 const receive = (at) => {
@@ -44,24 +44,24 @@ return decoder.decode(all.subarray(at, all.indexOf(0, at)))
 }
 return {
 start: ({ seed, nation, world, rivals, level = 1, guest = -1, seat = 0, speed = 2, options = 0, picks = [] }, rules, bare) => {
-exports.strata_want(-1, -1)
-for (const [rival, pick] of picks.entries()) exports.strata_want(rival, pick)
+exports.terra_nova_want(-1, -1)
+for (const [rival, pick] of picks.entries()) exports.terra_nova_want(rival, pick)
 send(rules)
-return receive(exports.strata_start(seed, nation, world, rivals, level | 2 | (bare ? 4 : 0), guest, seat, speed, options))
+return receive(exports.terra_nova_start(seed, nation, world, rivals, level | 2 | (bare ? 4 : 0), guest, seat, speed, options))
 },
 line: (text) => {
 send(text)
-return receive(exports.strata_line())
+return receive(exports.terra_nova_line())
 },
 save: () => {
-const size = exports.strata_save()
-const at = exports.strata_saved()
+const size = exports.terra_nova_save()
+const at = exports.terra_nova_saved()
 return memory.buffer.slice(at, at + size)
 },
 load: (state) => {
-const at = exports.strata_room(state.byteLength)
+const at = exports.terra_nova_room(state.byteLength)
 new Uint8Array(memory.buffer, at, state.byteLength).set(new Uint8Array(state))
-return !!exports.strata_load()
+return !!exports.terra_nova_load()
 },
 }
 }

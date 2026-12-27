@@ -46,7 +46,7 @@ request.onerror = () => done()
 self.onmessage = async ({ data: { want, stamp, kept } }) => {
 const db = kept && await new Promise((done) => {
 try {
-const open = indexedDB.open('strata-orchestra')
+const open = indexedDB.open('terra-nova-orchestra')
 open.onupgradeneeded = () => open.result.createObjectStore('orchestra')
 open.onerror = () => done()
 open.onsuccess = () => done(open.result)
