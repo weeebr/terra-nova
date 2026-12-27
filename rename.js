@@ -9,11 +9,20 @@ const cut = text.indexOf(' '), at = +(cut < 0 ? text : text.slice(0, cut))
 return { at, icon: icon(pinIcons[at]?.[0] ?? 'city'), name: cut < 0 ? '' : text.slice(cut + 1) }
 }
 
-export const pinRow = (hex) => {
-if (game.state.ending) return ''
+const pinAt = (hex) => {
 const text = game.state.pins?.find(([at]) => at === hex)?.[1]
-const pin = text === undefined ? null : pinParts(text)
-if (game.renaming !== `p${hex}`) return fill('pin', { hex, label: pin ? `Change pin ${pin.name}` : 'Pin this tile', remove: pin ? fill('pin-remove', { hex }) : '' })
+return text === undefined ? null : pinParts(text)
+}
+
+export const pinHead = (hex, title) => {
+if (game.state.ending || game.renaming === `p${hex}`) return fill('pin', { title })
+const pin = pinAt(hex)
+return fill('pin', { title, buttons: fill('pin-set', { hex, icon: icon('pin'), pinned: String(!!pin), label: pin ? `Change pin ${pin.name}` : 'Pin this tile' }) + (pin ? fill('pin-remove', { hex }) : '') })
+}
+
+export const pinEdit = (hex) => {
+if (game.state.ending || game.renaming !== `p${hex}`) return ''
+const pin = pinAt(hex)
 const icons = pinIcons.map(([symbol, name], i) => fill('pin-icon', { i, name, icon: icon(symbol), pressed: String(i === (pin?.at ?? 0)) })).join('')
 return fill('pin-edit', { hex, at: pin?.at ?? 0, name: pin?.name ?? '', icons })
 }
