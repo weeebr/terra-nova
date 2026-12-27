@@ -33,7 +33,7 @@ open()
 console.warn('The main menu waits for the game:', error.message)
 }
 const begun = performance.now()
-Promise.allSettled(['bg-menu.webp', innerWidth > 700 ? 'home-lines.webp' : 'home-lines-tall.webp'].map((src) => Object.assign(new Image(), { src }).decode())).then(() => {
+Promise.allSettled(['bg-menu.webp', matchMedia('(orientation: portrait)').matches ? 'home-lines-tall.webp' : 'home-lines.webp'].map((src) => Object.assign(new Image(), { src }).decode())).then(() => {
 home.style.setProperty('--fade', performance.now() - begun < 150 ? '0s' : '.5s')
 home.classList.add('painted')
 })
