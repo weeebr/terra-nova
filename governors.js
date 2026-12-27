@@ -10,6 +10,7 @@ return game.rules.promotions.some((p, i) => !(c.taken >> i & 1) && (!p.needs.len
 
 export const governorSheet = () => {
 const roles = { Victor: 'Holds a town against attack.', Amani: 'Speaks for you in city-states.', Liang: 'Gets more out of Builders.', Magnus: 'Turns land into growth and Settlers.', Pingala: 'Drives science, culture and great people.', Reyna: 'Widens borders and brings gold.' }
+const arts = { Victor: 'defence', Amani: 'diplomacy', Liang: 'building', Magnus: 'food', Pingala: 'science', Reyna: 'gold' }
 const c = game.state.council
 const has = (i) => !!(c.taken >> i & 1)
 const act = (label, ...words) => fill('governor-act', { label, words: words.join(':') })
@@ -29,7 +30,7 @@ const hidden = own.length - shown.length
 const seat = c.seats[at]
 const moves = appointed ? seat.towns.filter((id) => id !== seat.city).map((id) => act(townName(id), 'assign', at, id)).join('') : ''
 return fill('governor', {
-mood: appointed ? seat.left ? 'on moving' : 'on' : '', got: !appointed || seat.city < 0 ? 0 : 1 - seat.left / g.turns, initial: g.name[0], name: g.name, title: g.title, role: roles[g.name] ?? '',
+mood: appointed ? seat.left ? 'on moving' : 'on' : '', got: !appointed || seat.city < 0 ? 0 : 1 - seat.left / g.turns, art: arts[g.name], name: g.name, title: g.title, role: roles[g.name] ?? '',
 act: !appointed && c.titles ? act('Appoint', 'appoint', at, 0) : '',
 status: appointed ? seatStatus(seat) : `Takes ${inTurns(g.turns)} to settle in`,
 rows: shown.map(line).join(''),
