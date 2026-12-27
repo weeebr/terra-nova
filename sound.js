@@ -326,7 +326,7 @@ musicAt = ctx.currentTime + 1
 if (ctx && changed) {
 ending = foe = null
 warred = false
-if (!piece || piece.kind === 'bed menu') musicAt = ctx.currentTime + 1
+if (!held && (!piece || piece.kind === 'bed menu')) musicAt = ctx.currentTime + 1
 }
 if (context) muted = false
 if (!ctx && !muted) {
@@ -459,6 +459,7 @@ bed: (name) => {
 const next = scenes[name] || name?.startsWith('leader ') ? name : null
 if (next === held) return
 held = next
+if (held === 'menu') told = true
 if (!ctx) return
 if (held) begin(`bed ${held}`, ctx.currentTime + .3)
 else if (piece?.kind === 'bed menu' || piece?.kind.startsWith('bed leader ')) {

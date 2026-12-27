@@ -100,6 +100,10 @@ game.ready = new Promise((done) => (arrived = done));
 const gesture = new Promise((done) => {
 for (const type of ["pointerdown", "keydown"]) addEventListener(type, done, { once: true, capture: true });
 });
+const trial = soundOn() && !navigator.webdriver ? new AudioContext() : null;
+const allowed = new Promise((done) => trial?.addEventListener("statechange", () => trial.state === "running" && done()));
+const free = Promise.race([gesture, allowed]);
+free.then(() => trial?.close());
 setTimeout(async () => {
 for (const sheet of document.querySelectorAll("link[data-href]")) sheet.href = sheet.dataset.href;
 await game.ready;
@@ -109,10 +113,10 @@ probe.innerHTML = [12, 14, 16, 18, 22, 28].flatMap((size) => ["var(--serif)", "v
 document.body.append(probe);
 probe.offsetWidth;
 probe.remove();
-await Promise.race([gesture, new Promise((done) => setTimeout(done, 4000))]);
+await Promise.race([free, new Promise((done) => setTimeout(done, 4000))]);
 const made = (await import("./sound.js")).createSound();
 if (localStorage.audio !== "off") made.prepare();
-await gesture;
+await free;
 await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
 bindSound(made);
 if (soundOn() && !navigator.webdriver) made.warm();

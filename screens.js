@@ -193,7 +193,7 @@ $('new-error').hidden = true
 $('new').classList.add('filling')
 $('new').showModal()
 requestAnimationFrame(() => setTimeout(() => $('new').classList.remove('filling')))
-sound.play('theme')
+sound.bed('menu')
 }
 
 export const openEnd = () => {
@@ -432,8 +432,9 @@ box.tabIndex = rows.length ? 0 : -1
 
 $('home').addEventListener('close', () => {
 sessionStorage.playing = 1
-sound.bed()
+if (!$('new').open) sound.bed()
 })
+$('new').addEventListener('close', () => $('home').open || sound.bed())
 export const drawHome = async () => {
 const s = game.state ?? game.arriving, paired = ['playing', 'lost'].includes(game.pair?.phase)
 const own = paired ? (await request('/runs').catch(() => [])).find((r) => !r.two && !r.current && r.result.startsWith('running')) : null
