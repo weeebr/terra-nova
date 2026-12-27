@@ -130,12 +130,12 @@ addEventListener("click", async (e) => {
 const button = e.target.closest("button");
 if (
 !button ||
-!(game.state ?? game.arriving) ||
+(!(game.state ?? game.arriving) && button.dataset.act !== "sound") ||
 (game.busy &&
 button.closest("#side, #feed, nav, #status, #government-body"))
 )
 return;
-if (!game.state && button.closest("#home") && button.dataset.act !== "home-new") await game.ready;
+if (!game.state && button.closest("#home") && !["home-new", "sound"].includes(button.dataset.act)) await game.ready;
 if (e.detail) button.blur();
 sound.play("button");
 if (button.id === "main")

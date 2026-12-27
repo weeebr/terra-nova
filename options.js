@@ -7,6 +7,7 @@ import { $, game, sound, tips } from './page.js'
 import { pinned } from './pins.js'
 import { drawHint } from './panels.js'
 import { chosen } from './world-graphics.js'
+import { theme } from './theme.js'
 import { drawSound, drawSwitches, load, openSaves } from './screens.js'
 
 $('keep').insertAdjacentHTML('afterbegin', '<div class="actions" id="named"><input maxlength="40" placeholder="Name this save" aria-label="Name of the save"><button data-act="namesave">Save game</button></div>')
@@ -20,13 +21,14 @@ $('pins-mode').setAttribute('aria-pressed', pinned())
 Object.assign(actions, {
 sound: () => {
 const on = soundOn() && localStorage.volume !== '0'
+if (theme.woke() && on) return drawSound()
 if (!on && localStorage.volume === '0') localStorage.volume = 0.8
 localStorage.audio = on ? 'off' : 'on'
 sound.volume(+(localStorage.volume ?? 0.8))
 if (on) sound.stop()
 else wake()
 drawSound()
-tips.hide()
+tips?.hide()
 },
 religion: () => {
 game.empire = 'religion'

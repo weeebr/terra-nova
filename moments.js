@@ -289,6 +289,7 @@ export const soundOn = () => localStorage.audio !== 'off'
 export const wake = () => {
 const s = game.state
 game.heard = false
+if (!s && soundOn() && $('home').open) sound.bed('menu')
 if (s && soundOn() && !navigator.webdriver) sound.start({ seed: s.seed, nation: s.nations[0].type, era: Math.max(0, ...s.techs.map((t) => game.rules.techs[t].era)), over: !!s.ending })
 }
 

@@ -5,6 +5,7 @@ import { words } from './nation-words.js'
 import { draw } from './hud.js'
 import { adopt, request } from './link.js'
 import { soundOn } from './moments.js'
+import { theme } from './theme.js'
 import { agree, $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, article, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor, leaderOf } from './page.js'
 import { whyNoWar } from './leader.js'
 import { drawWaits, meter } from './panels.js'
@@ -394,39 +395,39 @@ drawSound()
 }
 
 export const drawSound = () => {
-const level = +(localStorage.volume ?? 0.8), on = soundOn() && level > 0
+const level = +(localStorage.volume ?? 0.8), on = soundOn() && level > 0, heard = on && !theme.blocked()
 for (const button of document.querySelectorAll('[data-act=sound]')) {
-button.setAttribute('aria-pressed', on)
-button.querySelector('use').setAttribute('href', on ? '#i-sound' : '#i-mute')
+button.setAttribute('aria-pressed', heard)
+button.querySelector('use').setAttribute('href', heard ? '#i-sound' : '#i-mute')
 }
 for (const slider of document.querySelectorAll('.loud input')) if (slider !== document.activeElement) slider.value = on ? level : 0
 }
 
 export const openHome = async () => {
 if (window.browserOnly) {
-$('home-multi').hidden = false
 await pairAsk({ do: 'peek' })
 }
-$('home').classList.toggle('over-splash', !!$('splash'))
-$('splash')?.classList.add('under')
-$('home').showModal()
+if (!$('home').open) $('home').showModal()
 sound.bed('menu')
 drawUpdated()
 await drawHome()
 ;[$('home-together'), $('home-continue'), $('home-new')].find((button) => !button.hidden).focus()
 }
 
+const keepMenu = (part) => { localStorage.menu = JSON.stringify({ ...JSON.parse(localStorage.menu ?? '{}'), ...part }) }
+
 const drawUpdated = async () => {
 if (!navigator.onLine) return
 const { at, last, changes } = await fetch('deployed.json', { cache: 'no-store' }).then((reply) => reply.json()).catch(() => ({}))
 const box = $('home-updated'), [when, line, tip] = box.children, [heading, list] = tip.children
 const rows = changes?.length ? changes : last ? [last] : []
-box.hidden = !at
+if (!at) return
 when.textContent = `Last updated ${new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
 line.textContent = last ?? ''
 heading.textContent = changes?.length ? 'New in the last 24 hours' : ''
 list.replaceChildren(...rows.slice(0, 17).map((text) => Object.assign(document.createElement('li'), { textContent: text })))
 tip.hidden = !rows.length
+keepMenu({ when: when.textContent, line: line.textContent })
 box.tabIndex = rows.length ? 0 : -1
 }
 
@@ -434,6 +435,9 @@ $('home').addEventListener('close', () => {
 if (!$('new').open) sound.bed()
 })
 $('new').addEventListener('close', () => $('home').open || sound.bed())
+addEventListener('theme', () => drawSound())
+document.addEventListener('visibilitychange', () => document.hidden && game.state && !game.sim && drawHome())
+
 export const drawHome = async () => {
 const s = game.state ?? game.arriving, paired = ['playing', 'lost'].includes(game.pair?.phase)
 const own = paired ? (await request('/runs').catch(() => [])).find((r) => !r.two && !r.current && r.result.startsWith('running')) : null
@@ -445,5 +449,6 @@ $('home-continue').hidden = fresh
 $('home-continue').textContent = own ? `Continue: ${own.nation}, turn ${own.turn}` : s.ending ? 'See the result' : `Continue: ${game.rules.nations[s.nations[0].type].name}, turn ${s.turn}`
 $('home-continue').classList.toggle('act', !paired)
 $('home-new').classList.toggle('act', !!fresh && !paired)
+keepMenu({ own: fresh || paired ? '' : $('home-continue').textContent })
 $('home-new').parentElement.querySelector('p').textContent = s.older && s.idle ? 'The game was updated. Games saved in an older version cannot be continued.' : 'You against the computer.'
 }

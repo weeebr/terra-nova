@@ -403,7 +403,7 @@ put(item, front.at[0] - 19, front.at[1] - 13)
 }
 tuckNaturals()
 trace()
-drawOverlay()
+if (game.world) drawOverlay()
 }
 
 export const float = (hex, value, other, kind = 'damage') => {

@@ -42,7 +42,6 @@ import "./bar.js";
 drawSwitches();
 sound.volume(+(localStorage.volume ?? 0.8));
 let former = localStorage.volume ?? 0.8;
-if (!sessionStorage.playing && !/^#(join|sim|case|showroom)/.test(location.hash)) sound.bed("menu");
 for (const slider of document.querySelectorAll(".loud input")) {
 for (const type of ["focus", "pointerdown"])
 slider.addEventListener(type, () => (former = +localStorage.volume || former));
@@ -61,14 +60,22 @@ if (+slider.value === 0) localStorage.volume = former;
 });
 }
 setInterval(listen, 600);
+$("home").live = true;
+if ($("home").early?.dataset.act === "sound") {
+$("home").early.click();
+$("home").early = null;
+}
 
 if (location.hash.startsWith("#showroom")) await import("./showroom.js").then((m) => m.open()), await new Promise(() => {});
 addEventListener("hashchange", () => location.hash.startsWith("#showroom") && location.reload());
+let arrived;
+game.ready = new Promise((done) => (arrived = done));
 beat();
 const [rules, state] = await Promise.all([
 request("/rules"),
 request("/game"),
 ]).catch((error) => {
+$("home").close();
 $("news").hidden = false;
 paint($("news"), fill("load-error", { text: error.message }));
 $("main").textContent = "Try again";
@@ -96,8 +103,6 @@ fine: () => fine.matches,
 );
 const joining = location.hash.startsWith("#join=");
 const fresh = state.turn === 1 && !state.cities.length;
-let arrived;
-game.ready = new Promise((done) => (arrived = done));
 const gesture = new Promise((done) => {
 for (const type of ["pointerdown", "keydown"]) addEventListener(type, done, { once: true, capture: true });
 });
@@ -134,6 +139,8 @@ pairing(alive.pair);
 }
 if (!sessionStorage.playing || fresh) {
 await openHome();
+$("home").onclick = null;
+$("home").early?.click();
 await new Promise((done) => setTimeout(done, 30));
 }
 }
